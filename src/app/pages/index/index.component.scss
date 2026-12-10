@@ -438,6 +438,9 @@
 @media(max-width:575px) { .landing-product-rail { grid-auto-columns:calc((100% - 12px)/2); } }
 
 .categories-view-all { border:0; cursor:pointer; font-family:inherit; }
+@media(max-width:991px) {
+  .has-view-all .categories-view-all { display:none; }
+}
 .recommended #pills-tab { flex-wrap:nowrap!important; overflow-x:auto; max-width:100%; gap:8px!important; scrollbar-width:none; overscroll-behavior-x:contain; }
 .recommended #pills-tab::-webkit-scrollbar { display:none; }
 .recommended #pills-tab .nav-item { flex:0 0 auto; }
