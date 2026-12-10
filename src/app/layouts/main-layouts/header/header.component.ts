@@ -213,6 +213,15 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     this.cartService.openDrawer();
   }
 
+  async proceedToCheckout(event: Event): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+    this.cartService.dismissToast();
+    this.cartService.closeDrawer();
+    await this.router.navigateByUrl('/checkout');
+    this.cartService.closeDrawer();
+  }
+
   closeCartSlider() {
     this.cartService.closeDrawer();
   }

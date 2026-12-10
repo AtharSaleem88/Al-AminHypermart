@@ -1,7 +1,7 @@
 import { CATALOG, DEPARTMENTS } from '../../data/catalog';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
 import { LANDING_ESSENTIALS, LANDING_RECOMMENDED, LANDING_FROZEN } from '../../data/landing-products';
-import { Component, OnDestroy, afterNextRender, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, OnDestroy, afterNextRender, inject } from '@angular/core';
 import * as AOS from 'aos';
 import { CommonModule } from '@angular/common'; // ✅ Import this
 import { NgFor } from '@angular/common'; // (Optional: For tree-shaking optimization)
@@ -18,12 +18,18 @@ import { CartService } from '../../services/cart.service';
   styleUrl: './index.component.scss'
 })
 export class IndexComponent implements OnDestroy {
+  @ViewChild('categoriesDialog') categoriesDialog!: ElementRef<HTMLDialogElement>;
+  readonly allCategories = DEPARTMENTS;
+  openCategories(): void { this.categoriesDialog.nativeElement.showModal(); }
+  closeCategories(): void { this.categoriesDialog.nativeElement.close(); }
+  onCategoriesBackdrop(event: MouseEvent): void {
+    if (event.target === this.categoriesDialog.nativeElement) this.closeCategories();
+  }
   readonly flashProducts = LANDING_ESSENTIALS.map(item => CATALOG.find(product => product.id === item.id)!);
   readonly cartService = inject(CartService);
   readonly beverageProducts = CATALOG.filter(product => product.department === 'drinks').slice(0, 6);
 
   private bannerResizeObserver?: ResizeObserver;
-
   constructor() {
     // Refresh section reveals after Angular has rendered the routed home page.
     afterNextRender(() => AOS.refreshHard());
@@ -88,6 +94,7 @@ export class IndexComponent implements OnDestroy {
 
   ngOnDestroy() {
     this.bannerResizeObserver?.disconnect();
+
   }
 
 
@@ -120,11 +127,9 @@ export class IndexComponent implements OnDestroy {
     speed: 500,
     dots: false,
     pauseOnHover: true,
-    arrows: true,
+    arrows: false,
     draggable: true,
     infinite: true,
-    nextArrow: '#feature-item-wrapper-next',
-    prevArrow: '#feature-item-wrapper-prev',
     responsive: [
       {
         breakpoint: 1699,

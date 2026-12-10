@@ -1,0 +1,26 @@
+<section class="categories-page container container-lg">
+  <nav aria-label="Breadcrumb" class="categories-breadcrumb"><a routerLink="/">Home</a><span>/</span><span aria-current="page">Categories</span></nav>
+  <header class="categories-header">
+    <div><h1>Shop by category</h1></div>
+    <img src="assets/images/logo/brand-smile-clean.svg" alt="" />
+  </header>
+  <div class="categories-toolbar"><h2>Explore Our Categories</h2><span>{{ departments.length }} categories</span></div>
+  <div class="categories-grid">
+    @for (dept of departments; track dept.id; let index = $index) {
+      <article class="category-card" [class.category-card--amber]="index % 2 !== 0">
+        <a class="category-card__main" routerLink="/shop" [queryParams]="{category: dept.id}">
+          <span class="category-card__image"><img [src]="'assets/images/thumbs/' + dept.image" alt="" loading="lazy" /></span>
+          <span class="category-card__info"><h2>{{ dept.name }}</h2><span>{{ getProductCount(dept.id) }} {{ getProductCount(dept.id) === 1 ? 'product' : 'products' }}</span></span>
+          <span class="category-card__arrow"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+        @if (getSubcategories(dept.id).length) {
+          <div class="category-card__subcategories" [attr.aria-label]="dept.name + ' subcategories'">
+            @for (sub of getSubcategories(dept.id); track sub.name) {
+              <a routerLink="/shop" [queryParams]="{category: dept.id, q: sub.name}">{{ sub.name }}<i class="ph ph-caret-right" aria-hidden="true"></i></a>
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
+</section>

@@ -27,15 +27,11 @@ export class CheckoutComponent {
   }
   private readonly fb = inject(NonNullableFormBuilder);
   readonly form = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(/\S/)]],
-    lastName: ['', [Validators.required, Validators.pattern(/\S/)]],
     email: ['', [Validators.required, Validators.email]],
     phone: ['', [Validators.required, phoneNumber]],
     address: ['', [Validators.required, Validators.pattern(/\S/)]],
-    apartment: [''], city: ['', [Validators.required, Validators.pattern(/\S/)]],
-    province: ['', Validators.required], postalCode: [''], notes: [''], payment: ['cod', Validators.required],
+    apartment: [''], notes: [''], payment: ['cod', Validators.required],
   });
-  readonly provinces = ['Punjab', 'Sindh', 'Khyber Pakhtunkhwa', 'Balochistan', 'Islamabad Capital Territory', 'Gilgit-Baltistan', 'Azad Jammu & Kashmir'];
   reviewReady = false;
   reviewItems: CartItem[] = [];
   reviewTotal = 0;
@@ -48,8 +44,7 @@ export class CheckoutComponent {
     effect(() => {
       const user = this.account.user();
       if (!user) return;
-      const names = user.name.trim().split(/\s+/);
-      const values = { firstName: names[0], lastName: names.slice(1).join(' '), email: user.email, phone: user.phone, address: user.address, city: user.city };
+      const values = { email: user.email, phone: user.phone, address: user.address };
       for (const key of Object.keys(values) as (keyof typeof values)[]) {
         const field = this.form.controls[key];
         if (field.pristine && !field.value) field.setValue(values[key]);

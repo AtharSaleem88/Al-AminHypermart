@@ -5,6 +5,23 @@ import { ShopComponent } from './shop.component';
 
 describe('Shop routes and filters', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([{path: 'shop', component: ShopComponent}])] }));
+  it('defaults mobile browsing to the first category and preserves it when clearing refinements', async () => {
+    spyOn(window, 'matchMedia').and.returnValue({ matches: true } as MediaQueryList);
+    const harness = await RouterTestingHarness.create();
+    const shop = await harness.navigateByUrl('/shop', ShopComponent);
+    await harness.fixture.whenStable(); harness.detectChanges();
+    expect(shop.category).toBe(shop.departments[0].id);
+    await harness.navigateByUrl('/shop?category=frozen&offers=1');
+    shop.clear();
+    await harness.fixture.whenStable(); harness.detectChanges();
+    expect(shop.category).toBe('frozen');
+    expect(shop.offers).toBeFalse();
+    const brand = harness.routeNativeElement!.querySelector('.mobile-filter-panel .mobile-brand-filter') as HTMLSelectElement;
+    brand.value = shop.brands.find(name => shop.countBrand(name) > 0)!;
+    brand.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable(); harness.detectChanges();
+    expect(shop.selectedBrands).toEqual([brand.value]);
+  });
   it('restores department and price sorting from a direct URL', async () => {
     const harness = await RouterTestingHarness.create();
     const shop = await harness.navigateByUrl('/shop?category=frozen&sort=price-asc', ShopComponent);

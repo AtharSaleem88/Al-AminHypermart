@@ -32,10 +32,7 @@
                         <div class="banner-slider__item banner-slider__item--brand-palette">
                             <div class="banner-slider__inner flex-between position-relative">
                                 <div class="banner-item__content">
-                                    <div class="d-inline-flex align-items-center gap-8 py-6 px-16 rounded-pill banner-palette-pill shadow-sm mb-16 animate-left-right animation-delay-08">
-                                        <img src="assets/images/logo/brand-smile.png" style="width: 14px; height: 14px; object-fit: contain;" alt="">
-                                        <span class="fw-bold text-xs letter-spacing-1">AL-AMIN SIGNATURE</span>
-                                    </div>
+
                                     <h1 class="banner-item__title max-w-700 mb-16 animate-left-right animation-delay-1">
                                         Signature Grocery Picks, <span class="banner-palette-accent">Curated For Your Home</span>
                                     </h1>
@@ -70,10 +67,6 @@
                         <div class="banner-slider__item banner-slider__item--secondary-palette">
                             <div class="banner-slider__inner flex-between position-relative">
                                 <div class="banner-item__content">
-                                    <div class="d-inline-flex align-items-center gap-8 py-6 px-16 rounded-pill banner-secondary-pill shadow-sm mb-16 animate-left-right animation-delay-08">
-                                        <img src="assets/images/logo/brand-smile.png" style="width: 14px; height: 14px; object-fit: contain;" alt="">
-                                        <span class="fw-bold text-xs letter-spacing-1">FRESH GUARANTEE</span>
-                                    </div>
                                     <h2 class="banner-item__title max-w-700 mb-16 animate-left-right animation-delay-1">
                                         Everyday Value, <span class="banner-secondary-accent">Guaranteed Fresh</span>
                                     </h2>
@@ -156,23 +149,10 @@
 
 <div class="feature" id="featureSection" data-aos="fade-up" data-aos-duration="600">
     <div class="container container-lg">
-        <div class="categories-heading-divider">
-            <h2 class="categories-heading-divider__title">Shop By Categories</h2>
+        <div class="categories-heading-divider has-view-all">
+            <h2 class="categories-heading-divider__title">Shop By Categories</h2><button type="button" class="section-view-all categories-view-all" (click)="openCategories()" aria-haspopup="dialog" aria-controls="all-categories-dialog">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
         </div>
-        <div class="category-desktop position-relative arrow-center gradient-shadow">
-            <div class="flex-align">
-                <button type="button" id="feature-item-wrapper-prev"
-                    aria-label="Previous categories"
-                    class="slick-prev slick-arrow flex-center rounded-circle bg-white text-xl hover-bg-main-600 hover-text-white transition-1">
-                    <i class="ph ph-caret-left"></i>
-                </button>
-                <button type="button" id="feature-item-wrapper-next"
-                    aria-label="Next categories"
-                    class="slick-next slick-arrow flex-center rounded-circle bg-white text-xl hover-bg-main-600 hover-text-white transition-1">
-                    <i class="ph ph-caret-right"></i>
-                </button>
-            </div>
-
+        <div class="category-desktop position-relative arrow-center">
             <ngx-slick-carousel class="feature-item-wrapper" #slickModal="slick-carousel" [config]="featureSlideConfig">
                 <div ngxSlickItem *ngFor="let item of featureItems; let i = index" class="feature-item text-center" [ngClass]="i % 2 === 0 ? 'feature-item--primary' : 'feature-item--secondary'">
                     <div class="feature-item__thumb rounded-circle">
@@ -200,6 +180,17 @@
 </div>
 
 <!-- ============================ Feature Section End =============================== -->
+<dialog #categoriesDialog id="all-categories-dialog" class="categories-dialog" aria-labelledby="all-categories-title" (click)="onCategoriesBackdrop($event)">
+    <div class="categories-dialog__header"><h2 id="all-categories-title">SHOP BY CATEGORIES</h2><button type="button" (click)="closeCategories()" aria-label="Close categories"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+    <div class="categories-dialog__grid">
+        @for (category of allCategories; track category.id; let i = $index) {
+            <a [routerLink]="['/shop']" [queryParams]="{category: category.id}" (click)="closeCategories()" class="categories-dialog__tile" [class.is-amber]="i % 2 === 1">
+                <span><img [src]="'assets/images/thumbs/' + category.image" alt="" loading="lazy" /></span>
+                <strong>{{ category.name }}</strong><small>{{ departmentCount(category.id) }} products</small>
+            </a>
+        }
+    </div>
+</dialog>
 <div class="product pt-60">
     <div class="container container-lg">
         <div class="categories-heading-divider has-view-all">
@@ -226,9 +217,12 @@
 <section class="promotional-banner pt-60 pb-20">
     <div class="container container-lg">
         <div class="promotional-social-showcase">
-            <div class="promo-social-grid">
-                <div class="promo-social-grid__item wow bounceIn" *ngFor="let banner of promotionalBanners"
-                    [attr.data-aos]="'fade-up'" [attr.data-aos-duration]="banner.animationDelay">
+            <div class="promo-social-grid" role="region" aria-label="Fresh collections">
+                <div class="promo-social-grid__item wow bounceIn" *ngFor="let banner of promotionalBanners; let cardIndex = index"
+                    data-aos="fade-up" [attr.data-aos-duration]="banner.animationDelay"
+                    [style.z-index]="cardIndex + 1"
+                    role="group" [attr.aria-label]="'Collection ' + (cardIndex + 1) + ' of ' + promotionalBanners.length"
+                    >
                     <article class="promo-social-card h-100">
                         <h3 class="promo-social-card__headline">{{ banner.title }}</h3>
 
@@ -494,8 +488,7 @@
 <div class="brand py-80 overflow-hidden">
     <div class="container container-lg">
         <div class="brand-inner rounded-16">
-            <div class="categories-heading-divider has-view-all"><h2 class="categories-heading-divider__title">Shop by Brands</h2><a [routerLink]="['shop']"
-                            class="section-view-all" aria-label="View all Shop by Brands">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="categories-heading-divider has-view-all"><h2 class="categories-heading-divider__title">Shop by Brands</h2></div>
         <div class="section-heading">
                 <div class="flex-between flex-wrap gap-8">
 
@@ -534,7 +527,6 @@
             <div class="app-download__copy">
                 <div class="app-download__brand"><img src="assets/images/logo/app-brand-smile.png" alt="" /><span>Life. Stocked.</span></div><span class="app-download__eyebrow">YOUR EVERYDAY SHOP, IN YOUR POCKET</span>
                 <h2 id="app-download-title">Your Al-Amin.<br /><span>Always with you.</span></h2>
-                <p>Fresh groceries, household favourites and your next great find. Bring Al-Amin along and make your everyday shop a little easier.</p>
                 <div class="app-download__stores" aria-label="Available on the App Store and Google Play">
                     <div class="app-store-badge"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Download on the</small><strong>App Store</strong></span></div>
                     <div class="app-store-badge"><img src="assets/images/icon/google-play.svg" alt="" /><span><small>GET IT ON</small><strong>Google Play</strong></span></div>
@@ -542,7 +534,6 @@
                 <div class="app-download__platforms">Available for iOS &amp; Android</div>
             </div>
             <div class="app-download__visual" aria-hidden="true">
-                <span class="app-download__smile"><img src="assets/images/logo/app-brand-smile.png" alt="" /></span>
                 <div class="app-phone">
                     <div class="app-phone__camera"></div>
                     <img class="app-phone__logo" src="assets/images/logo/logo-wordmark.png" alt="" />
@@ -559,6 +550,3 @@
         </div>
     </div>
 </section>
-
-
-

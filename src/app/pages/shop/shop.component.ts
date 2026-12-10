@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, DestroyRef, inject, ElementRef, ViewChild, HostListener, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -25,11 +25,18 @@ export class ShopComponent {
 
   filtersOpen = true;
   mobileFiltersOpen = false;
+  private mobileView = false;
   @ViewChild('filterDialog') filterDialog!: ElementRef<HTMLDialogElement>;
   constructor() {
+    afterNextRender(() => {
+      this.mobileView = window.matchMedia('(max-width: 991px)').matches;
+      if (this.mobileView && !this.category) {
+        void this.router.navigate(['/shop'], { queryParams: { category: this.departments[0].id }, queryParamsHandling: 'merge', replaceUrl: true });
+      }
+    });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const category = params.get('category') ?? '';
-      this.category = this.departments.some(d => d.id === category) ? category : '';
+      this.category = this.departments.some(d => d.id === category) ? category : (this.mobileView ? this.departments[0].id : '');
       this.selectedBrands = (params.get('brand') ?? '').split(',').filter(b => this.brands.includes(b));
       this.min = this.number(params.get('min'), 0);
       this.max = Math.max(this.min, this.number(params.get('max'), 3000));
@@ -86,7 +93,7 @@ export class ShopComponent {
     const high = Math.max(0, Number(this.draftMax) || 0);
     this.update({ min: Math.min(low, high), max: Math.max(low, high) });
   }
-  clear(): void { void this.router.navigate(['/shop']); }
+  clear(): void { void this.router.navigate(['/shop'], { queryParams: this.mobileView ? { category: this.category || this.departments[0].id } : {} }); }
   changePage(page: number): void {
     if (page < 1 || page > this.totalPages) return;
     void this.router.navigate(['/shop'], { queryParams: { page: page === 1 ? null : page }, queryParamsHandling: 'merge' });

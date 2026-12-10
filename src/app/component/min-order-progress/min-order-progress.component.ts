@@ -58,15 +58,6 @@ import { CartService } from '../../services/cart.service';
             </span>
           </div>
 
-          <p class="min-order-progress__message mb-0">
-            @if (cartService.isMinimumMet()) {
-              <strong>Your basket is ready.</strong> Minimum order reached.
-            } @else if (cartService.subtotal() === 0) {
-              Add <strong>{{ cartService.formatRs(cartService.MINIMUM_ORDER_RS) }}</strong> to reach our Rs. 3,000 minimum order.
-            } @else {
-              Spend <strong>{{ cartService.formatRs(cartService.remainingAmount()) }}</strong> more to reach our <strong>Rs. 3,000</strong> minimum order.
-            }
-          </p>
         </div>
       </div>
 

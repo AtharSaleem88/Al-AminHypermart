@@ -30,6 +30,16 @@ export const routes: Routes = [
                 title: 'Shop - Al-Amin Hypermart'
             },
             {
+                path: 'categories',
+                loadComponent: () => import('./pages/categories/categories.component').then(m => m.CategoriesComponent),
+                title: 'All Categories - Al-Amin Hypermart'
+            },
+            {
+                path: 'all-categories',
+                redirectTo: 'categories',
+                pathMatch: 'full'
+            },
+            {
                 path: 'product-details',
                 component: ProductDetailsComponent,
                 title: 'Product Details - Al-Amin Hypermart'

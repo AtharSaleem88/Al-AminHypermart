@@ -8,7 +8,7 @@ describe('Branded checkout', () => {
   let fixture: ComponentFixture<CheckoutComponent>;
   let component: CheckoutComponent;
   let cart: CartService;
-  const details = {firstName: 'Ayesha', lastName: 'Khan', email: 'ayesha@example.com', phone: '+92 300 1234567', address: '12 Garden Road', apartment: '', city: 'Lahore', province: 'Punjab', postalCode: '', notes: '', payment: 'cod'};
+  const details = {email: 'ayesha@example.com', phone: '+92 300 1234567', address: '12 Garden Road', apartment: '', notes: '', payment: 'cod'};
   beforeEach(async () => {
     await TestBed.configureTestingModule({imports: [CheckoutComponent], providers: [provideRouter([])]}).compileComponents();
     cart = TestBed.inject(CartService); cart.clearCart(); sessionStorage.removeItem('al_amin_demo_order_v1');
@@ -25,9 +25,9 @@ describe('Branded checkout', () => {
     fillBasket(); fixture.detectChanges();
     component.reviewOrder(); fixture.detectChanges();
     expect(component.reviewReady).toBeFalse();
-    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(7);
-    component.form.setValue({...details, firstName: '   ', phone: 'letters', email: 'invalid'});
-    expect(component.form.controls.firstName.invalid).toBeTrue();
+    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(3);
+    component.form.setValue({...details, address: '   ', phone: 'letters', email: 'invalid'});
+    expect(component.form.controls.address.invalid).toBeTrue();
     expect(component.form.controls.phone.invalid).toBeTrue();
     expect(component.form.controls.email.invalid).toBeTrue();
   });
@@ -42,7 +42,7 @@ describe('Branded checkout', () => {
     fixture.detectChanges();
     expect(component.reviewReady).toBeTrue(); expect(component.reviewTotal).toBe(3700);
     expect(cart.subtotal()).toBe(3700); expect(cart.itemCount()).toBe(1);
-    expect(fixture.nativeElement.querySelector('.checkout-review').textContent).toContain('Ayesha Khan');
+    expect(fixture.nativeElement.querySelector('.checkout-review').textContent).toContain(details.address);
     expect(fixture.nativeElement.textContent).toContain('This is a demo checkout');
     fixture.nativeElement.querySelector('.review-actions .checkout-secondary').click(); fixture.detectChanges();
     expect(component.reviewReady).toBeFalse(); expect(component.form.controls.address.value).toBe(details.address);

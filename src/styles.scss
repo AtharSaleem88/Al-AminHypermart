@@ -2947,3 +2947,8 @@ input[type="search"]:focus,input[type="search"]:focus-visible,
 body:has(.account-page--auth) { padding-bottom:0!important; }
 
 .basket-drawer-link { border:0; padding:0; background:transparent; color:#53174D; text-decoration:underline; cursor:pointer; }
+
+body:has(.categories-dialog[open]) { overflow:hidden; }
+
+/* Clip horizontal overflow without creating a separate scrolling ancestor for sticky sections. */
+@supports (overflow:clip) { html:root, html:root body { overflow-x:clip !important; } }

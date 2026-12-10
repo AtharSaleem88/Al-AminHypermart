@@ -19,7 +19,7 @@
     <button type="button" class="close-button" (click)="closeMobileMenu()" aria-label="Close menu"> <i class="ph ph-x"></i> </button>
     <div class="mobile-menu__inner">
         <a [routerLink]="['/']" class="mobile-menu__logo mb-24 d-inline-block" (click)="closeMobileMenu()">
-            <img [src]="isHeaderPinned ? 'assets/images/logo/logo-wordmark-white.png' : 'assets/images/logo/logo.png'" alt="Al-Amin Hypermart" style="max-height: 48px; object-fit: contain;">
+            <img [src]="isHeaderPinned ? 'assets/images/logo/logo-wordmark-light.png' : 'assets/images/logo/logo.png'" alt="Al-Amin Hypermart" style="max-height: 48px; object-fit: contain;">
         </a>
         <div class="mobile-menu__menu">
             <ul class="nav-menu flex-align nav-menu--mobile">
@@ -90,7 +90,8 @@
                         <i class="ph ph-list"></i>
                     </button>
                     <a [routerLink]="['/']" class="header-brand-link d-inline-flex align-items-center">
-                        <img [src]="isHeaderPinned ? 'assets/images/logo/logo-wordmark-white.png' : 'assets/images/logo/logo.png'" alt="Al-Amin Hypermart" style="max-height: 48px; max-width: 220px; object-fit: contain;">
+                        <img class="header-brand-link__original" src="assets/images/logo/logo-wordmark.png" alt="Al-Amin Hypermart">
+                        <img class="header-brand-link__light" src="assets/images/logo/logo-wordmark-light.png" alt="" aria-hidden="true">
                     </a>
                 </div>
 
@@ -357,7 +358,7 @@
                     class="btn btn-main-two text-xs fw-semibold py-12 rounded-8 text-center flex-center">
                     Continue Shopping
                 </a>
-                <a [routerLink]="['/checkout']" (click)="closeCartSlider()"
+                <a href="/checkout" (click)="proceedToCheckout($event)"
                     class="btn btn-main text-xs fw-semibold py-12 rounded-8 text-center flex-center shadow-sm">
                     Proceed to Checkout <i class="ph ph-arrow-right ms-6"></i>
                 </a>
@@ -369,4 +370,4 @@
 <!-- ==================== Slide-Out Cart Slider End ==================== -->
 
 <!-- ==================== Live Add-To-Cart Smile Toast ==================== -->
-<div class="basket-update" *ngIf="cartService.toast()" role="status" aria-live="polite"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><div><strong>Basket updated</strong><span>{{cartService.itemCount()}} items in your order</span></div><button type="button" (click)="openCartSlider(); cartService.dismissToast()">View basket</button><button type="button" class="dismiss" (click)="cartService.dismissToast()" aria-label="Dismiss notification">×</button></div>
+<div class="basket-update" *ngIf="cartService.toast()" role="status" aria-live="polite"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><div class="basket-update__copy"><strong>Basket updated</strong><span>{{cartService.itemCount()}} items in your order</span></div><button type="button" class="basket-update__action" (click)="openCartSlider(); cartService.dismissToast()">View basket</button><button type="button" class="dismiss" (click)="cartService.dismissToast()" aria-label="Dismiss notification">×</button></div>
