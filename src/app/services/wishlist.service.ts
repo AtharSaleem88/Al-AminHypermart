@@ -1,14 +1,16 @@
+import { StorefrontService } from './storefront.service';
 import { Injectable, afterNextRender, computed, inject, signal } from '@angular/core';
 import { CATALOG, findCatalogProduct } from '../data/catalog';
 import { AccountService } from './account.service';
 
 @Injectable({ providedIn: 'root' })
 export class WishlistService {
+  private readonly storefront = inject(StorefrontService);
+  private readonly resolved = signal(0);
   private readonly account = inject(AccountService);
   private readonly saved = signal<Record<string, string[]>>({});
   private readonly scope = computed(() => this.account.user()?.id ?? 'guest');
-  readonly products = computed(() => CATALOG.filter(product =>
-    (this.saved()[this.scope()] ?? []).includes(product.id)));
+  readonly products = computed(() => { this.resolved(); return (this.saved()[this.scope()] ?? []).map(id=>findCatalogProduct(id)).filter((p): p is NonNullable<typeof p> => !!p); });
 
   constructor() {
     afterNextRender(() => {
@@ -19,10 +21,11 @@ export class WishlistService {
           for (const [key, value] of Object.entries(data)) {
             if (Array.isArray(value)) {
               valid[key] = value.filter((id): id is string =>
-                typeof id === 'string' && CATALOG.some(product => product.id === id));
+                typeof id === 'string' && (CATALOG.some(product => product.id === id) || /^[a-f0-9-]{36}$/i.test(id)));
             }
           }
           this.saved.set(valid);
+          for (const id of new Set(Object.values(valid).flat())) { if(!findCatalogProduct(id)) void this.storefront.product(id).then(()=>this.resolved.update(n=>n+1)).catch(()=>{}); }
         }
       } catch {
         // Storage can be disabled; saving still works for the current visit.

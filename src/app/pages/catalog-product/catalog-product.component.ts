@@ -1,4 +1,6 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ProductImageDirective } from '../../component/product-image.directive';
+import { StorefrontService } from '../../services/storefront.service';
+import { Component, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CATALOG, CatalogProduct, DEPARTMENTS } from '../../data/catalog';
@@ -8,7 +10,7 @@ import { CartService } from '../../services/cart.service';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, SmileAddBtnComponent, WishlistButtonComponent],
+  imports: [ProductImageDirective, RouterLink, SmileAddBtnComponent, WishlistButtonComponent],
   template: `
     <section class="container container-lg product-page">
       @if (product; as p) {
@@ -21,7 +23,7 @@ import { CartService } from '../../services/cart.service';
           <div class="product-detail__image">
             @if (p.inStock === false) { <span class="stock-badge">Out of stock</span> }
             <app-wishlist-button [itemId]="p.id" [itemName]="p.title" />
-            <img [src]="p.image" [alt]="p.title" />
+            <img [appProductImage]="p.image" [alt]="p.title" />
           </div>
           <div class="product-detail__copy">
             <a routerLink="/shop" [queryParams]="{brand: p.brand}" class="product-brand">{{ p.brand }}</a>
@@ -46,13 +48,18 @@ import { CartService } from '../../services/cart.service';
 export class CatalogProductComponent {
   private readonly route = inject(ActivatedRoute);
   readonly cart = inject(CartService);
+  readonly storefront=inject(StorefrontService);
+  private readonly changeDetector=inject(ChangeDetectorRef);
   product?: CatalogProduct;
+  private requestId=0;
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(params => {
-      this.product = CATALOG.find(product => product.id === params.get('id'));
+      const id=params.get('id') ?? '';const request=++this.requestId;
+      this.product = CATALOG.find(product => product.id === id);
+      if(!this.product && /^[a-f0-9-]{36}$/i.test(id)) void this.storefront.product(id).then(product=>{if(request===this.requestId) {this.product=product;this.changeDetector.markForCheck();}}).catch(()=>{if(request===this.requestId) {this.product=undefined;this.changeDetector.markForCheck();}});
     });
   }
-  get departmentName() { return DEPARTMENTS.find(department => department.id === this.product?.department)?.name ?? ''; }
+  get departmentName() { return DEPARTMENTS.find(department => department.id === this.product?.department)?.name ?? this.storefront.categories().find(d=>d.id===this.product?.department)?.name ?? ''; }
   add(): void {
     const product = this.product;
     if (product) this.cart.addItem({ id: product.id, name: product.title, category: this.departmentName, price: product.price, image: product.image, rating: product.rating });

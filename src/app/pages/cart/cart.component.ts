@@ -1,3 +1,4 @@
+import { ProductImageDirective } from '../../component/product-image.directive';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -5,16 +6,17 @@ import { CartService } from '../../services/cart.service';
 import { MinOrderProgressComponent } from '../../component/min-order-progress/min-order-progress.component';
 import { SmileAddBtnComponent } from '../../component/smile-add-btn/smile-add-btn.component';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
-import { CATALOG } from '../../data/catalog';
+import { CATALOG,findCatalogProduct } from '../../data/catalog';
 
 @Component({
   selector: 'app-cart', standalone: true,
-  imports: [CommonModule, RouterLink, MinOrderProgressComponent, SmileAddBtnComponent, ProductCardComponent],
+  imports: [ProductImageDirective, CommonModule, RouterLink, MinOrderProgressComponent, SmileAddBtnComponent, ProductCardComponent],
   templateUrl: './cart.component.html', styleUrl: './cart.component.scss',
 })
 export class CartComponent {
+  constructor(){void this.cartService.refreshImages();}
   readonly cartService = inject(CartService);
-  private readonly catalogIds = new Set(CATALOG.map(p => p.id));
+  private readonly catalogIds = {has:(id:string)=>!!findCatalogProduct(id) || /^[a-f0-9-]{36}$/i.test(id)};
   productRoute(id: string): string[] { return this.catalogIds.has(id) ? ['/shop/product', id] : ['/shop']; }
   productQuery(id: string, name: string): Record<string, string> { return this.catalogIds.has(id) ? {} : {q: name}; }
   get suggestions() {

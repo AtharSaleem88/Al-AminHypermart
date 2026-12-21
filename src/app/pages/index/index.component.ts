@@ -1,56 +1,28 @@
-import { CATALOG, DEPARTMENTS } from '../../data/catalog';
+import { StorefrontService } from '../../services/storefront.service';
+import { LandingPageService } from '../../services/landing-page.service';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
-import { LANDING_ESSENTIALS, LANDING_RECOMMENDED, LANDING_FROZEN } from '../../data/landing-products';
-import { Component, ElementRef, ViewChild, OnDestroy, afterNextRender, inject } from '@angular/core';
+import { Component, OnDestroy, afterNextRender, computed, inject } from '@angular/core';
 import * as AOS from 'aos';
-import { CommonModule } from '@angular/common'; // ✅ Import this
-import { NgFor } from '@angular/common'; // (Optional: For tree-shaking optimization)
-// Import your library
+import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
 import { RouterLink } from '@angular/router';
-import { CartService } from '../../services/cart.service';
-
-
-@Component({
-  selector: 'app-index',
-  imports: [CommonModule, SlickCarouselModule, RouterLink, ProductCardComponent],
-  templateUrl: './index.component.html',
-  styleUrl: './index.component.scss'
-})
+@Component({selector:'app-index',imports:[CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
 export class IndexComponent implements OnDestroy {
-  @ViewChild('categoriesDialog') categoriesDialog!: ElementRef<HTMLDialogElement>;
-  readonly allCategories = DEPARTMENTS;
-  openCategories(): void { this.categoriesDialog.nativeElement.showModal(); }
-  closeCategories(): void { this.categoriesDialog.nativeElement.close(); }
-  onCategoriesBackdrop(event: MouseEvent): void {
-    if (event.target === this.categoriesDialog.nativeElement) this.closeCategories();
-  }
-  readonly flashProducts = LANDING_ESSENTIALS.map(item => CATALOG.find(product => product.id === item.id)!);
-  readonly cartService = inject(CartService);
-  readonly beverageProducts = CATALOG.filter(product => product.department === 'drinks').slice(0, 6);
-
-  private bannerResizeObserver?: ResizeObserver;
-  constructor() {
-    // Refresh section reveals after Angular has rendered the routed home page.
-    afterNextRender(() => AOS.refreshHard());
-  }
-
-  onHeroImageLoad(event: Event): void {
-    (event.target as HTMLImageElement).parentElement?.classList.add('is-loaded');
-  }
-
-  onHeroImageError(event: Event): void {
-    const image = event.target as HTMLImageElement;
-    image.parentElement?.classList.add('is-loaded');
-    image.hidden = true;
-  }
-
-  slides = [
-    { img: "http://placehold.it/350x150/000000" },
-    { img: "http://placehold.it/350x150/111111" },
-    { img: "http://placehold.it/350x150/333333" },
-    { img: "http://placehold.it/350x150/666666" }
-  ];
+ readonly storefront=inject(StorefrontService);
+ readonly landing=inject(LandingPageService);
+ readonly placeholders=Array.from({length:6});
+ get allCategories(){return this.storefront.categories();}
+ private readonly categorySlides=computed(()=>this.storefront.categories().map(d=>({id:d.id,title:d.name,img:d.image})));
+ get featureItems(){return this.categorySlides();}
+ trackCategory(_index:number,item:{id:string}):string{return item.id;}
+ departmentCount(id:string){return this.allCategories.find(d=>d.id===id)?.productCount ?? 0;}
+ private bannerResizeObserver?:ResizeObserver;
+ constructor(){afterNextRender(()=>{void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
+ retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
+ onHeroImageLoad(event:Event):void{(event.target as HTMLImageElement).parentElement?.classList.add('is-loaded');}
+ onHeroImageError(event:Event):void{const image=event.target as HTMLImageElement;image.parentElement?.classList.add('is-loaded');image.hidden=true;}
+ slickInit(event:any):void{const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
+ ngOnDestroy():void{this.bannerResizeObserver?.disconnect();}
   slideConfig = {
     adaptiveHeight: true,
     slidesToShow: 1,
@@ -68,57 +40,6 @@ export class IndexComponent implements OnDestroy {
     prevArrow: '#banner-prev',
     nextArrow: '#banner-next',
   };
-
-  breakpoint(e: any) {
-    console.log('breakpoint');
-  }
-
-  afterChange(e: any) {
-    console.log('afterChange');
-  }
-
-  beforeChange(e: any) {
-    console.log('beforeChange');
-  }
-
-  slickInit(e: any) {
-    const bannerItem = e?.slick?.$slider?.[0]?.closest?.('.banner-item');
-    if (bannerItem && typeof ResizeObserver !== 'undefined') {
-      this.bannerResizeObserver?.disconnect();
-      this.bannerResizeObserver = new ResizeObserver(() => {
-        e?.slick?.setPosition?.();
-      });
-      this.bannerResizeObserver.observe(bannerItem);
-    }
-  }
-
-  ngOnDestroy() {
-    this.bannerResizeObserver?.disconnect();
-
-  }
-
-
-
-  banners = [
-    {
-      subtitle: 'Save up to 50% off on your first order',
-      title: 'Daily Grocery Order and Get <span class="text-main-600">Express</span> Delivery',
-      price: '$60.99',
-      img: 'assets/images/thumbs/banner-img3.png',
-      alt: 'Banner Image 1'
-    },
-    {
-      subtitle: 'Save up to 50% off on your first order',
-      title: 'Daily Grocery Order and Get <span class="text-main-600">Express</span> Delivery',
-      price: '$60.99',
-      img: 'assets/images/thumbs/banner-img1.png',
-      alt: 'Banner Image 2'
-    }
-  ];
-
-  featureItems = DEPARTMENTS.filter(d => d.id !== 'frozen').map(d => ({ id: d.id, title: d.name, img: 'assets/images/thumbs/' + d.image }));
-  catalogProduct(id: string) { return CATALOG.find(p => p.id === id)!; }
-  departmentCount(id: string) { return CATALOG.filter(p => p.department === id).length; }
   featureSlideConfig = {
     slidesToShow: 8,
     slidesToScroll: 1,
@@ -127,7 +48,9 @@ export class IndexComponent implements OnDestroy {
     speed: 500,
     dots: false,
     pauseOnHover: true,
-    arrows: false,
+    arrows: true,
+    prevArrow: '#feature-item-wrapper-prev',
+    nextArrow: '#feature-item-wrapper-next',
     draggable: true,
     infinite: true,
     responsive: [
@@ -181,123 +104,38 @@ export class IndexComponent implements OnDestroy {
       },
     ]
   };
-
-  promotionalBanners = [
+promotionalBanners = [
     {
-      title: 'Everyday Fresh Meat',
-      subtitle: 'Halal Butcher Cuts',
-      badge: 'Premium Quality',
-      price: '$60.99',
-      image: 'assets/images/thumbs/promotional-banner-img1.jpg',
+      title: 'HOME APPLIANCES',
+      description: 'Make Home Life Easier',
+      image: 'assets/images/thumbs/Electronics.jpg',
       link: '/shop',
       animationDelay: 400
     },
     {
-      title: 'Daily Fresh Vegetables',
-      subtitle: 'Organic Farm Greens',
-      badge: 'Farm Fresh',
-      price: '$60.99',
-      image: 'assets/images/thumbs/promotional-banner-img2.jpg',
+      title: 'PERFUMES',
+      description: 'Find Your Signature Scent',
+      image: 'assets/images/thumbs/Perfume.jpg',
       link: '/shop',
       animationDelay: 600
     },
     {
-      title: 'Everyday Fresh Milk',
-      subtitle: 'Chilled Dairy Picks',
-      badge: 'Pure Dairy',
-      price: '$60.99',
-      image: 'assets/images/thumbs/promotional-banner-img3.jpg',
+      title: 'CROCKERY',
+      description: 'Set a Table You Love',
+      image: 'assets/images/thumbs/Crockery.jpg',
       link: '/shop',
       animationDelay: 800
     },
     {
-      title: 'Everyday Fresh Fruits',
-      subtitle: 'Seasonal Orchard Harvest',
-      badge: 'Daily Picks',
-      price: null,
+      title: 'Bring Home Fresh Fruit',
+      description: 'Seasonal fruit for snacks and smoothies.',
       image: 'assets/images/thumbs/promotional-banner-img4.jpg',
       link: '/shop',
       animationDelay: 1000
     }
   ];
 
-  products = LANDING_ESSENTIALS;
-
-  productSlideConfig = {
-    slidesToShow: 5,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    speed: 1500,
-    dots: false,
-    pauseOnHover: true,
-    arrows: true,
-    draggable: true,
-    infinite: false,
-    nextArrow: '#product-one-next',
-    prevArrow: '#product-one-prev',
-    responsive: [
-      {
-        breakpoint: 1400,
-        settings: {
-          slidesToShow: 5,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 1300,
-        settings: {
-          slidesToShow: 5,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 1199,
-        settings: {
-          slidesToShow: 5,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 991,
-        settings: {
-          slidesToShow: 3,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 2,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 575,
-        settings: {
-          slidesToShow: 2,
-          arrows: false,
-        }
-      },
-    ]
-  };
-
-  recomandedProducts = LANDING_RECOMMENDED;
-
-  /** Filters Recommended For You products by active category tab. */
-  getRecommendedProducts(category: string) {
-    if (!category || category === 'all') {
-      return this.recomandedProducts;
-    }
-    return this.recomandedProducts.filter((item) => item.categories?.includes(category));
-  }
-
-
-  ngOnInit(): void {
-  }
-
-  // flashsale
-  flashSales = [
+flashSales = [
     {
       badge: 'Bakery Deals',
       badgeClass: 'flash-sales-badge flash-sales-badge--secondary',
@@ -325,14 +163,14 @@ export class IndexComponent implements OnDestroy {
       contentClass: '',
     }
   ];
-  // offers
-  offers = [
+
+offers = [
     {
       bgImage: 'assets/images/bg/offer-bg-img1.png',
       logo: 'assets/images/thumbs/offer-logo.png',
-      title: '$5 off your first order',
-      delivery: 'Delivery by 6:15am',
-      expire: 'Expire Aug 5',
+      title: 'Everyday favourites. Stocked.',
+      delivery: '',
+      expire: '',
       expireClass: 'text-xs text-heading',
       aosDuration: 600,
       btnClass: 'mt-16 btn bg-success-600 hover-text-white hover-bg-success-700 text-white fw-medium d-inline-flex align-items-center rounded-pill gap-8'
@@ -340,270 +178,35 @@ export class IndexComponent implements OnDestroy {
     {
       bgImage: 'assets/images/bg/offer-bg-img2.png',
       logo: 'assets/images/thumbs/offer-logo.png',
-      title: '$5 off your first order',
-      delivery: 'Delivery by 6:15am',
-      expire: 'Expire Aug 5',
+      title: 'Everyday favourites. Stocked.',
+      delivery: '',
+      expire: '',
       expireClass: 'text-sm text-success-600',
       aosDuration: 800,
       btnClass: 'mt-16 btn bg-white hover-text-white hover-bg-main-800 text-heading fw-medium d-inline-flex align-items-center rounded-pill gap-8'
     }
   ];
-  productSlides = [
-    {
-      imgSrc: "assets/images/thumbs/short-product-img1.png",
-      alt: "Product 1",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img2.png",
-      alt: "Product 2",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img3.png",
-      alt: "Product 3",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img4.png",
-      alt: "Product 4",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    }
-  ];
-  topProductSlides = [
-    {
-      imgSrc: "assets/images/thumbs/short-product-img5.png",
-      alt: "Product 1",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img6.png",
-      alt: "Product 2",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img7.png",
-      alt: "Product 3",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img8.png",
-      alt: "Product 4",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    }
-  ];
-  onProductSlides = [
-    {
-      imgSrc: "assets/images/thumbs/short-product-img5.png",
-      alt: "Product 1",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img6.png",
-      alt: "Product 2",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img7.png",
-      alt: "Product 3",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    },
-    {
-      imgSrc: "assets/images/thumbs/short-product-img8.png",
-      alt: "Product 4",
-      rating: 4.8,
-      ratingCount: "17k",
-      title: "Taylor Farms Broccoli Florets Vegetables",
-      price: "$1500.00"
-    }
+
+readonly brandSlides = [
+    { src: 'assets/images/brand-logos/tapal.jpg', name: 'Tapal', background: '#f2191d', brand: "TAPAL" },
+    { src: 'assets/images/brand-logos/national.jpg', name: 'National', background: '#cd0b20', brand: "NATIONAL" },
+    { src: 'assets/images/brand-logos/k-and-ns.jpg', name: 'K&N’s', background: '#e31d26', brand: "K&N'S" },
+    { src: 'assets/images/brand-logos/olpers.png', name: 'Olper’s', background: '#b30f15', brand: "OLPERS" },
+    { src: 'assets/images/brand-logos/dalda.jpg', name: 'Dalda', background: '#fff', brand: "DALDA" },
+    { src: 'assets/images/brand-logos/nestle.webp', name: 'Nestlé', background: '#fff', brand: "NESTLE" },
+    { src: 'assets/images/brand-logos/cola-next.png', name: 'Cola Next', background: '#cb0703', brand: "NEXT" },
+    { src: 'assets/images/brand-logos/coca-cola.jpg', name: 'Coca-Cola', background: '#f80505', brand: "COCA COLA" },
+    { src: 'assets/images/brand-logos/knorr.jpg', name: 'Knorr', background: '#05752b', brand: "KNORR" },
+    { src: 'assets/images/brand-logos/bake-parlor.jpg', name: 'Bake Parlor', background: '#fc290c', brand: "BAKE PARLOR" },
+    { src: 'assets/images/brand-logos/rocket.jpg', name: 'Rocket Diapers', background: '#fff', brand: "ROCKET" },
+    { src: 'assets/images/brand-logos/peek-freans.png', name: 'Peek Freans', background: '#ed1b24', brand: "PEEK FREANS" },
+    { src: 'assets/images/brand-logos/lays.png', name: 'Lay’s', background: '#ffe500', brand: "LAYS" },
+    { src: 'assets/images/brand-logos/shangrila.jpg', name: 'Shangrila', background: '#d8181c', brand: "SHANGRILA" },
+    { src: 'assets/images/brand-logos/sufi.jpg', name: 'Sufi', background: '#f1bc17', brand: "SUFI" },
   ];
 
-  // hot product
-  hotPoducts = [
-    { id: 'rec-pk-kinnow-juice', category: 'Drinks & Juices', icon: 'bottle' },
-    { id: 'rec-pk-bakery-box', category: 'Bakery & Breads', icon: 'bread' },
-    { id: 'rec-pk-sabzi-greens', category: 'Fresh Vegetables', icon: 'carrot' },
-    { id: 'rec-pk-snacks-combo', category: 'Snacks & Treats', icon: 'donut' },
-    { id: 'rec-pk-dairy-trio', category: 'Dairy & Eggs', icon: 'bottle' },
-    { id: 'rec-pk-rashan-basket', category: 'Pantry Essentials', icon: 'cart' },
-  ].map((selection, index) => {
-    const product = this.recomandedProducts.find(item => item.id === selection.id)!;
-    return {
-      ...selection,
-      name: product.title,
-      image: product.image,
-      price: product.price,
-      oldPrice: product.originalPrice,
-      rating: product.rating,
-      store: product.store,
-      fadeDuration: 200 + index * 100,
-    };
-  });
-  hotDealsSlideConfig = {
-    slidesToShow: 4,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    speed: 1500,
-    dots: false,
-    pauseOnHover: true,
-    arrows: true,
-    draggable: true,
-    infinite: false,
-    nextArrow: '#deals-next',
-    prevArrow: '#deals-prev',
-    responsive: [
-      {
-        breakpoint: 1399,
-        settings: {
-          slidesToShow: 4,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 1199,
-        settings: {
-          slidesToShow: 4,
-          arrows: false,
-        }
-      },
-      {
-        breakpoint: 991,
-        settings: { slidesToShow: 2, arrows: false }
-      },
-      {
-        breakpoint: 575,
-        settings: {
-          slidesToShow: 1,
-          arrows: false,
-        }
-      },
-    ]
-  };
-
-  sortProductSlideConfig = {
-    slidesToShow: 1,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    speed: 1500,
-    dots: false,
-    pauseOnHover: true,
-    arrows: true,
-    draggable: true,
-    infinite: true,
-  };
-
-  // brand slider
-  frozenProducts = LANDING_FROZEN;
-
-  brandSlides = [{
-    "carouselConfig": {
-      "class": "brand-slider arrow-style-two",
-      "configBinding": "BrandSlideConfig"
-    },
-    "slides": [
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 200,
-        "imgSrc": "assets/images/thumbs/brand-pk-shan.svg",
-        "imgAlt": "Shan Masalas and Mixes"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 350,
-        "imgSrc": "assets/images/thumbs/brand-pk-tapal.svg",
-        "imgAlt": "Tapal Danedar Tea"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 500,
-        "imgSrc": "assets/images/thumbs/brand-pk-national.svg",
-        "imgAlt": "National Foods Spices"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 650,
-        "imgSrc": "assets/images/thumbs/brand-pk-kns.svg",
-        "imgAlt": "K&N's Halal Frozen"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 800,
-        "imgSrc": "assets/images/thumbs/brand-pk-olpers.svg",
-        "imgAlt": "Olper's Pure Dairy Milk"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 950,
-        "imgSrc": "assets/images/thumbs/brand-pk-dalda.svg",
-        "imgAlt": "Dalda Cooking Oil & Ghee"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 1100,
-        "imgSrc": "assets/images/thumbs/brand-pk-guard.svg",
-        "imgAlt": "Guard Super Basmati Rice"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 1250,
-        "imgSrc": "assets/images/thumbs/brand-pk-nurpur.svg",
-        "imgAlt": "Nurpur Pure Butter & Milk"
-      },
-      {
-        "class": "brand-item",
-        "dataAos": "zoom-in",
-        "dataAosDuration": 1400,
-        "imgSrc": "assets/images/thumbs/brand-pk-mitchells.svg",
-        "imgAlt": "Mitchell's Jams & Farm Foods"
-      }
-    ]
-  }];
-
-  BrandSlideConfig = {
-    slidesToShow: 8,
+BrandSlideConfig = {
+    slidesToShow: 7,
     slidesToScroll: 1,
     autoplay: true,
     autoplaySpeed: 2000,
@@ -660,32 +263,4 @@ export class IndexComponent implements OnDestroy {
       },
     ]
   };
-
-  addProductToCart(product: any, fallbackCategory: string = 'Al-Amin Fresh'): void {
-    const title = product?.name || product?.title || 'Fresh Hypermart Item';
-    const price = product?.discountedPrice ?? product?.price ?? '$14.99';
-    this.cartService.addItem({
-      id: product?.id,
-      name: title,
-      category: product?.storeName || product?.store || fallbackCategory,
-      price,
-      image: product?.image || 'assets/images/thumbs/product-img1.png',
-      rating: Number(product?.rating) || 4.8,
-      reviewsCount: parseInt(String(product?.reviewsCount ?? product?.reviews ?? 120), 10) || 120,
-    });
-  }
-
-  addShortDealToCart(): void {
-    this.cartService.addItem({
-      id: 'featured-meat-combos',
-      name: 'Perfectly Packed Meat Combos',
-      category: 'Fresh Butchery',
-      price: '$60.99',
-      image: 'assets/images/thumbs/product-img6.png',
-      rating: 4.8,
-      reviewsCount: 3,
-    });
-  }
-
 }
-

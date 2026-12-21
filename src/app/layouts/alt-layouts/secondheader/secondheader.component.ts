@@ -58,14 +58,7 @@ export class SecondheaderComponent {
     'Bakery Sourdough Bread'
   ];
 
-  sampleProducts: SuggestionProduct[] = [
-    { name: 'Organic Whole Milk 1L', category: 'Dairy & Eggs', price: '$3.49', image: 'assets/images/thumbs/product-img1.png' },
-    { name: 'Farm Fresh Grade A Eggs 12pk', category: 'Dairy & Eggs', price: '$4.99', image: 'assets/images/thumbs/product-img2.png' },
-    { name: 'Premium Long Grain Basmati Rice 5kg', category: 'Pantry Staples', price: '$14.99', image: 'assets/images/thumbs/product-img3.png' },
-    { name: 'Cold Pressed Extra Virgin Olive Oil 750ml', category: 'Pantry Staples', price: '$9.99', image: 'assets/images/thumbs/product-img4.png' },
-    { name: 'Fresh Cavendish Bananas 1kg', category: 'Fresh Produce', price: '$2.19', image: 'assets/images/thumbs/product-img5.png' },
-    { name: 'Halal Fresh Chicken Breast Fillet 500g', category: 'Fresh Butchery', price: '$6.89', image: 'assets/images/thumbs/product-img6.png' }
-  ];
+  searchProducts: SuggestionProduct[] = [];
 
   categorie = [
     { name: 'Fresh Vegetables', icon: 'assets/images/icon/category-1.png', route: '/shop' },
@@ -94,7 +87,7 @@ export class SecondheaderComponent {
       return [];
     }
     const q = this.searchTerm.toLowerCase().trim();
-    return this.sampleProducts.filter(p =>
+    return this.searchProducts.filter(p =>
       p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
     );
   }

@@ -1,6 +1,8 @@
+import { ProductImageDirective } from '../../../component/product-image.directive';
+import { StorefrontService } from '../../../services/storefront.service';
 import { AccountService } from '../../../services/account.service';
 import { CATALOG, DEPARTMENTS } from '../../../data/catalog';
-import { Component, ElementRef, Inject, OnInit, OnDestroy, ViewChild, PLATFORM_ID, HostListener, AfterViewInit } from '@angular/core';
+import { Component, computed, inject, ElementRef, Inject, OnInit, OnDestroy, ViewChild, PLATFORM_ID, HostListener, AfterViewInit } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -17,7 +19,7 @@ interface SuggestionProduct {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, FormsModule, CommonModule, ReactiveFormsModule, RouterLinkActive, MinOrderProgressComponent],
+  imports: [ProductImageDirective, RouterLink, FormsModule, CommonModule, ReactiveFormsModule, RouterLinkActive, MinOrderProgressComponent],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss']
 })
@@ -53,9 +55,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     'Bakery Sourdough Bread'
   ];
 
-  sampleProducts: SuggestionProduct[] = CATALOG.map(p => ({ name: p.title, category: DEPARTMENTS.find(d => d.id === p.department)?.name ?? '', price: 'Rs. ' + p.price.toLocaleString('en-US'), image: p.image }));
+  searchProducts: SuggestionProduct[] = [];
 
-  categorie = DEPARTMENTS.map(d => ({ id: d.id, name: d.name, icon: 'assets/images/thumbs/' + d.image, route: '/shop' }));
+  readonly storefront = inject(StorefrontService);
+  private readonly categoryMenu = computed(() => this.storefront.categories().map(d => ({id:d.id,name:d.name,icon:d.image,route:'/shop'})));
+  get categorie() { return this.categoryMenu(); }
 
   constructor(
     private host: ElementRef<HTMLElement>,
@@ -70,9 +74,11 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  get loginQuery() { return {returnTo:this.router.url}; }
   async signOut(): Promise<void> { this.account.logout(); await this.router.navigateByUrl('/'); }
 
   ngOnInit() {
+    if (this.isBrowser) void this.storefront.loadCategories();
     this.isHomePageActive = this.router.url === '/';
   }
 
@@ -98,15 +104,23 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
     this.announcementObserver?.disconnect();
   }
 
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private searchRevision=0;
+  searchChanged():void {
+    clearTimeout(this.searchTimer); const revision=++this.searchRevision; const q=this.searchTerm.trim();
+    this.searchProducts=[]; if(!q)return;
+    this.searchTimer=setTimeout(()=>{void this.storefront.products(new URLSearchParams({q,pageSize:'5'})).then(result=>{if(revision===this.searchRevision)this.searchProducts=result.data.map(p=>({name:p.title,category:this.storefront.categories().find(c=>c.id===p.department)?.name??'',price:this.cartService.formatRs(p.price),image:p.image}));}).catch(()=>{});},250);
+  }
   get filteredProducts(): SuggestionProduct[] {
     if (!this.searchTerm.trim()) {
       return [];
     }
     const q = this.searchTerm.toLowerCase().trim();
-    return this.sampleProducts.filter(p =>
+    return this.searchProducts.filter(p =>
       p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
     );
   }

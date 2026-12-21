@@ -1,21 +1,25 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ProductImageDirective } from '../../component/product-image.directive';
+import { NavigationContextService } from '../../services/navigation-context.service';
+import { Component, computed, effect, untracked, inject, signal, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AccountService } from '../../services/account.service';
 import { PasswordRecoveryService } from '../../services/password-recovery.service';
-import { CATALOG } from '../../data/catalog';
+import { StorefrontService } from '../../services/storefront.service';
 import { CartService } from '../../services/cart.service';
 import { OrderReceipt, OrderService } from '../../services/order.service';
 
-@Component({ selector: 'app-account', imports: [CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrl: './account.component.scss' })
-export class AccountComponent {
+@Component({ selector: 'app-account', imports: [ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrl: './account.component.scss' })
+export class AccountComponent implements OnDestroy {
   readonly account = inject(AccountService);
-  private readonly orders = inject(OrderService);
+  readonly orders = inject(OrderService);
+  readonly storefront=inject(StorefrontService);
   private readonly cart = inject(CartService);
   readonly reordered = signal('');
   private readonly router = inject(Router);
+  private readonly navigation=inject(NavigationContextService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly recovery = inject(PasswordRecoveryService);
@@ -31,24 +35,47 @@ export class AccountComponent {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly message = signal('');
+  @ViewChild('otpDialog') otpDialog!: ElementRef<HTMLDialogElement>;
+  @ViewChild('otpInput') otpInput!: ElementRef<HTMLInputElement>;
+  readonly otpForm = this.fb.group({ code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]] });
+  readonly otpEmail = signal('');
+  readonly otpSeconds = signal(0);
+  readonly otpTime = computed(() => `${Math.floor(this.otpSeconds() / 60)}:${String(this.otpSeconds() % 60).padStart(2, '0')}`);
+  readonly otpError = signal('');
+  readonly otpOpen = signal(false);
+  private pendingRegistration: { name: string; email: string; password: string; phone:string } | null = null;
+  private otpDeadline = 0;
+  private otpTimer?: ReturnType<typeof setInterval>;
   showPassword = false;
-  readonly authForm = this.fb.group({ name: [''], email: ['', [Validators.required, Validators.email]], password: ['', [Validators.required, Validators.minLength(8)]], confirm: [''] });
+  readonly authForm = this.fb.group({ name: [''], phone:[''], email: ['', [Validators.required, Validators.email]], password: ['', [Validators.required, Validators.minLength(8)]], confirm: [''] });
   readonly profileForm = this.fb.group({ name: ['', [Validators.required, Validators.pattern(/\S/)]], email: ['', [Validators.required, Validators.email]], phone: ['', Validators.pattern(/^$|^\+?[\d\s()-]{10,20}$/)], address: [''], city: [''] });
   constructor() {
-    effect(() => { if (this.account.ready() && this.account.user() && this.routeData()['auth']) void this.router.navigateByUrl('/'); });
+    effect(() => { if (this.account.ready() && this.account.user() && this.routeData()['auth'] && !this.busy()) untracked(()=>void this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket)); });
     effect(() => {
       const user = this.account.user();
       if (user) this.profileForm.patchValue(user);
     });
+    effect(()=>{ if(this.account.user() && this.view()==='orders') untracked(()=>void this.orders.loadHistory(true)); });
     effect(() => {
       this.routeData(); this.error.set(''); this.message.set('');
-      this.authForm.reset(this.registering() ? {} : this.account.demoCredentials);
+      this.authForm.controls.password.setValidators(this.registering() ? [Validators.required, Validators.minLength(8), Validators.maxLength(128)] : [Validators.required, Validators.maxLength(128)]);
+      this.authForm.controls.phone.setValidators(this.registering() ? [Validators.required, Validators.pattern(/^\+?[\d\s()-]{10,20}$/)] : []);
+      this.authForm.controls.phone.updateValueAndValidity();
+      this.authForm.reset();
+      this.closeOtp();
     });
     effect(() => {
       this.routeData(); const params = this.queryParams();
       this.recoverySuccess.set(false);
       this.recoveryForm.reset({ email: params.get('email') ?? '' });
     });
+  }
+  get resumeBasket():boolean { return this.returnPath.split('?')[0]!=='/checkout' && this.queryParams().get('basket')==='1'; }
+  get returnPath():string {
+    const requested=this.navigation.safeDestination(this.queryParams().get('returnTo'));
+    if(requested)return requested;
+    if(!this.routeData()['auth'] && this.router.url.startsWith('/account'))return this.router.url;
+    return this.navigation.previousPage();
   }
   async recoverPassword(): Promise<void> {
     if (this.busy()) return;
@@ -71,37 +98,88 @@ export class AccountComponent {
     if (this.busy()) return;
     this.authForm.markAllAsTouched(); this.error.set('');
     const values = this.authForm.getRawValue();
-    if (this.authForm.invalid) { this.error.set('Please enter a valid email and a password of at least 8 characters.'); return; }
+    if (this.authForm.invalid) { this.error.set(this.registering() ? 'Please enter a valid email and a password of at least 8 characters.' : 'Please enter a valid email address and your password.'); return; }
     if (this.registering() && (!values.name.trim() || values.password !== values.confirm)) { this.error.set(!values.name.trim() ? 'Please enter your full name.' : 'Your passwords do not match.'); return; }
     this.busy.set(true);
     try {
-      if (this.registering()) await this.account.register(values.name, values.email, values.password);
-      else await this.account.login(values.email, values.password);
+      if (this.registering()) {
+        const challenge = await this.account.sendOtp(values.email, values.name, values.password,values.phone);
+        this.pendingRegistration = { name: values.name.trim(), email: values.email.trim().toLowerCase(), password: values.password,phone:values.phone };
+        this.otpEmail.set(this.pendingRegistration.email);
+        this.startOtpCountdown(challenge);
+        this.authForm.patchValue({ password: '', confirm: '' });
+        this.otpOpen.set(true); this.otpDialog.nativeElement.showModal();
+        this.otpInput.nativeElement.focus();
+        return;
+      }
+      await this.account.login(values.email, values.password);
+      this.authForm.controls.phone.setValidators(this.registering() ? [Validators.required, Validators.pattern(/^\+?[\d\s()-]{10,20}$/)] : []);
+      this.authForm.controls.phone.updateValueAndValidity();
       this.authForm.reset();
-      await this.router.navigateByUrl('/');
+      await this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket);
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'We could not sign you in. Please try again.'); }
     finally { this.busy.set(false); }
   }
-  reorder(order: OrderReceipt): void {
-    this.error.set(''); this.message.set('');
-    if (!this.history().some(receipt => receipt.id === order.id) || this.reordered() === order.id) return;
-    let added = 0;
-    const unavailable: string[] = [];
-    for (const item of order.items) {
-      const product = CATALOG.find(product => product.id === item.id) ?? CATALOG.find(product => product.title === item.name);
-      if (!product || product.inStock === false) { unavailable.push(item.name); continue; }
-      this.cart.addItem({ id: product.id, name: product.title, price: product.price, image: product.image, category: item.category }, item.quantity);
-      added += item.quantity;
-    }
-    if (!added) { this.error.set('These products are no longer in our current catalogue. Please browse the shop for alternatives.'); return; }
-    this.reordered.set(order.id);
-    this.message.set(`${added} ${added === 1 ? 'item added' : 'items added'} to your basket at current prices.${unavailable.length ? ' Unavailable: ' + unavailable.join(', ') + '.' : ''}`);
+  private startOtpCountdown(challenge: { expiresAt: string; serverTime: string }): void {
+    const remaining = Date.parse(challenge.expiresAt) - Date.parse(challenge.serverTime);
+    if (!Number.isFinite(remaining) || remaining <= 0) throw new Error('This code has already expired. Please request a new one.');
+    clearInterval(this.otpTimer); this.otpForm.reset(); this.otpError.set('');
+    this.otpDeadline = Date.now() + Math.min(60000, remaining);
+    const tick = () => {
+      this.otpSeconds.set(Math.max(0, Math.ceil((this.otpDeadline - Date.now()) / 1000)));
+      if (!this.otpSeconds()) { clearInterval(this.otpTimer); this.otpForm.reset(); }
+    };
+    tick(); this.otpTimer = setInterval(tick, 250);
   }
-  saveDetails(): void {
+  async verifyRegistration(): Promise<void> {
+    if (this.busy() || !this.pendingRegistration) return;
+    this.otpForm.markAllAsTouched(); this.otpError.set('');
+    if (Date.now() >= this.otpDeadline) { this.otpSeconds.set(0); this.otpError.set('Your code has expired. Request a new code.'); return; }
+    if (this.otpForm.invalid) { this.otpError.set('Enter the six-digit code from your email.'); return; }
+    this.busy.set(true);
+    try {
+      const pending = this.pendingRegistration;
+      await this.account.register(pending.name, pending.email, pending.password, this.otpForm.controls.code.value,pending.phone);
+      this.closeOtp(); this.authForm.reset();
+      await this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket);
+    } catch (error) { this.otpError.set(error instanceof Error ? error.message : 'Verification could not be completed. Please try again.'); }
+    finally { this.busy.set(false); }
+  }
+  async resendOtp(): Promise<void> {
+    if (this.busy() || this.otpSeconds() > 0 || !this.pendingRegistration) return;
+    this.busy.set(true); this.otpError.set('');
+    try { this.startOtpCountdown(await this.account.sendOtp(this.pendingRegistration.email, this.pendingRegistration.name, this.pendingRegistration.password,this.pendingRegistration.phone)); this.otpInput.nativeElement.focus(); }
+    catch (error) { this.otpError.set(error instanceof Error ? error.message : 'The code could not be sent. Please try again.'); }
+    finally { this.busy.set(false); }
+  }
+  onOtpCancel(event: Event): void { event.preventDefault(); if (!this.busy()) this.closeOtp(); }
+  closeOtp(): void {
+    if (this.otpDialog?.nativeElement.open) this.otpDialog.nativeElement.close();
+    clearInterval(this.otpTimer); this.pendingRegistration = null; this.otpForm.reset();
+    this.otpOpen.set(false); this.otpSeconds.set(0); this.otpError.set('');
+  }
+  ngOnDestroy(): void { this.closeOtp(); }
+  async reorder(order:OrderReceipt):Promise<void> {
+    if(this.busy() || this.reordered()===order.id)return;
+    this.busy.set(true);this.error.set('');this.message.set('');
+    let added=0;const unavailable:string[]=[];
+    try {
+      for(const item of order.items){
+        const product=await this.storefront.product(item.id).catch(()=>null);
+        if(!product || product.inStock!==true){unavailable.push(item.name);continue;}
+        this.cart.addItem({id:product.id,name:product.title,price:product.price,image:product.image,category:product.department},item.quantity);added+=item.quantity;
+      }
+      if(!added){this.error.set('These products are currently unavailable. Please browse the shop for alternatives.');return;}
+      this.reordered.set(order.id);this.message.set(`${added} items added to your basket.${unavailable.length?' Unavailable: '+unavailable.join(', '):''}`);
+    } finally {this.busy.set(false);}
+  }  async saveDetails(): Promise<void> {
+    if (this.busy()) return;
     this.profileForm.markAllAsTouched(); this.message.set(''); this.error.set('');
     if (this.profileForm.invalid) { this.error.set('Please check your name, email and phone number.'); return; }
-    try { this.account.update(this.profileForm.getRawValue()); this.message.set('Your account details have been saved.'); }
+    this.busy.set(true);
+    try { await this.account.update(this.profileForm.getRawValue()); this.message.set('Your account details have been saved.'); }
     catch (error) { this.error.set(error instanceof Error ? error.message : 'Your changes could not be saved.'); }
+    finally { this.busy.set(false); }
   }
   async logout(): Promise<void> { try { this.account.logout(); await this.router.navigateByUrl('/login'); } catch { this.error.set('Sign out could not be completed. Please try again.'); } }
 }

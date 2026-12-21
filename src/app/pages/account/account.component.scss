@@ -177,7 +177,12 @@ input, textarea {
   form { display: flex; flex-direction: column; justify-content: center; flex: 1; flex-shrink: 0; margin-top: 10px; }
   label { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 4px; i { color: #9F85BD; font-size: 16px; } }
   input { min-height: 40px; padding: 8px 12px; font-size: 13px; margin-bottom: 8px; background: #FBFAFC; }
-  .primary-button { width: 100%; margin-top: 4px; }
+  .primary-button {
+    width: 100%; margin-top: 4px; background: #6B2563;
+    img { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: #53174D; }
+    &:hover { background: #6B2563; }
+    &:focus-visible { outline: 2px solid #F89C24; outline-offset: 3px; }
+  }
   .forgot-password-link { align-self: flex-end; font-size: 12px; font-weight: 600; color: #53174D; margin: 0 0 14px; text-decoration: underline; text-underline-offset: 3px; }
   .auth-agreement { text-align: center; color: #796C79; font-size: 11px; line-height: 1.5; margin-top: 10px; a { color: #53174D; text-decoration: underline; font-weight: 600; } }
   .auth-entry-switch {
@@ -190,7 +195,7 @@ input, textarea {
   }
   .auth-secondary-entry {
     display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; padding: 9px 12px;
-    border: 1px solid #DED2DF; border-radius: 8px; color: #53174D; font-size: 12px; font-weight: 600;
+    border: 1px solid #9F85BD; border-radius: 8px; color: #53174D; background: #F6F0FA; font-size: 12px; font-weight: 600;
     text-transform: uppercase; text-decoration: none; transition: background .2s, border-color .2s;
     i { font-size: 18px; }
     &:hover { background: #F6F0FA; border-color: #9F85BD; }
@@ -284,3 +289,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .auth-story { justify-content: center; gap: 24px; }
 }
 @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.email-otp-dialog {
+  width:min(420px,calc(100% - 32px)); max-height:calc(100dvh - 32px); margin:auto;
+  padding:24px; border:1px solid #E8DFE9; border-radius:24px; background:#fff; color:#290E28;
+  overflow-y:auto; box-shadow:0 20px 60px #290E2826;
+  &::backdrop { background:#290E2873; backdrop-filter:blur(4px); }
+  &__top { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; img { width:44px; height:44px; } button { display:grid; place-items:center; width:36px; height:36px; border:0; border-radius:50%; background:#F6F0FA; color:#53174D; font-size:19px; } }
+  h2 { color:#53174D; font-size:24px; font-weight:600; margin:0 0 10px; }
+  > p { font-size:13px; line-height:1.6; margin:0 0 22px; strong { display:block; color:#53174D; font-weight:500; overflow-wrap:anywhere; } }
+  label { display:block; font-size:12px; font-weight:600; margin-bottom:8px; color:#53174D; }
+  input { text-align:center; font-size:28px; font-weight:600; letter-spacing:.25em; min-height:60px; width:100%; padding:12px; border-radius:12px; background:#FBFAFC; color:#53174D; border:1px solid #DED2DF; }
+  input:focus { outline:2px solid #9F85BD; outline-offset:2px; border-color:#53174D; }
+  &__expiry { display:flex; align-items:center; gap:6px; font-size:12px; color:#796C79; margin:12px 0 20px; &.is-expired { color:#A42F3B; } }
+  .primary-button { width:100%; justify-content:center; min-height:44px; font-size:13px; }
+  &__resend { display:block; margin:16px auto 0; padding:8px 12px; color:#53174D; border:0; background:transparent; font-size:12px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  button:disabled { opacity:.5; cursor:default; }
+}
+
+@media(prefers-reduced-motion:no-preference) { .email-otp-dialog[open] { animation:email-otp-enter 220ms ease both; } @keyframes email-otp-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } } }
+@media(max-width:575px) { .email-otp-dialog { padding:22px 20px; border-radius:20px; } }

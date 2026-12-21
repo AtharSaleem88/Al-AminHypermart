@@ -14,6 +14,28 @@ const browserDistFolder = resolve(serverDistFolder, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
+// Keep customer API calls same-origin in SSR deployments, as in the admin portal.
+const customerApiOrigin = new URL(process.env['CUSTOMER_API_ORIGIN'] || 'https://api.al-aminhmb.com');
+if (customerApiOrigin.protocol !== 'https:' && !(customerApiOrigin.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(customerApiOrigin.hostname))) {
+  throw new Error('CUSTOMER_API_ORIGIN must be HTTPS or a loopback development API.');
+}
+app.use(['/api/CustomerAuth', '/api/Storefront', '/api/landing-page/sections'], express.json({ limit: '32kb' }), async (req, res) => {
+  try {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Client-Db': 'ALAmin' };
+    if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;
+    const response = await fetch(new URL(req.originalUrl, customerApiOrigin.origin), {
+      method: req.method, headers, redirect: 'manual', signal: AbortSignal.timeout(20000),
+      ...(['GET', 'HEAD'].includes(req.method) ? {} : { body: JSON.stringify(req.body ?? {}) }),
+    });
+    res.status(response.status).set('Cache-Control', 'no-store').set('Content-Type', response.headers.get('content-type') || 'application/json');
+    const retryAfter = response.headers.get('retry-after');
+    if (retryAfter) res.set('Retry-After', retryAfter);
+    res.send(await response.text());
+  } catch {
+    res.status(503).set('Cache-Control', 'no-store').json({ message: 'The account server is temporarily unavailable. Please try again.' });
+  }
+});
+
 /**
  * Example Express Rest API endpoints can be defined here.
  * Uncomment and define endpoints as necessary.

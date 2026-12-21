@@ -16,12 +16,11 @@
             </div>
 
             <ngx-slick-carousel class="carousel" #slickModal="slick-carousel" [config]="slideConfig"
-                (init)="slickInit($event)" (breakpoint)="breakpoint($event)" (afterChange)="afterChange($event)"
-                (beforeChange)="beforeChange($event)">
+                (init)="slickInit($event)">
 
                 <!-- First slide: full-bleed branded fresh produce campaign. -->
                 <div ngxSlickItem class="slide campaign-slide">
-                    <a class="campaign-banner" [routerLink]="['/shop']" [queryParams]="{category: 'vegetables'}" aria-label="Shop fresh fruits and vegetables — Farm Fresh. Handpicked for You.">
+                    <a class="campaign-banner" [routerLink]="['/shop']" [queryParams]="{category: storefront.categoryId('vegetables')}" aria-label="Shop fresh fruits and vegetables — Farm Fresh. Handpicked for You.">
                                                 <img class="campaign-desktop-art" src="assets/images/thumbs/hero-fresh-campaign-full.png" width="2172" height="724" alt="Fresh fruits and vegetables. Farm Fresh. Handpicked for You. Al-Amin Life. Stocked!" fetchpriority="high" decoding="async" />
                         <div class="campaign-mobile-content" aria-hidden="true"><div class="campaign-mobile-copy"><span class="campaign-mobile-eyebrow">FARM FRESH. HANDPICKED FOR YOU.</span><strong>FRESH FRUITS &amp;<br /><span>VEGETABLES</span></strong><span class="campaign-mobile-cta">Shop fresh <i class="ph ph-arrow-up-right"></i></span></div><div class="campaign-mobile-art"><img src="assets/images/thumbs/hero-fresh-campaign-full.png" alt="" decoding="async" /></div></div>
                     </a>
@@ -150,14 +149,16 @@
 <div class="feature" id="featureSection" data-aos="fade-up" data-aos-duration="600">
     <div class="container container-lg">
         <div class="categories-heading-divider has-view-all">
-            <h2 class="categories-heading-divider__title">Shop By Categories</h2><button type="button" class="section-view-all categories-view-all" (click)="openCategories()" aria-haspopup="dialog" aria-controls="all-categories-dialog">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+            <h2 class="categories-heading-divider__title">Shop By Categories</h2><a routerLink="/categories" class="section-view-all categories-view-all">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
         </div>
         <div class="category-desktop position-relative arrow-center">
-            <ngx-slick-carousel class="feature-item-wrapper" #slickModal="slick-carousel" [config]="featureSlideConfig">
-                <div ngxSlickItem *ngFor="let item of featureItems; let i = index" class="feature-item text-center" [ngClass]="i % 2 === 0 ? 'feature-item--primary' : 'feature-item--secondary'">
+            <button type="button" id="feature-item-wrapper-prev" class="category-scroll-arrow slick-prev slick-arrow" aria-label="Scroll categories left"><i class="ph ph-caret-left" aria-hidden="true"></i></button>
+            <button type="button" id="feature-item-wrapper-next" class="category-scroll-arrow slick-next slick-arrow" aria-label="Scroll categories right"><i class="ph ph-caret-right" aria-hidden="true"></i></button>
+            @if (featureItems.length) { <ngx-slick-carousel class="feature-item-wrapper" #slickModal="slick-carousel" [config]="featureSlideConfig">
+                <div ngxSlickItem *ngFor="let item of featureItems; let i = index; trackBy: trackCategory" class="feature-item text-center" [ngClass]="i % 2 === 0 ? 'feature-item--primary' : 'feature-item--secondary'">
                     <div class="feature-item__thumb rounded-circle">
                         <a [routerLink]="['/shop']" [queryParams]="{ category: item.id }" class="w-100 h-100 flex-center">
-                            <img [src]="item.img" [alt]="item.title">
+                            <img [src]="item.img" [alt]="item.title" loading="lazy" decoding="async">
                         </a>
                     </div>
                     <div class="feature-item__content mt-16">
@@ -166,12 +167,12 @@
                         <span class="text-sm text-gray-400">{{ departmentCount(item.id) }} Products</span>
                     </div>
                 </div>
-            </ngx-slick-carousel>
+            </ngx-slick-carousel> }
         </div>
         <div class="category-mobile-grid" aria-label="Shop categories">
             @for (item of featureItems; track item.id; let i = $index) {
                 <a [routerLink]="['/shop']" [queryParams]="{category: item.id}" class="category-tile" [class.category-tile--amber]="i % 2 === 1">
-                    <span class="category-tile__image"><img [src]="item.img" alt="" loading="lazy" /></span>
+                    <span class="category-tile__image"><img [attr.src]="item.img || null" alt="" loading="lazy" /></span>
                     <strong>{{ item.title }}</strong>
                 </a>
             }
@@ -180,40 +181,22 @@
 </div>
 
 <!-- ============================ Feature Section End =============================== -->
-<dialog #categoriesDialog id="all-categories-dialog" class="categories-dialog" aria-labelledby="all-categories-title" (click)="onCategoriesBackdrop($event)">
-    <div class="categories-dialog__header"><h2 id="all-categories-title">SHOP BY CATEGORIES</h2><button type="button" (click)="closeCategories()" aria-label="Close categories"><i class="ph ph-x" aria-hidden="true"></i></button></div>
-    <div class="categories-dialog__grid">
-        @for (category of allCategories; track category.id; let i = $index) {
-            <a [routerLink]="['/shop']" [queryParams]="{category: category.id}" (click)="closeCategories()" class="categories-dialog__tile" [class.is-amber]="i % 2 === 1">
-                <span><img [src]="'assets/images/thumbs/' + category.image" alt="" loading="lazy" /></span>
-                <strong>{{ category.name }}</strong><small>{{ departmentCount(category.id) }} products</small>
-            </a>
-        }
-    </div>
-</dialog>
-<div class="product pt-60">
-    <div class="container container-lg">
-        <div class="categories-heading-divider has-view-all">
-            <h2 class="categories-heading-divider__title">Flash Smile Deals</h2>
-        <a [routerLink]="['/shop']" class="section-view-all" aria-label="View all Flash Smile Deals">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
 
-        <div class="flash-deals-subbar">
-
-            <div class="flex-align gap-8">
-                <button type="button" (click)="slickModal.slickPrev()" class="slick-prev slick-arrow" aria-label="Previous flash deals">‹</button>
-                <button type="button" (click)="slickModal.slickNext()" class="slick-next slick-arrow" aria-label="Next flash deals">›</button>
-            </div>
-        </div>
-
-        <!-- Slick Carousel -->
-        <ngx-slick-carousel #slickModal="slick-carousel" class="product-one-slider g-12" [config]="productSlideConfig">
-            <div ngxSlickItem *ngFor="let product of flashProducts" class="slide">
-                <div data-aos="fade-up" data-aos-duration="400" style="height:100%"><app-product-card [product]="product" /></div>
-            </div>
-        </ngx-slick-carousel>
-    </div>
-</div>
-
+<section class="home-collection home-collection--price-drops" aria-labelledby="price-drops-title">
+ <div class="container container-lg">
+  <div class="categories-heading-divider has-view-all"><h2 id="price-drops-title" class="categories-heading-divider__title">Price Drops</h2><a routerLink="/shop" [queryParams]="{offers:'1'}" class="section-view-all">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+  <ng-container *ngTemplateOutlet="collection; context:{products:landing.priceDrops(),loading:landing.dropsLoading(),error:landing.dropsError(),kind:'drops',label:'Price Drops'}" />
+ </div>
+</section>
+<section id="al-amin-finds" class="hot-deals home-collection home-collection--own" aria-labelledby="own-products-title">
+ <div class="container container-lg">
+  <div class="categories-heading-divider has-view-all"><h2 id="own-products-title" class="categories-heading-divider__title">Al-Amin Own Products</h2><a routerLink="/shop" [queryParams]="{brand:'AL AMIN'}" class="section-view-all">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+  <div class="deals-layout">
+   <div class="deals-layout__promo"><a routerLink="/shop" [queryParams]="{brand:'AL AMIN'}" class="all-in-one-promo" aria-label="Shop Al-Amin Own Products"><img class="all-in-one-promo__poster" src="assets/images/bg/life-stocked-poster.png" width="243" height="424" alt="Al-Amin Hypermart. Life. Stocked. Everything in One Place." loading="lazy" /></a></div>
+   <div class="deals-layout__products"><ng-container *ngTemplateOutlet="collection; context:{products:landing.ownProducts(),loading:landing.ownLoading(),error:landing.ownError(),kind:'own',label:'Al-Amin Own Products'}" /></div>
+  </div>
+ </div>
+</section>
 <section class="promotional-banner pt-60 pb-20">
     <div class="container container-lg">
         <div class="promotional-social-showcase">
@@ -232,28 +215,11 @@
                             </a>
 
                             <div class="promo-social-card__banner">
-                                <div class="promo-social-card__banner-top">
-                                    <span class="promo-social-card__subtitle">{{ banner.subtitle }}</span>
-                                    <span class="promo-social-card__badge">{{ banner.badge }}</span>
-                                </div>
-
-                                <div class="promo-social-card__banner-bottom">
-                                    <div class="promo-social-card__price-wrap" *ngIf="banner.price; else noPriceBlock">
-                                        <span class="promo-social-card__starting">Starting at</span>
-                                        <span class="promo-social-card__price">{{ banner.price }}</span>
-                                    </div>
-                                    <ng-template #noPriceBlock>
-                                        <div class="promo-social-card__price-wrap">
-                                            <span class="promo-social-card__starting">Handpicked</span>
-                                            <span class="promo-social-card__price promo-social-card__price--label">Fresh Value</span>
-                                        </div>
-                                    </ng-template>
-
-                                    <a [routerLink]="[banner.link]" class="promo-social-card__cta">
-                                        Shop Now
-                                        <i class="ph-bold ph-arrow-right"></i>
-                                    </a>
-                                </div>
+                                <p class="promo-social-card__description">{{ banner.description }}</p>
+                                <a [routerLink]="[banner.link]" class="promo-social-card__cta">
+                                    Shop Now
+                                    <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+                                </a>
                             </div>
                         </div>
                     </article>
@@ -262,22 +228,11 @@
         </div>
     </div>
 </section>
-
-<!-- Beverages -->
-<section class="beverages-section pt-64" aria-labelledby="beverages-title">
-    <div class="container container-lg">
-        <div class="categories-heading-divider has-view-all"><h2 id="beverages-title" class="categories-heading-divider__title">Beverages &amp; Refreshments</h2><a [routerLink]="['/shop']" [queryParams]="{ category: 'drinks' }" class="section-view-all" aria-label="View all Beverages &amp; Refreshments">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
-
-        <div class="landing-product-rail" role="region" aria-labelledby="beverages-title" tabindex="0">
-            @for (product of beverageProducts; track product.id) {
-                <div class="landing-product-rail__item">
-                    <app-product-card [product]="product"></app-product-card>
-                </div>
-            }
-        </div>
-    </div>
-</section>
-<!-- ========================= flash sales Start ================================ -->
+@if (landing.sectionsLoading()) { <div class="container container-lg home-collection" role="status">Loading collections…</div> }
+@if (landing.sectionsError()) { <div class="container container-lg home-collection collection-message" role="alert"><p>{{ landing.sectionsError() }}</p><button type="button" (click)="landing.loadSections()">Try again</button></div> }
+@for (section of landing.sections().slice(0,2); track section.key; let index=$index) {
+ <ng-container *ngTemplateOutlet="apiCollection;context:{$implicit:section,index:index}" />
+}
 <section class="flash-sales pt-80 overflow-hidden">
     <div class="container container-lg">
         <div class="promo-banner-grid">
@@ -305,94 +260,9 @@
         </div>
     </div>
 </section>
-<!-- ========================= flash sales End ================================ -->
-
-<section class="recommended overflow-hidden pt-80">
-    <div class="container container-lg">
-        <div class="categories-heading-divider"><h2 class="categories-heading-divider__title">Recommended for you</h2></div>
-        <div class="section-heading flex-between flex-wrap gap-16">
-
-            <ul class="nav common-tab nav-pills wow fadeInRight" id="pills-tab" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600 active"
-                        id="pills-all-tab" data-bs-toggle="pill" data-bs-target="#pills-all" type="button" role="tab"
-                        aria-controls="pills-all" aria-selected="true">All</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-grocery-tab" data-bs-toggle="pill" data-bs-target="#pills-grocery" type="button"
-                        role="tab" aria-controls="pills-grocery" aria-selected="false">Grocery</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-fruits-tab" data-bs-toggle="pill" data-bs-target="#pills-fruits" type="button"
-                        role="tab" aria-controls="pills-fruits" aria-selected="false">Fruits</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-juices-tab" data-bs-toggle="pill" data-bs-target="#pills-juices" type="button"
-                        role="tab" aria-controls="pills-juices" aria-selected="false">Juices</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-vegetables-tab" data-bs-toggle="pill" data-bs-target="#pills-vegetables" type="button"
-                        role="tab" aria-controls="pills-vegetables" aria-selected="false">Vegetables</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-snacks-tab" data-bs-toggle="pill" data-bs-target="#pills-snacks" type="button"
-                        role="tab" aria-controls="pills-snacks" aria-selected="false">Snacks</button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link fw-medium text-sm border border-white hover-border-main-600"
-                        id="pills-organic-tab" data-bs-toggle="pill" data-bs-target="#pills-organic" type="button"
-                        role="tab" aria-controls="pills-organic" aria-selected="false">Organic Foods</button>
-                </li>
-            </ul>
-        </div>
-
-        <div class="tab-content" id="pills-tabContent">
-            <ng-template #recommendedCardGrid let-items>
-                <div class="landing-product-rail" role="region" aria-label="Recommended products" tabindex="0">
-                    <div *ngFor="let product of items" class="landing-product-rail__item">
-                        <app-product-card [product]="catalogProduct(product.id)" [badge]="product.badge || ''" />
-                    </div>
-                </div>
-            </ng-template>
-            <div class="tab-pane fade show active" id="pills-all" role="tabpanel" aria-labelledby="pills-all-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('all') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-grocery" role="tabpanel" aria-labelledby="pills-grocery-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('grocery') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-fruits" role="tabpanel" aria-labelledby="pills-fruits-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('fruits') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-juices" role="tabpanel" aria-labelledby="pills-juices-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('juices') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-vegetables" role="tabpanel" aria-labelledby="pills-vegetables-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('vegetables') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-snacks" role="tabpanel" aria-labelledby="pills-snacks-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('snacks') }"></ng-container>
-            </div>
-            <div class="tab-pane fade" id="pills-organic" role="tabpanel" aria-labelledby="pills-organic-tab"
-                tabindex="0">
-                <ng-container *ngTemplateOutlet="recommendedCardGrid; context: { $implicit: getRecommendedProducts('organic') }"></ng-container>
-            </div>
-        </div>
-    </div>
-</section>
-
-
-<!-- =========================== Offer Section Start =============================== -->
+@for (section of landing.sections().slice(2,4); track section.key; let index=$index) {
+ <ng-container *ngTemplateOutlet="apiCollection;context:{$implicit:section,index:index+2}" />
+}
 <section class="offer pt-80">
     <div class="container container-lg">
         <div class="row gy-4">
@@ -422,69 +292,6 @@
         </div>
     </div>
 </section>
-<!-- =========================== Offer Section End =============================== -->
-
-<!-- ========================= hot-deals Start ================================ -->
-<section id="al-amin-finds" class="hot-deals pt-80 overflow-hidden">
-    <div class="container container-lg">
-        <div class="categories-heading-divider has-view-all"><h2 class="categories-heading-divider__title">Al-AMIN FINDS</h2><a [routerLink]="['shop']"
-                        class="section-view-all" aria-label="View all Al-AMIN FINDS">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
-        <div class="section-heading">
-            <div class="flex-between flex-wrap gap-8">
-
-                <div class="flex-align gap-16 wow fadeInRight">
-
-                    <div class="flex-align gap-8">
-                        <button type="button" id="deals-prev"
-                            class="slick-prev slick-arrow flex-center rounded-circle border border-gray-100 hover-border-main-600 text-xl hover-bg-main-600 hover-text-white transition-1">
-                            <i class="ph ph-caret-left"></i>
-                        </button>
-                        <button type="button" id="deals-next"
-                            class="slick-next slick-arrow flex-center rounded-circle border border-gray-100 hover-border-main-600 text-xl hover-bg-main-600 hover-text-white transition-1">
-                            <i class="ph ph-caret-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="deals-layout">
-            <div class="deals-layout__promo" data-aos="zoom-in">
-                <a [routerLink]="['/shop']" class="all-in-one-promo" aria-label="Shop all departments: drinks, bakery, fresh vegetables and treats">
-                    <img class="all-in-one-promo__poster" src="assets/images/bg/life-stocked-poster.png" width="337" height="575" alt="Al-Amin Hypermart. Life. Stocked. Everything in One Place." loading="lazy" />
-                </a>
-            </div>
-            <div class="deals-layout__products">
-                <ngx-slick-carousel #slickModal="slick-carousel" class="product-one-slider g-12"
-                    [config]="hotDealsSlideConfig">
-                    <div ngxSlickItem *ngFor="let product of hotPoducts" class="slide">
-                        <app-product-card [product]="catalogProduct(product.id)"></app-product-card>
-                    </div>                </ngx-slick-carousel>
-
-
-            </div>
-        </div>
-    </div>
-</section>
-<!-- ========================= hot-deals End ================================ -->
-
-<!-- ========================== Frozen Section Start ================================== -->
-<section class="frozen-section pt-64">
-    <div class="container container-lg">
-        <div class="categories-heading-divider has-view-all"><h2 id="frozen-title" class="categories-heading-divider__title">Frozen &amp; Ready to Cook</h2><a [routerLink]="['/shop']" [queryParams]="{ category: 'frozen' }"
-                        class="section-view-all" aria-label="View all Frozen &amp; Ready to Cook">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
-
-
-        <div class="landing-product-rail" role="region" aria-labelledby="frozen-title" tabindex="0">
-            <div *ngFor="let product of frozenProducts" class="landing-product-rail__item">
-                <app-product-card [product]="catalogProduct(product.id)" [badge]="product.badge || ''" />
-            </div>
-        </div>
-    </div>
-</section>
-<!-- ========================== Frozen Section End ==================================== -->
-
-<!-- ============================== Brand Section Start =============================== -->
 <div class="brand py-80 overflow-hidden">
     <div class="container container-lg">
         <div class="brand-inner rounded-16">
@@ -508,17 +315,36 @@
                 </div>
             </div>
             <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two">
-                <div ngxSlickItem *ngFor="let slide of brandSlides[0].slides" class="brand-item"
-                    [attr.data-aos]="slide.dataAos" [attr.data-aos-duration]="slide.dataAosDuration">
-                    <img [src]="slide.imgSrc" [alt]="slide.imgAlt">
+                <div ngxSlickItem *ngFor="let slide of brandSlides" class="brand-item">
+                    <a class="brand-artwork" routerLink="/shop" [queryParams]="{ brand: slide.brand }" [style.background-color]="slide.background" [attr.aria-label]="'Shop ' + slide.name">
+                        <img [src]="slide.src" [alt]="slide.name" loading="lazy" decoding="async">
+                    </a>
                 </div>
             </ngx-slick-carousel>
 
         </div>
     </div>
 </div>
-<!-- ============================== Brand Section End =============================== -->
 
+@for (section of landing.sections().slice(4); track section.key; let index=$index) {
+ <ng-container *ngTemplateOutlet="apiCollection;context:{$implicit:section,index:index+4}" />
+}
+<ng-template #apiCollection let-section let-index="index">
+ @if(section) {
+ <section class="home-collection" [attr.aria-labelledby]="'api-collection-'+index">
+  <div class="container container-lg">
+   <div class="categories-heading-divider has-view-all"><h2 [id]="'api-collection-'+index" class="categories-heading-divider__title">{{ section.title }}</h2><a routerLink="/shop" [queryParams]="section.query" class="section-view-all" [attr.aria-label]="'View all '+section.title">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+   <ng-container *ngTemplateOutlet="collection;context:{products:section.products,loading:false,error:'',kind:'sections',label:section.title}" />
+  </div>
+ </section>
+ }
+</ng-template>
+<ng-template #collection let-products="products" let-loading="loading" let-error="error" let-kind="kind" let-label="label">
+ @if (loading) { <div class="landing-product-rail collection-skeletons" [attr.aria-label]="'Loading '+label" aria-busy="true">@for (placeholder of placeholders; track $index) { <div class="collection-skeleton" aria-hidden="true"><span></span><span></span><span></span></div> }</div> }
+ @else if (error) { <div class="collection-message" role="alert"><p>{{ error }}</p><button type="button" (click)="retryCollection(kind)">Try again</button></div> }
+ @else if (products.length) { <div class="landing-product-rail" role="region" [attr.aria-label]="label" tabindex="0">@for(product of products; track product.id) { <div class="landing-product-rail__item"><app-product-card [product]="product" /></div> }</div> }
+ @else { <p class="collection-message">New products will appear here soon.</p> }
+</ng-template>
 
 <!-- Al-Amin app banner -->
 <section class="app-download pb-24" aria-labelledby="app-download-title">

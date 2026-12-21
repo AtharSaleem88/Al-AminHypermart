@@ -1,6 +1,7 @@
 import { isProductAvailable } from '../data/catalog';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { CustomerApiService } from './customer-api.service';
 
 export interface CartItem {
   id: string;
@@ -31,67 +32,18 @@ export interface CartToast {
 
 const STORAGE_KEY = 'al_amin_cart_v1';
 
-const DEFAULT_SAMPLE_CART: CartItem[] = [
-  {
-    id: 'organic-whole-milk-1l',
-    name: 'Organic Whole Milk 1L',
-    category: 'Dairy & Eggs',
-    unitPrice: 450,
-    quantity: 1,
-    image: 'assets/images/thumbs/cat-dairy.jpg',
-    rating: 4.8,
-    reviewsCount: 128,
-  },
-  {
-    id: 'halal-fresh-chicken-breast-500g',
-    name: 'Halal Fresh Chicken Breast Fillet 500g',
-    category: 'Fresh Butchery',
-    unitPrice: 1000,
-    quantity: 1,
-    image: 'assets/images/thumbs/cat-meats.jpg',
-    rating: 4.9,
-    reviewsCount: 94,
-  },
-];
-
 @Injectable({
   providedIn: 'root',
 })
 export class CartService {
   readonly MINIMUM_ORDER_RS = 3000;
 
-  readonly QUICK_ADD_ESSENTIALS: ReadonlyArray<{
-    id: string;
-    name: string;
-    category: string;
-    unitPrice: number;
-    image: string;
-  }> = [
-    {
-      id: 'quick-farm-eggs-12pk',
-      name: 'Artisan Multigrain Bread Loaf',
-      category: 'Bakery & Breads',
-      unitPrice: 380,
-      image: 'assets/images/thumbs/cat-bakery.jpg',
-    },
-    {
-      id: 'quick-basmati-rice-5kg',
-      name: 'Super Kernel Basmati Rice 5kg',
-      category: 'Pantry & Staples',
-      unitPrice: 1450,
-      image: 'assets/images/thumbs/cat-pantry.jpg',
-    },
-    {
-      id: 'quick-olive-oil-750ml',
-      name: 'Organic Fresh Vegetable Basket',
-      category: 'Fresh Produce',
-      unitPrice: 1250,
-      image: 'assets/images/thumbs/cat-vegetables.jpg',
-    },
-  ];
-
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly api = inject(CustomerApiService);
+  private imageRequest?:Promise<void>;
+  private imageKey='';
+  private imageUpdatedAt=0;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   private readonly _items = signal<CartItem[]>(this.loadInitialItems());
@@ -124,8 +76,9 @@ export class CartService {
     if (!isProductAvailable(input.id, input.name)) return;
     const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
     const unitPrice = this.parsePriceToRs(input.price);
+    if (!unitPrice) return;
     const id = this.resolveItemId(input.id, input.name);
-    const image = input.image || 'assets/images/thumbs/cat-pantry.jpg';
+    const image = input.image || 'assets/images/logo/brand-smile-clean.svg';
 
     this._items.update((current) => {
       const existingIndex = current.findIndex((item) => item.id === id);
@@ -146,8 +99,8 @@ export class CartService {
           unitPrice,
           quantity: safeQty,
           image,
-          rating: input.rating ?? 4.8,
-          reviewsCount: input.reviewsCount ?? 120,
+          rating: input.rating,
+          reviewsCount: input.reviewsCount,
         },
       ];
     });
@@ -217,16 +170,30 @@ export class CartService {
     this.persistItems();
   }
 
-  resetSampleCart(): void {
-    this._items.set(DEFAULT_SAMPLE_CART.map((item) => ({ ...item })));
+  resetCart(): void {
+    this._items.set([]);
     this.persistItems();
   }
 
   openDrawer(): void {
+    void this.refreshImages();
     this.isDrawerOpen.set(true);
     if (this.isBrowser) {
       document.body.classList.add('overflow-hidden');
     }
+  }
+
+  refreshImages():Promise<void>{
+    if(!this.isBrowser)return Promise.resolve();
+    if(this.imageRequest)return this.imageRequest;
+    const ids=this.items().map(i=>i.id).filter(id=>/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)).slice(0,100);
+    const key=[...ids].sort().join(',');
+    if(!ids.length || (key===this.imageKey && Date.now()-this.imageUpdatedAt<60000))return Promise.resolve();
+    this.imageRequest=this.api.request<Record<string,string>>('ProductImages',{ids},undefined,'POST','Storefront').then(urls=>{
+      this._items.update(items=>items.map(item=>urls[item.id]?{...item,image:urls[item.id]}:item));
+      this.imageKey=key;this.imageUpdatedAt=Date.now();this.persistItems();
+    }).catch(()=>{/* Keep saved images and the basket usable when offline. */}).finally(()=>this.imageRequest=undefined);
+    return this.imageRequest;
   }
 
   closeDrawer(): void {
@@ -244,40 +211,10 @@ export class CartService {
     }
   }
 
-  parsePriceToRs(value: string | number | undefined): number {
-    if (value === undefined || value === null || value === '') {
-      return 450;
-    }
-
-    if (typeof value === 'number') {
-      if (!Number.isFinite(value) || value <= 0) {
-        return 450;
-      }
-      if (value >= 100) {
-        return Math.round(value);
-      }
-      return Math.max(50, Math.round((value * 50) / 10) * 10);
-    }
-
-    const trimmed = value.trim();
-    const match = trimmed.replace(/,/g, '').match(/\d+(?:\.\d+)?/);
-    const numeric = match ? parseFloat(match[0]) : NaN;
-    if (!Number.isFinite(numeric) || numeric <= 0) {
-      return 450;
-    }
-
-    const isExplicitRs = /(?:rs|pkr)/i.test(trimmed);
-    if (isExplicitRs || numeric >= 200) {
-      return Math.round(numeric);
-    }
-
-    if (numeric >= 100) {
-      return Math.round(numeric * 10);
-    }
-
-    return Math.max(50, Math.round((numeric * 50) / 10) * 10);
+  parsePriceToRs(value:string|number|undefined):number {
+    const price=typeof value==='number'?value:Number(String(value??'').replace(/,/g,'').match(/\d+(?:\.\d+)?/)?.[0]??0);
+    return Number.isFinite(price)&&price>0?price:0;
   }
-
   formatRs(amount: number): string {
     return `Rs. ${Math.round(amount).toLocaleString('en-US')}`;
   }
@@ -315,23 +252,23 @@ export class CartService {
 
   private loadInitialItems(): CartItem[] {
     if (!this.isBrowser) {
-      return DEFAULT_SAMPLE_CART.map((item) => ({ ...item }));
+      return [];
     }
 
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        return DEFAULT_SAMPLE_CART.map((item) => ({ ...item }));
+        return [];
       }
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) {
-        return DEFAULT_SAMPLE_CART.map((item) => ({ ...item }));
+        return [];
       }
       return parsed
         .filter(
           (entry) =>
             entry &&
-            typeof entry.id === 'string' &&
+            typeof entry.id === 'string' && /^[a-f0-9-]{36}$/i.test(entry.id) &&
             typeof entry.name === 'string' &&
             Number.isFinite(Number(entry.unitPrice)) &&
             Number(entry.quantity) > 0
@@ -340,17 +277,17 @@ export class CartService {
           id: entry.id,
           name: entry.name,
           category: typeof entry.category === 'string' ? entry.category : 'Al-Amin Fresh',
-          unitPrice: Math.round(Number(entry.unitPrice)),
+          unitPrice: Number(entry.unitPrice),
           quantity: Math.max(1, Math.floor(Number(entry.quantity))),
           image:
             typeof entry.image === 'string' && entry.image
               ? entry.image
               : 'assets/images/thumbs/product-img1.png',
-          rating: typeof entry.rating === 'number' ? entry.rating : 4.8,
-          reviewsCount: typeof entry.reviewsCount === 'number' ? entry.reviewsCount : 120,
+          rating: typeof entry.rating === 'number' ? entry.rating : undefined,
+          reviewsCount: typeof entry.reviewsCount === 'number' ? entry.reviewsCount : undefined,
         }));
     } catch {
-      return DEFAULT_SAMPLE_CART.map((item) => ({ ...item }));
+      return [];
     }
   }
 

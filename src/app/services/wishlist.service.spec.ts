@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WishlistService } from './wishlist.service';
 import { AccountService } from './account.service';
-import { CATALOG } from '../data/catalog';
+import { CATALOG } from '../data/catalog.test-fixtures';
 describe('Wishlist saving',()=>{
  let saved:string|null;
  beforeEach(()=>{saved=localStorage.getItem('al_amin_wishlist_v1');localStorage.removeItem('al_amin_wishlist_v1');TestBed.configureTestingModule({});});

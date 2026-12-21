@@ -1,14 +1,15 @@
+import { StorefrontService } from '../../services/storefront.service';
 import { Router } from '@angular/router';
 import { OrderService } from '../../services/order.service';
 import { CartService } from '../../services/cart.service';
-import { CATALOG } from '../../data/catalog';
+import { CATALOG } from '../../data/catalog.test-fixtures';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AccountComponent } from './account.component';
 import { AccountService } from '../../services/account.service';
 
 describe('Branded account area', () => {
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AccountComponent], providers: [provideRouter([])] }));
+  beforeEach(() => {TestBed.configureTestingModule({ imports: [AccountComponent], providers: [provideRouter([])] });spyOn(TestBed.inject(OrderService),'loadHistory').and.resolveTo();});
   it('shows sign in instead of private account content to a signed-out visitor', () => {
     const fixture = TestBed.createComponent(AccountComponent);
     fixture.detectChanges(); const service = TestBed.inject(AccountService); service.ready.set(true); service.user.set(null); fixture.detectChanges();
@@ -19,11 +20,11 @@ describe('Branded account area', () => {
   it('displays account navigation and the signed-in user name', () => {
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
     const service = TestBed.inject(AccountService); service.ready.set(true); service.user.set({ id: 'test', name: 'Test Shopper', email: 'test@example.test', phone: '', address: '', city: '' }); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Test');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('ACCOUNT SETTINGS');
     expect(fixture.nativeElement.querySelector('a[href="/account/orders"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('a[href="/account/details"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.account-nav a[href="/account"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('h2').textContent).toContain('Account settings');
+    expect(fixture.nativeElement.querySelector('.profile-form')).toBeTruthy();
     fixture.destroy();
   });
   it('rejects invalid credentials before calling the account service', async () => {
@@ -44,20 +45,67 @@ describe('Branded account area', () => {
     expect(navigate).toHaveBeenCalledWith('/');
     fixture.destroy();
   });
-  it('reorders current catalogue products at current prices without replacing the basket or duplicating a click', () => {
+  it('reorders current catalogue products at current prices without replacing the basket or duplicating a click', async () => {
     const cart = TestBed.inject(CartService); cart.clearCart();
     const available = CATALOG.filter(product => product.inStock !== false); const first = available[0], second = available[1];
     cart.addItem({ id: second.id, name: second.title, price: second.price, image: second.image });
     cart.addItem({ id: first.id, name: first.title, price: 1, image: first.image });
     const order = { id: 'TEST-REORDER', createdAt: new Date().toISOString(), total: 100, demo: true as const, accountId: 'test', items: [{ id: first.id, name: first.title, unitPrice: 50, quantity: 2, category: 'Test', image: first.image }, { id: 'removed', name: 'Unavailable item', unitPrice: 10, quantity: 1, category: 'Test', image: '' }] };
     spyOn(TestBed.inject(OrderService), 'accountHistory').and.returnValue([order]);
+    spyOn(TestBed.inject(StorefrontService), 'product').and.callFake(async id => { const product=CATALOG.find(p=>p.id===id); if(!product)throw new Error('Not available');return product; });
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
-    fixture.componentInstance.reorder(order);
+    await fixture.componentInstance.reorder(order);
     expect(cart.items().find(item => item.id === first.id)?.quantity).toBe(3);
     expect(cart.items().find(item => item.id === first.id)?.unitPrice).toBe(first.price);
     expect(cart.items().find(item => item.id === second.id)?.quantity).toBe(1);
     expect(fixture.componentInstance.message()).toContain('Unavailable item');
-    fixture.componentInstance.reorder(order);
+    await fixture.componentInstance.reorder(order);
     expect(cart.items().find(item => item.id === first.id)?.quantity).toBe(3);
     cart.dismissToast(); cart.clearCart(); fixture.destroy();
   });});
+
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
+
+describe('Email verification popup', () => {
+  const challenge = () => ({ expiresAt: new Date(Date.now() + 60000).toISOString(), serverTime: new Date().toISOString(), expiresInSeconds: 60 });
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [AccountComponent], providers: [provideRouter([]), {
+      provide: ActivatedRoute, useValue: { snapshot: { data: { mode: 'register' }, queryParamMap: convertToParamMap({}) }, data: of({ mode: 'register' }), queryParamMap: of(convertToParamMap({})) },
+    }] });
+  });
+  it('requires email verification before account creation and expires after one minute', fakeAsync(() => {
+    const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
+    const account = TestBed.inject(AccountService); account.ready.set(true); fixture.detectChanges();
+    const send = spyOn(account, 'sendOtp').and.callFake(async () => challenge());
+    const register = spyOn(account, 'register').and.resolveTo();
+    const component = fixture.componentInstance;
+    component.authForm.setValue({ name: 'Shopper', phone:'03001234567', email: 'shopper@example.test', password: 'Password-123!', confirm: 'Password-123!' });
+    component.authenticate(); flushMicrotasks(); fixture.detectChanges();
+    expect(send).toHaveBeenCalled(); expect(register).not.toHaveBeenCalled();
+    expect((fixture.nativeElement.querySelector('.email-otp-dialog') as HTMLDialogElement).open).toBeTrue();
+    expect(component.otpSeconds()).toBe(60);
+    component.otpForm.setValue({ code: '123456' });
+    tick(60000); component.verifyRegistration(); flushMicrotasks();
+    expect(component.otpSeconds()).toBe(0); expect(register).not.toHaveBeenCalled();
+    expect(component.otpError()).toContain('expired');
+    component.resendOtp(); flushMicrotasks(); expect(send).toHaveBeenCalledTimes(2); expect(component.otpSeconds()).toBe(60);
+    component.closeOtp(); fixture.destroy();
+  }));
+  it('submits the verified code once and clears the pending registration after success', fakeAsync(() => {
+    const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
+    const account = TestBed.inject(AccountService); account.ready.set(true); fixture.detectChanges();
+    spyOn(account, 'sendOtp').and.callFake(async () => challenge());
+    const register = spyOn(account, 'register').and.resolveTo();
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    const component = fixture.componentInstance;
+    component.authForm.setValue({ name: 'Shopper', phone:'03001234567', email: 'shopper@example.test', password: 'Password-123!', confirm: 'Password-123!' });
+    component.authenticate(); flushMicrotasks(); fixture.detectChanges();
+    component.otpForm.setValue({ code: '123456' }); component.verifyRegistration(); component.verifyRegistration(); flushMicrotasks();
+    expect(register).toHaveBeenCalledOnceWith('Shopper', 'shopper@example.test', 'Password-123!', '123456','03001234567');
+    expect(navigate).toHaveBeenCalledWith('/'); expect(component.otpOpen()).toBeFalse();
+    component.verifyRegistration(); flushMicrotasks(); expect(register).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  }));
+});

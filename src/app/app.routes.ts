@@ -6,8 +6,6 @@ import { WishlistComponent } from './pages/wishlist/wishlist.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { AccountComponent } from './pages/account/account.component';
 import { ShopComponent } from './pages/shop/shop.component';
-import { ProductDetailsComponent } from './pages/product-details/product-details.component';
-import { ProductDetailsTwoComponent } from './pages/product-details-two/product-details-two.component';
 
 export const routes: Routes = [
     {
@@ -41,12 +39,12 @@ export const routes: Routes = [
             },
             {
                 path: 'product-details',
-                component: ProductDetailsComponent,
+                redirectTo: '/shop',pathMatch:'full',
                 title: 'Product Details - Al-Amin Hypermart'
             },
             {
                 path: 'product-details-two',
-                component: ProductDetailsTwoComponent,
+                redirectTo: '/shop',pathMatch:'full',
                 title: 'Product Details - Al-Amin Hypermart'
             },
             {

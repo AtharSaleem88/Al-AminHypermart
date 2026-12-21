@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductCardComponent } from './product-card.component';
-import { CATALOG } from '../../data/catalog';
+import { CATALOG } from '../../data/catalog.test-fixtures';
 
 describe('Consistent catalogue cards', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [ProductCardComponent], providers: [provideRouter([])] }));

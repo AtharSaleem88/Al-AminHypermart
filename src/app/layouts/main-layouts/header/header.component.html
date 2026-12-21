@@ -160,7 +160,7 @@
                             </nav>
                         </details>
                     } @else {
-                        <a routerLink="/login" class="w-44 h-44 rounded-circle bg-main-50 border border-main-100 text-main-600 hover-bg-main-600 hover-text-white flex-center transition-1" aria-label="Sign in"><i class="ph-bold ph-user text-lg"></i></a>
+                        <a routerLink="/login" [queryParams]="loginQuery" class="w-44 h-44 rounded-circle bg-main-50 border border-main-100 text-main-600 hover-bg-main-600 hover-text-white flex-center transition-1" aria-label="Sign in"><i class="ph-bold ph-user text-lg"></i></a>
                     }
                     <!-- 3. Wishlist Circle Button -->
                     <a [routerLink]="['/wishlist']"
@@ -209,7 +209,7 @@
             <!-- Centered Search Form with Input & Icon inside -->
             <form (ngSubmit)="onSearchSubmit()" class="max-w-720 mx-auto position-relative mb-24">
                 <div class="position-relative">
-                    <input type="text" [(ngModel)]="searchTerm" name="searchTerm"
+                    <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="searchChanged()" name="searchTerm"
                         class="form-control bg-white border border-gray-300 py-14 ps-24 pe-56 rounded-8 text-md text-heading placeholder-text-sm shadow-sm"
                         placeholder="Search Product..." autofocus>
                     <button type="submit"
@@ -227,7 +227,7 @@
                     <a *ngFor="let prod of filteredProducts" [routerLink]="['/shop']" [queryParams]="{ q: prod.name }" (click)="closeSearchModal()"
                         class="p-10 rounded-8 hover-bg-main-50 d-flex align-items-center justify-content-between border border-gray-100 hover-border-main-100 transition-1">
                         <div class="d-flex align-items-center gap-12">
-                            <img [src]="prod.image" [alt]="prod.name" class="w-40 h-40 rounded-6 object-fit-contain bg-gray-50 p-2">
+                            <img [appProductImage]="prod.image" [alt]="prod.name" class="w-40 h-40 rounded-6 object-fit-contain bg-gray-50 p-2">
                             <div>
                                 <div class="text-sm fw-semibold text-heading">{{ prod.name }}</div>
                                 <div class="text-xs text-gray-500">{{ prod.category }}</div>
@@ -308,7 +308,7 @@
             </div>
 
             <div *ngFor="let item of cartItems" class="cart-item-card p-12 rounded-12 border border-gray-100 hover-border-main-100 transition-1">
-                <img [src]="item.image" [alt]="item.name" class="w-60 h-60 rounded-8 object-fit-contain bg-gray-50 p-4 flex-shrink-0">
+                <img [appProductImage]="item.image" [alt]="item.name" class="w-60 h-60 rounded-8 object-fit-contain bg-gray-50 p-4 flex-shrink-0">
                 <div class="cart-item-card__details">
                     <h6 class="cart-item-card__name text-sm fw-semibold text-heading mb-2">{{ item.name }}</h6>
                     <div class="cart-item-card__meta text-xs text-gray-500 mb-8">{{ item.category }} · {{ cartService.formatRs(item.unitPrice) }} each</div>
@@ -326,25 +326,6 @@
                 </button>
             </div>
 
-            <div *ngIf="cartItems.length > 0 && !cartService.isMinimumMet()" class="cart-quick-boost p-12 rounded-12 border border-main-100 bg-main-50">
-                <div class="d-flex align-items-center justify-content-between mb-8">
-                    <span class="text-xs fw-bold text-main-600">Quick Top-Up Essentials</span>
-                    <span class="text-2xs fw-semibold text-main-two-600">Need {{ cartService.formatRs(cartService.remainingAmount()) }}</span>
-                </div>
-                <div class="d-flex flex-column gap-8">
-                    <div *ngFor="let quick of cartService.QUICK_ADD_ESSENTIALS" class="d-flex align-items-center justify-content-between gap-8 bg-white rounded-8 p-8 border border-gray-100">
-                        <div class="min-w-0">
-                            <div class="text-xs fw-semibold text-heading text-truncate">{{ quick.name }}</div>
-                            <div class="text-2xs fw-bold text-main-two-600">{{ cartService.formatRs(quick.unitPrice) }}</div>
-                        </div>
-                        <button type="button"
-                            (click)="cartService.addItem({ id: quick.id, name: quick.name, category: quick.category, price: quick.unitPrice, image: quick.image })"
-                            class="btn btn-main btn-sm rounded-pill px-12 py-4 text-2xs fw-semibold flex-shrink-0">
-                            + Add
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Drawer Footer (Subtotal & CTAs) -->
@@ -370,4 +351,4 @@
 <!-- ==================== Slide-Out Cart Slider End ==================== -->
 
 <!-- ==================== Live Add-To-Cart Smile Toast ==================== -->
-<div class="basket-update" *ngIf="cartService.toast()" role="status" aria-live="polite"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><div class="basket-update__copy"><strong>Basket updated</strong><span>{{cartService.itemCount()}} items in your order</span></div><button type="button" class="basket-update__action" (click)="openCartSlider(); cartService.dismissToast()">View basket</button><button type="button" class="dismiss" (click)="cartService.dismissToast()" aria-label="Dismiss notification">×</button></div>
+<div class="basket-update" *ngIf="cartService.toast()" role="status" aria-live="polite"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><div class="basket-update__copy"><strong>Basket updated</strong><span>{{cartService.itemCount()}} items in your order</span></div><button type="button" class="dismiss" (click)="cartService.dismissToast()" aria-label="Dismiss notification">×</button></div>

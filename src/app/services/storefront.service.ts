@@ -1,0 +1,37 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { CustomerApiService } from './customer-api.service';
+import { CatalogProduct, registerLiveProducts } from '../data/catalog';
+export interface StoreCategory { id: string; name: string; image: string; productCount: number; subcategories: StoreCategory[]; }
+export function departmentImageUrl(department:{name:string;image?:string|null}):string {
+ return department.image && !department.image.includes('/no-image.') ? department.image : 'https://images.al-aminhypermart.com/Department/'+encodeURIComponent(department.name.trim())+'.png';
+}
+@Injectable({providedIn: 'root'})
+export class StorefrontService {
+ private api = inject(CustomerApiService);
+ readonly categories = signal<StoreCategory[]>([]);
+ readonly loading = signal(false);
+ readonly error = signal('');
+ private pending?: Promise<void>; private loaded = false;
+ loadCategories(): Promise<void> {
+  if(this.loaded) return Promise.resolve();
+  if(this.pending) return this.pending;
+  this.loading.set(true); this.error.set('');
+  this.pending = this.api.request<StoreCategory[]>('Categories', undefined, undefined, 'GET', 'Storefront').then(rows => { this.categories.set(rows); this.loaded=true; }).catch(e => this.error.set(e.message)).finally(() => {this.loading.set(false);this.pending=undefined;});
+  return this.pending;
+ }
+ categoryId(alias:string): string | null {
+  const terms:Record<string,string[]>={vegetables:['vegetable','fruit'],drinks:['beverage','drink'],frozen:['frozen'],dairy:['dairy','milk'],pantry:['grocery','pantry']};
+  return this.categories().find(c=> (terms[alias] ?? [alias]).some(term=>c.name.toLowerCase().includes(term)))?.id ?? null;
+ }
+ async products(query: URLSearchParams, signal?: AbortSignal): Promise<{data: CatalogProduct[]; total: number; brands: {name:string;count:number}[]}> {
+  const response = await this.api.request<any>('Products?'+query.toString(),undefined,undefined,'GET','Storefront',signal);
+  const data = response.data.map((p:any) => this.mapProduct(p)); registerLiveProducts(data);
+  return {...response,data};
+ }
+ async product(id:string): Promise<CatalogProduct> { const p=this.mapProduct(await this.api.request<any>('Products/'+encodeURIComponent(id),undefined,undefined,'GET','Storefront'));registerLiveProducts([p]);return p; }
+ async alternatives(source:CatalogProduct): Promise<CatalogProduct[]> {
+  const response=await this.products(new URLSearchParams({category:source.department,inStock:'true',pageSize:'4',page:'1'}));
+  return response.data.filter(p=>p.id!==source.id && p.department===source.department && p.inStock===true).slice(0,3);
+ }
+ private mapProduct(p:any): CatalogProduct { return {id:p.id,title:p.title,image:p.image ?? '',price:p.price,oldPrice:p.oldPrice ?? p.price,department:p.categoryId,brand:p.brand || 'Al-Amin',rating:0,inStock:p.inStock}; }
+}

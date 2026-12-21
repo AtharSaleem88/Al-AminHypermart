@@ -1,3 +1,4 @@
+import '../../data/catalog.test-fixtures';
 import { TestBed } from '@angular/core/testing';
 import { StockAlternativesComponent } from './stock-alternatives.component';
 import { CartService } from '../../services/cart.service';
@@ -13,8 +14,18 @@ describe('Choosing an alternative', () => {
     expect(cart.addItem).toHaveBeenCalledWith(jasmine.objectContaining({ id: replacement.id, price: replacement.price }), 3);
     expect(cart.removeItem).toHaveBeenCalledWith('beverage-kinnow-250ml');
     expect(fixture.componentInstance.replaced).toBeTrue();
+    cart.items = () => [{ id: replacement.id, name: replacement.title, quantity: 3 }];
+    expect(fixture.componentInstance.selected?.id).toBe(replacement.id);
+    fixture.componentInstance.added = '';
     fixture.componentInstance.choose(replacement);
     expect(cart.addItem).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.quantity(replacement.id)).toBe(3);
+    const reopened = TestBed.createComponent(StockAlternativesComponent);
+    reopened.componentInstance.itemId = 'beverage-kinnow-250ml';
+    expect(reopened.componentInstance.selected?.id).toBe(replacement.id);
+    reopened.componentInstance.choose(replacement);
+    expect(cart.addItem).toHaveBeenCalledTimes(1);
+    reopened.destroy();
     fixture.destroy();
   });
 });

@@ -1,0 +1,7 @@
+{
+  "/api/**": {
+    "target": "https://api.al-aminhypermart.com",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

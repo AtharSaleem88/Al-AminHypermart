@@ -29,15 +29,6 @@ export class FooterComponent {
         { label: 'Order History', route: ['/account/orders'] },
         { label: 'Account Deletion Request', route: ['/account-deletion'] }
       ]
-    },
-    {
-      title: 'DEPARTMENTS',
-      links: [
-        { label: 'Dairy & Eggs', route: ['/shop'], queryParams: { category: 'dairy' } },
-        { label: 'Fresh Produce', route: ['/shop'], queryParams: { category: 'vegetables' } },
-        { label: 'Frozen Food', route: ['/shop'], queryParams: { category: 'frozen' } },
-        { label: 'Pantry Staples', route: ['/shop'], queryParams: { category: 'pantry' } }
-      ]
     }
   ];
 }

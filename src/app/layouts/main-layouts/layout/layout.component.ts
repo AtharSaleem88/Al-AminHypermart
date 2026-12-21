@@ -7,8 +7,10 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AccountService } from '../../../services/account.service';
+import { NavigationContextService } from '../../../services/navigation-context.service';
 @Component({ selector: 'app-layout', standalone: true, imports: [RouterOutlet, RouterLink, HeaderComponent, FooterComponent, BottomNavComponent, ShippingComponent], templateUrl: './layout.component.html', styleUrl: './layout.component.scss' })
 export class LayoutComponent {
+  private readonly navigationContext=inject(NavigationContextService);
   readonly mobileScrolled = signal(false);
   constructor() { afterNextRender(() => this.updateScrollState()); }
   @HostListener('window:scroll')

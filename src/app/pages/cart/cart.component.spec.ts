@@ -2,15 +2,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CartComponent } from './cart.component';
 import { CartService } from '../../services/cart.service';
-import { CATALOG } from '../../data/catalog';
+import { registerLiveProducts } from '../../data/catalog';
 
 describe('Branded cart page', () => {
   let fixture: ComponentFixture<CartComponent>;
   let cart: CartService;
-  const vegetable = CATALOG.find(p => p.id === 'rec-pk-sabzi-greens')!;
-  const rice = CATALOG.find(p => p.id === 'pk-basmati-rice-5kg')!;
+  const vegetable = {id:'11111111-1111-1111-1111-111111111111',title:'Test vegetables',price:480,oldPrice:480,image:'',department:'test',brand:'',rating:0,inStock:true};
+  const rice = {...vegetable,id:'22222222-2222-2222-2222-222222222222',title:'Test rice',price:1850};
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [CartComponent], providers: [provideRouter([])] }).compileComponents();
+    registerLiveProducts([vegetable,rice]);
     cart = TestBed.inject(CartService);
     cart.clearCart();
     fixture = TestBed.createComponent(CartComponent);
@@ -44,6 +45,6 @@ describe('Branded cart page', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.basket-item__image').getAttribute('href')).toBe('/shop/product/' + rice.id);
     expect(fixture.componentInstance.suggestions.some(p => p.id === rice.id)).toBeFalse();
-    expect(fixture.componentInstance.suggestions.length).toBeGreaterThan(0);
+    expect(fixture.componentInstance.suggestions).toEqual([]);
   });
 });

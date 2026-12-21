@@ -82,3 +82,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid #F89C24; outline-offs
 @media(prefers-reduced-motion: reduce) { input, select, textarea { transition: none !important; } }
 
 .checkout-breadcrumb button,.summary-heading button,.checkout-intro button,.browse-basket { border:0; padding:0; background:transparent; color:#53174D; font:inherit; cursor:pointer; }
+.checkout-entry { max-width:720px; margin:24px auto; }
+.checkout-entry h2 { font-size:24px; color:#53174D; }
+.checkout-entry p { margin:12px 0 24px; }
+.guest-verification { margin-top:16px; }
+.verified-email { color:#53174D; font-weight:600; font-size:13px; }
+.checkout-otp { border:0; border-radius:24px; padding:28px; margin:auto; width:min(440px,calc(100% - 32px)); color:#53174D; }
+.checkout-otp::backdrop { background:#290E2877; backdrop-filter:blur(4px); }
+.checkout-otp > img { width:48px; height:48px; margin-bottom:16px; }
+.checkout-otp h2 { font-size:24px; margin-bottom:12px; }
+.checkout-otp p { font-size:13px; margin-bottom:16px; }
+.checkout-otp label { display:block; font-size:13px; margin:16px 0 8px; }
+.checkout-otp input { width:100%; border:1px solid #DCD1EB; border-radius:12px; padding:12px; text-align:center; font-size:24px; letter-spacing:6px; margin-bottom:12px; }
+.checkout-otp input:focus { outline:2px solid #53174D; }
+.checkout-otp .otp-close { float:right; border:0; border-radius:50%; background:#F1EBF6; color:#53174D; width:32px; height:32px; font-size:24px; }
+.checkout-otp .checkout-primary,.checkout-otp .checkout-secondary { width:100%; margin-top:10px; }

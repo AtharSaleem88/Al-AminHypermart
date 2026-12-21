@@ -13,3 +13,7 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 ## Testing
 
 Run `npm test` or `ng test` to execute unit tests via Karma.
+
+## Customer authentication
+
+See [Customer authentication setup and API contracts](docs/customer-authentication.md) for local startup, OTP verification, sessions, password recovery and deployment routing.

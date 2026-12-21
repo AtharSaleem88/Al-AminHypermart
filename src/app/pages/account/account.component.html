@@ -27,9 +27,9 @@
           @if (!registering() && !recovering()) { <p class="auth-intro">Sign in to access exclusive deals and track your orders</p> }
           @if (recovering()) {
             @if (recoverySuccess()) {
-              <div class="recovery-result" role="status"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><h3>{{ resetting() ? 'Password updated.' : 'Check your inbox.' }}</h3><p>{{ resetting() ? 'Your live Al-Amin account password has been updated.' : 'If an account is registered with that email, you will receive a password reset link. Check your spam folder too.' }}</p></div>
+              <div class="recovery-result" role="status"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><h3>{{ resetting() ? 'Password updated.' : 'Check your inbox.' }}</h3><p>{{ resetting() ? 'Your Al-Amin account password has been updated.' : 'If an account is registered with that email, you will receive a password reset link. Check your spam folder too.' }}</p></div>
             } @else {
-              <p class="recovery-caption">{{ resetting() ? 'Choose a new password for your live Al-Amin account.' : 'Enter your registered email to request a password reset link.' }}</p>
+              <p class="recovery-caption">{{ resetting() ? 'Choose a new password for your Al-Amin account.' : 'Enter your registered email to request a password reset link.' }}</p>
               <form [formGroup]="recoveryForm" (ngSubmit)="recoverPassword()" novalidate>
                 <label for="recovery-email">Email address</label><input id="recovery-email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" [readOnly]="resetting() && !!recoveryForm.controls.email.value" required />
                 @if (resetting()) {
@@ -46,13 +46,13 @@
             @if (registering()) { <label for="account-name">Full name</label><input id="account-name" formControlName="name" autocomplete="name" placeholder="Your full name" [attr.aria-required]="true" /> }
             <label for="account-email"><i class="ph ph-envelope-simple" aria-hidden="true"></i> Email address</label><input id="account-email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" [attr.aria-invalid]="invalid('email')" required />
             <label for="account-password"><i class="ph ph-lock-key" aria-hidden="true"></i> Password</label><div class="password-field"><input id="account-password" [type]="showPassword ? 'text' : 'password'" formControlName="password" [autocomplete]="registering() ? 'new-password' : 'current-password'" placeholder="At least 8 characters" [attr.aria-invalid]="invalid('password')" required /><button type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"><i [class]="showPassword ? 'ph ph-eye-slash' : 'ph ph-eye'" aria-hidden="true"></i></button></div>
-            @if (registering()) { <label for="confirm-password">Confirm password</label><input id="confirm-password" [type]="showPassword ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" placeholder="Re-enter your password" aria-required="true" /> }
+            @if (registering()) { <label for="account-phone">Mobile number</label><input id="account-phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="03XX XXXXXXX" required /><label for="confirm-password">Confirm password</label><input id="confirm-password" [type]="showPassword ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" placeholder="Re-enter your password" aria-required="true" /> }
             @if (error()) { <p class="form-message error" role="alert">{{ error() }}</p> }
             @if (!registering()) { <a routerLink="/forgot-password" class="forgot-password-link">Forgot password?</a> }
-            <button type="submit" class="primary-button" [disabled]="busy()">@if (busy()) { <span class="button-spinner" aria-hidden="true"></span> {{ registering() ? 'Creating your account…' : 'Signing you in…' }} } @else { {{ registering() ? 'Create my account' : 'Sign in' }} <img src="assets/images/logo/brand-smile-clean.svg" alt="" /> }</button>
+            <button type="submit" class="primary-button" [disabled]="busy()">@if (busy()) { <span class="button-spinner" aria-hidden="true"></span> {{ registering() ? 'Sending verification code…' : 'Signing you in…' }} } @else { {{ registering() ? 'Continue with email' : 'Sign in' }} <img src="assets/images/logo/brand-smile-clean.svg" alt="" /> }</button>
             @if (registering()) { <p class="auth-agreement">By creating an account, you agree to our <a href="https://al-aminhypermart.com/page/PrivacyPolicy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p> }
           </form>
-          <div class="auth-entry-switch"><div class="auth-divider"><span>{{ registering() ? 'Already member?' : 'New Customer?' }}</span></div><a class="auth-secondary-entry" [routerLink]="registering() ? '/login' : '/create-account'"><i [class]="registering() ? 'ph ph-sign-in' : 'ph ph-user-plus'" aria-hidden="true"></i>{{ registering() ? 'Sign in' : 'Create an account' }}</a>@if (!registering()) { <p>Join us and enjoy exclusive discounts, faster checkout &amp; more!</p> }</div>
+          <div class="auth-entry-switch"><div class="auth-divider"><span>{{ registering() ? 'Already member?' : 'New Customer?' }}</span></div><a class="auth-secondary-entry" [queryParams]="{returnTo:returnPath,basket:resumeBasket ? '1' : null}" [routerLink]="registering() ? '/login' : '/create-account'"><i [class]="registering() ? 'ph ph-sign-in' : 'ph ph-user-plus'" aria-hidden="true"></i>{{ registering() ? 'Sign in' : 'Create an account' }}</a>@if (!registering()) { <p>Join us and enjoy exclusive discounts, faster checkout &amp; more!</p> }</div>
           }
         </div>
       </div>
@@ -91,13 +91,13 @@
           @if (view() === 'orders') {
             <div class="section-heading">
               <div>
-                <p role="status" class="order-count">{{ history().length }} past {{ history().length === 1 ? 'order' : 'orders' }}</p>
+                <p role="status" class="order-count" [hidden]="orders.historyLoading() || !!orders.historyError()">{{ history().length }} past {{ history().length === 1 ? 'order' : 'orders' }}</p>
               </div>
               <a routerLink="/shop" class="text-link">Shop again →</a>
             </div>
             @if (message()) { <div class="form-message success" role="status">{{ message() }} <button type="button" (click)="openBasket()" class="basket-drawer-link">View basket →</button></div> }
             @if (error()) { <p class="form-message error" role="alert">{{ error() }}</p> }
-            @if (!history().length) {
+            @if (orders.historyLoading()) { <p role="status" class="account-orders-loading">Loading your orders…</p> } @else if (orders.historyError()) { <div class="form-message error" role="alert">{{ orders.historyError() }} <button type="button" class="text-link" (click)="orders.loadHistory(true)">Try again</button></div> } @else if (!history().length) {
               <div class="empty-state">
                 <i class="ph ph-package" aria-hidden="true"></i>
                 <h2>No orders placed yet.</h2>
@@ -108,8 +108,8 @@
               <article class="order-card">
                 <div class="order-card__heading">
                   <div>
-                    <span class="eyebrow">ORDER REFERENCE</span>
-                    <h3>{{ order.id }}</h3>
+                    <span class="eyebrow">ORDER NUMBER</span>
+                    <h3>{{ order.orderNo || order.reference || 'Number unavailable' }}</h3>
                     <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'mediumDate' }} · {{ order.createdAt | date:'shortTime' }}</time>
                   </div>
                   <div>
@@ -124,7 +124,7 @@
                   <div class="order-lines">
                     @for (item of order.items; track item.id) {
                       <div class="order-line">
-                        <img [src]="item.image" [alt]="item.name" loading="lazy" />
+                        <img [appProductImage]="item.image" [alt]="item.name" loading="lazy" />
                         <div>
                           <strong>{{ item.name }}</strong>
                           <span>{{ item.quantity }} × Rs. {{ item.unitPrice | number:'1.0-0' }}</span>
@@ -150,7 +150,7 @@
                 </div>
                 <div>
                   <label for="profile-email">Email address</label>
-                  <input id="profile-email" type="email" formControlName="email" autocomplete="email" required />
+                  <input id="profile-email" type="email" readonly formControlName="email" autocomplete="email" required />
                 </div>
                 <div>
                   <label for="profile-phone">Phone number</label>
@@ -167,7 +167,7 @@
               </div>
               @if (error()) { <p class="form-message error" role="alert">{{ error() }}</p> }
               @if (message()) { <p class="form-message success" role="status">{{ message() }}</p> }
-              <button class="primary-button" type="submit">Save my details <i class="ph ph-check" aria-hidden="true"></i></button>
+              <button class="primary-button" type="submit" [disabled]="busy()">Save my details <i class="ph ph-check" aria-hidden="true"></i></button>
             </form>
           }
         </main>
@@ -175,3 +175,17 @@
     }
   </div>
 </section>
+
+<dialog #otpDialog class="email-otp-dialog" aria-labelledby="email-otp-title" aria-describedby="email-otp-description" (cancel)="onOtpCancel($event)">
+  <div class="email-otp-dialog__top"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><button type="button" (click)="closeOtp()" [disabled]="busy()" aria-label="Close email verification"><i class="ph ph-x" aria-hidden="true"></i></button></div>
+  <h2 id="email-otp-title">Verify your email</h2>
+  <p id="email-otp-description">Enter the six-digit code sent to <strong>{{ otpEmail() }}</strong></p>
+  <form [formGroup]="otpForm" (ngSubmit)="verifyRegistration()" novalidate>
+    <label for="email-otp-code">Verification code</label>
+    <input #otpInput id="email-otp-code" type="text" formControlName="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" [readOnly]="busy() || !otpSeconds()" [attr.aria-invalid]="otpForm.invalid && otpForm.touched" required />
+    <div class="email-otp-dialog__expiry" [class.is-expired]="!otpSeconds()"><i class="ph ph-clock" aria-hidden="true"></i><span>{{ otpSeconds() ? 'Code expires in ' + otpTime() : 'Code expired. Request a new one.' }}</span></div>
+    @if (otpError()) { <p class="form-message error" role="alert">{{ otpError() }}</p> }
+    <button type="submit" class="primary-button" [disabled]="busy() || !otpSeconds()">{{ busy() ? 'Please wait…' : 'Verify & create account' }}<i class="ph ph-check" aria-hidden="true"></i></button>
+  </form>
+  <button type="button" class="email-otp-dialog__resend" (click)="resendOtp()" [disabled]="busy() || otpSeconds() > 0">Resend code</button>
+</dialog>

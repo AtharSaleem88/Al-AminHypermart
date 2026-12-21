@@ -11,7 +11,7 @@
             <div class="basket-items__heading"><h2>In your basket <span>{{ cartService.items().length }} products</span></h2><button type="button" class="basket-clear" (click)="cartService.clearCart()">Clear basket</button></div>
             @for (product of cartService.items(); track product.id) {
               <article class="basket-item">
-                <a class="basket-item__image" [routerLink]="productRoute(product.id)" [queryParams]="productQuery(product.id, product.name)" [attr.aria-label]="product.name"><img [src]="product.image" [alt]="product.name" /></a>
+                <a class="basket-item__image" [routerLink]="productRoute(product.id)" [queryParams]="productQuery(product.id, product.name)" [attr.aria-label]="product.name"><img [appProductImage]="product.image" [alt]="product.name" /></a>
                 <div class="basket-item__details"><span class="basket-item__category">{{ product.category }}</span><h3><a [routerLink]="productRoute(product.id)" [queryParams]="productQuery(product.id, product.name)">{{ product.name }}</a></h3><span class="basket-item__unit">{{ cartService.formatRs(product.unitPrice) }} each</span></div>
                 <div class="basket-item__quantity"><span class="visually-hidden">Quantity for {{ product.name }}</span><app-smile-add-btn [itemId]="product.id" [itemName]="product.name" /></div>
                 <strong class="basket-item__total">{{ cartService.formatRs(product.unitPrice * product.quantity) }}</strong>

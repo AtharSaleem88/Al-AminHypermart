@@ -8,7 +8,7 @@
   > img { width:72px; height:72px; flex-shrink:0; }
 }
 .categories-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:24px 0 14px; h2 { margin:0; font-size:16px; font-weight:600; color:#53174D; } > span { font-size:12px; color:#796C79; white-space:nowrap; } }
-.categories-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.categories-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
 .category-card {
   min-width:0; border:1px solid #EEE7F0; border-radius:18px; background:#fff;
   transition:border-color 220ms ease, transform 220ms ease;
@@ -21,7 +21,6 @@
   a:focus-visible { outline:2px solid #F89C24; outline-offset:3px; border-radius:16px; }
 }
 @media(hover:hover) { .category-card:hover { transform:translateY(-3px); border-color:#CBB7CF; .category-card__image img { transform:scale(1.04); } } }
-@media(max-width:1199px) { .categories-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:575px) {
   .categories-page { padding-top:16px; padding-bottom:28px; }
   .categories-breadcrumb { font-size:11px; margin-bottom:12px; }
@@ -34,3 +33,17 @@
   .category-card__subcategories { padding:0 14px 14px; gap:6px; }
 }
 @media(prefers-reduced-motion:reduce) { .category-card, .category-card__image img, .category-card__subcategories a { transition:none; } }
+
+@media(max-width:991px) {
+ .category-card__subcategories { display:grid; grid-auto-flow:column; grid-template-rows:repeat(var(--subcategory-rows,4),minmax(38px,auto)); grid-auto-columns:calc((100% - 8px)/2); align-items:stretch; gap:8px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; margin:0 14px 14px; padding:2px 0; }
+ .category-card__subcategories::-webkit-scrollbar { display:none; }
+ .category-card__subcategories a { min-width:0; border-radius:10px; white-space:normal; justify-content:space-between; scroll-snap-align:start; }
+ .category-card__subcategories i { flex-shrink:0; }
+ .category-card__subcategories:focus-visible { outline:2px solid #53174D; outline-offset:3px; border-radius:10px; }
+}
+
+.subcategory-chip__image { display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#F4EEF6; }
+.subcategory-chip__image img { width:90%;height:90%;object-fit:contain;border-radius:50%; }
+.subcategory-chip__name { min-width:0;flex:1; }
+.category-card__subcategories a { gap:8px;padding:6px 10px 6px 6px; }
+.category-card--amber .subcategory-chip__image { background:#FFF4E5; }

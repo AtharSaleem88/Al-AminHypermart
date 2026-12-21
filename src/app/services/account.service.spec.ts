@@ -1,74 +1,71 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AccountService } from './account.service';
-import { OrderService } from './order.service';
-import { CartItem } from './cart.service';
+import { AccountService, AccountProfile } from './account.service';
+import { CustomerApiError, CustomerApiService } from './customer-api.service';
 
-describe('Browser preview accounts and order history', () => {
-  const localKeys = ['al_amin_accounts_preview_v1', 'al_amin_order_history_preview_v1'];
-  const sessionKeys = ['al_amin_account_session_v1', 'al_amin_demo_order_v1'];
-  let savedLocal: (string | null)[];
-  let savedSession: (string | null)[];
-  let account: AccountService;
+@Component({ template: '' }) class SessionHost {}
+describe('Customer API authentication', () => {
+  const key = 'al_amin_customer_session_v2';
+  const user: AccountProfile = { id: 'customer-1', name: 'Shopper', email: 'shopper@example.test', phone: '', address: '', city: '' };
+  let saved: string | null;
+  let api: jasmine.SpyObj<CustomerApiService>;
+  const session = () => ({ user: { ...user }, accessToken: 'server-token', expires: new Date(Date.now() + 3600000).toISOString() });
   beforeEach(() => {
-    savedLocal = localKeys.map(key => localStorage.getItem(key));
-    savedSession = sessionKeys.map(key => sessionStorage.getItem(key));
-    localKeys.forEach(key => localStorage.removeItem(key)); sessionKeys.forEach(key => sessionStorage.removeItem(key));
-    TestBed.configureTestingModule({}); account = TestBed.inject(AccountService);
+    saved = sessionStorage.getItem(key); sessionStorage.removeItem(key);
+    api = jasmine.createSpyObj('CustomerApiService', ['request']);
+    TestBed.configureTestingModule({ providers: [{ provide: CustomerApiService, useValue: api }] });
   });
-  afterEach(() => {
-    localKeys.forEach((key, i) => savedLocal[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, savedLocal[i]!));
-    sessionKeys.forEach((key, i) => savedSession[i] === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, savedSession[i]!));
+  afterEach(() => { saved === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, saved); });
+  it('signs in through the server and stores only an expiring token', async () => {
+    api.request.and.resolveTo(session());
+    const account = TestBed.inject(AccountService);
+    await account.login(' Shopper@example.test ', 'Password-123!');
+    expect(api.request).toHaveBeenCalledWith('Login', { email: user.email, password: 'Password-123!' });
+    expect(account.user()).toEqual(user);
+    const storage = sessionStorage.getItem(key)!;
+    expect(storage).toContain('server-token'); expect(storage).not.toContain('Password-123!'); expect(storage).not.toContain(user.email);
+    account.logout(); expect(account.user()).toBeNull(); expect(sessionStorage.getItem(key)).toBeNull();
   });
-  it('creates an account without storing a plain password and rejects wrong or duplicate credentials', async () => {
-    await account.register('Test Shopper', ' Shopper@example.test ', 'Demo-only-123');
-    expect(account.user()?.email).toBe('shopper@example.test');
-    expect(localStorage.getItem(localKeys[0])).not.toContain('Demo-only-123');
-    account.logout();
-    await expectAsync(account.login('shopper@example.test', 'wrong-password')).toBeRejectedWithError(/incorrect/);
-    expect(account.user()).toBeNull();
-    await expectAsync(account.register('Another', 'SHOPPER@example.test', 'Demo-only-123')).toBeRejectedWithError(/already exists/);
-    await account.login('SHOPPER@example.test', 'Demo-only-123');
-    expect(account.user()?.name).toBe('Test Shopper');
+  it('does not create an account without a valid OTP and passes verified registration to the API', async () => {
+    const account = TestBed.inject(AccountService);
+    await expectAsync(account.register('Shopper', user.email, 'Password-123!', '')).toBeRejected();
+    expect(api.request).not.toHaveBeenCalled();
+    api.request.and.resolveTo(session());
+    await account.register('Shopper', user.email, 'Password-123!', '123456');
+    expect(api.request).toHaveBeenCalledWith('Register', { name: 'Shopper', email: user.email, password: 'Password-123!', otp: '123456',phone:'' });
+    expect(account.user()?.id).toBe(user.id);
   });
-  it('persists edited details and uses the updated sign-in email', async () => {
-    await account.register('Test Shopper', 'shopper@example.test', 'Demo-only-123');
-    account.update({ name: 'Updated Shopper', email: 'updated@example.test', phone: '03001234567', address: 'Demo street', city: 'Gujranwala' });
-    account.logout();
-    await expectAsync(account.login('shopper@example.test', 'Demo-only-123')).toBeRejected();
-    await account.login('updated@example.test', 'Demo-only-123');
-    expect(account.user()?.address).toBe('Demo street');
-    expect(account.user()?.name).toBe('Updated Shopper');
+  it('never signs in when the API rejects the credentials', async () => {
+    api.request.and.rejectWith(new CustomerApiError('Incorrect credentials', 401));
+    const account = TestBed.inject(AccountService);
+    await expectAsync(account.login(user.email, 'Wrong-password!')).toBeRejectedWithError('Incorrect credentials');
+    expect(account.user()).toBeNull(); expect(sessionStorage.getItem(key)).toBeNull();
   });
-  it('keeps complete order lines per account, avoids duplicates, and excludes guest orders', async () => {
-    const orders = TestBed.inject(OrderService);
-    const items: CartItem[] = [{ id: 'test-product', name: 'Test product', category: 'Test', unitPrice: 1600, quantity: 2, image: 'test.png' }];
-    await account.register('First', 'first@example.test', 'Demo-only-123');
-    orders.placeDemoOrder('TEST-FIRST', items, 3000);
-    orders.placeDemoOrder('TEST-FIRST', items, 3000);
-    items[0].quantity = 3;
-    expect(orders.accountHistory().length).toBe(1);
-    expect(orders.accountHistory()[0].items[0].quantity).toBe(2);
-    account.logout();
-    orders.placeDemoOrder('TEST-GUEST', items, 3000);
-    expect(orders.accountHistory()).toEqual([]);
-    await account.register('Second', 'second@example.test', 'Demo-only-123');
-    expect(orders.accountHistory()).toEqual([]);
-    orders.placeDemoOrder('TEST-SECOND', items, 3000);
-    expect(orders.accountHistory().map(order => order.id)).toEqual(['TEST-SECOND']);
-    account.logout(); await account.login('first@example.test', 'Demo-only-123');
-    expect(orders.accountHistory().map(order => order.id)).toEqual(['TEST-FIRST']);
+  it('restores a saved token only after the server validates the current customer', async () => {
+    sessionStorage.setItem(key, JSON.stringify({ accessToken: 'saved-token', expires: session().expires }));
+    api.request.and.resolveTo(user);
+    const account = TestBed.inject(AccountService);
+    const fixture = TestBed.createComponent(SessionHost); fixture.detectChanges();
+    await fixture.whenStable();
+    expect(api.request).toHaveBeenCalledWith('Me', undefined, 'saved-token', 'GET');
+    expect(account.user()).toEqual(user); expect(account.ready()).toBeTrue();
+    fixture.destroy();
   });
-  it('provides demo login on a fresh browser without overwriting saved profile changes', async () => {
-    await expectAsync(account.login(account.demoCredentials.email, 'wrong-password')).toBeRejectedWithError(/incorrect/);
-    expect(account.user()).toBeNull();
-    await account.login(account.demoCredentials.email, account.demoCredentials.password);
-    expect(account.user()?.name).toBe('Demo Shopper');
-    const id = account.user()!.id;
-    account.update({ name: 'Demo Updated', email: account.demoCredentials.email, phone: '', address: '', city: '' });
-    account.logout();
-    await account.login(account.demoCredentials.email, account.demoCredentials.password);
-    expect(account.user()?.id).toBe(id);
-    expect(account.user()?.name).toBe('Demo Updated');
-    expect(localStorage.getItem(localKeys[0])).not.toContain(account.demoCredentials.password);
-  });});
-
+  it('discards expired sessions without a server request', async () => {
+    sessionStorage.setItem(key, JSON.stringify({ accessToken: 'expired', expires: '2000-01-01T00:00:00Z' }));
+    const account = TestBed.inject(AccountService);
+    const fixture = TestBed.createComponent(SessionHost); fixture.detectChanges(); await fixture.whenStable();
+    expect(api.request).not.toHaveBeenCalled(); expect(account.user()).toBeNull(); expect(account.ready()).toBeTrue();
+    fixture.destroy();
+  });
+  it('saves profile changes on the server and signs out after an unauthorized profile response', async () => {
+    const account = TestBed.inject(AccountService); api.request.and.resolveTo(session());
+    await account.login(user.email, 'Password-123!');
+    const { id, ...details } = { ...user, address: 'Test address' };
+    api.request.and.resolveTo({ id, ...details }); await account.update(details);
+    expect(api.request).toHaveBeenCalledWith('Me', details, 'server-token', 'PUT');
+    expect(account.user()?.address).toBe('Test address');
+    api.request.and.rejectWith(new CustomerApiError('Expired', 401));
+    await expectAsync(account.update(details)).toBeRejected(); expect(account.user()).toBeNull();
+  });
+});

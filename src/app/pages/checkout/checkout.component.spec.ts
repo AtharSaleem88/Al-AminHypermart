@@ -1,93 +1,78 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NavigationContextService } from '../../services/navigation-context.service';
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { CheckoutComponent } from './checkout.component';
+import { AccountService } from '../../services/account.service';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
-
-describe('Branded checkout', () => {
-  let fixture: ComponentFixture<CheckoutComponent>;
-  let component: CheckoutComponent;
-  let cart: CartService;
-  const details = {email: 'ayesha@example.com', phone: '+92 300 1234567', address: '12 Garden Road', apartment: '', notes: '', payment: 'cod'};
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({imports: [CheckoutComponent], providers: [provideRouter([])]}).compileComponents();
-    cart = TestBed.inject(CartService); cart.clearCart(); sessionStorage.removeItem('al_amin_demo_order_v1');
-    fixture = TestBed.createComponent(CheckoutComponent); component = fixture.componentInstance;
-  });
-  afterEach(() => { cart.dismissToast(); cart.clearCart(); sessionStorage.removeItem('al_amin_demo_order_v1'); });
-  function fillBasket(price = 3700) { cart.addItem({id: 'checkout-test', name: 'Family grocery basket', price, image: 'assets/images/thumbs/cat-pantry.jpg'}); }
-  it('shows the shop action instead of delivery fields for an empty basket', () => {
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.checkout-empty')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('#checkout-form')).toBeNull();
-  });
-  it('validates required fields on submission and rejects whitespace and malformed contact details', () => {
-    fillBasket(); fixture.detectChanges();
-    component.reviewOrder(); fixture.detectChanges();
-    expect(component.reviewReady).toBeFalse();
-    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(3);
-    component.form.setValue({...details, address: '   ', phone: 'letters', email: 'invalid'});
-    expect(component.form.controls.address.invalid).toBeTrue();
-    expect(component.form.controls.phone.invalid).toBeTrue();
-    expect(component.form.controls.email.invalid).toBeTrue();
-  });
-  it('prevents review below the minimum even when invoked directly', () => {
-    fillBasket(480); component.form.setValue(details); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('button[form="checkout-form"]').disabled).toBeTrue();
-    component.reviewOrder(); expect(component.reviewReady).toBeFalse();
-  });
-  it('reviews valid details without claiming an order was received or clearing the basket', () => {
-    fillBasket(); component.form.setValue(details); fixture.detectChanges();
-    fixture.nativeElement.querySelector('#checkout-form').dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
-    fixture.detectChanges();
-    expect(component.reviewReady).toBeTrue(); expect(component.reviewTotal).toBe(3700);
-    expect(cart.subtotal()).toBe(3700); expect(cart.itemCount()).toBe(1);
-    expect(fixture.nativeElement.querySelector('.checkout-review').textContent).toContain(details.address);
-    expect(fixture.nativeElement.textContent).toContain('This is a demo checkout');
-    fixture.nativeElement.querySelector('.review-actions .checkout-secondary').click(); fixture.detectChanges();
-    expect(component.reviewReady).toBeFalse(); expect(component.form.controls.address.value).toBe(details.address);
-  });
-  it('places a reviewed demo order once, saves its receipt and clears the basket', () => {
-    fillBasket(); component.form.setValue(details); component.reviewOrder(); fixture.detectChanges();
-    const orderService = TestBed.inject(OrderService);
-    const save = spyOn(orderService, 'placeDemoOrder').and.callThrough();
-    fixture.nativeElement.querySelector('.place-order-button').click(); fixture.detectChanges();
-    expect(component.placedOrder?.total).toBe(3700);
-    expect(cart.itemCount()).toBe(0);
-    expect(fixture.nativeElement.querySelector('.order-confirmation').textContent).toContain('Your order is placed!');
-    expect(orderService.lastReceipt()?.id).toBe(component.placedOrder?.id);
-    expect(document.activeElement?.id).toBe('confirmation-title');
-    expect(sessionStorage.getItem('al_amin_demo_order_v1')).not.toContain(details.email);
-    expect(sessionStorage.getItem('al_amin_demo_order_v1')).not.toContain(details.address);
-    component.placeOrder();
-    expect(save).toHaveBeenCalledTimes(1);
-  });
-  it('keeps the basket and review when receipt storage fails', () => {
-    fillBasket(); component.form.setValue(details); component.reviewOrder();
-    spyOn(Storage.prototype, 'setItem').and.throwError('Quota exceeded');
-    component.placeOrder();
-    expect(component.placedOrder).toBeNull(); expect(cart.subtotal()).toBe(3700);
-    expect(component.reviewReady).toBeTrue(); expect(component.orderError).toContain('Your basket is safe');
-  });
-  it('renders purchased lines from the receipt after the basket is cleared', () => {
-    cart.addItem({ id: 'line-rice', name: 'Basmati rice', price: 1850, image: 'assets/images/thumbs/pk-basmati-rice.jpg' }, 2);
-    cart.addItem({ id: 'line-greens', name: 'Fresh greens', price: 480, image: 'assets/images/thumbs/cat-vegetables.jpg' }, 2);
-    component.form.setValue(details); component.reviewOrder(); component.placeOrder(); fixture.detectChanges();
-    const lines = fixture.nativeElement.querySelectorAll('.confirmed-item');
-    expect(cart.items().length).toBe(0);
-    expect(lines.length).toBe(2);
-    expect(lines[0].textContent).toContain('Basmati rice');
-    expect(lines[0].textContent).toContain('Qty 2');
-    expect(lines[0].querySelector('.confirmed-item__total').textContent).toContain('3,700');
-    expect(lines[1].querySelector('.confirmed-item__total').textContent).toContain('960');
-    expect(fixture.nativeElement.querySelector('.order-confirmation__receipt').textContent).toContain('4,660');
-    cart.addItem({ id: 'new-basket', name: 'New item', price: 500 }); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.confirmed-item').length).toBe(2);
-    expect(fixture.nativeElement.querySelector('.confirmed-items').textContent).not.toContain('New item');
-  });
-  it('requires a new review if basket quantities change after review', () => {
-    fillBasket(); component.form.setValue(details); component.reviewOrder();
-    cart.increaseQuantity('checkout-test'); component.placeOrder();
-    expect(component.placedOrder).toBeNull(); expect(cart.itemCount()).toBe(2);
-    expect(component.orderError).toContain('Your basket changed');
-  });});
+import { AlertService } from '../../services/alert.service';
+describe('Live customer checkout',()=>{
+ let account:any;let orders:any;let cart:CartService;
+ const alerts={show:jasmine.createSpy('show'),confirmTotal:jasmine.createSpy('confirmTotal')};
+ const user={id:'customer',name:'Shopper',email:'shopper@example.test',phone:'03001234567',address:'Garden Road',city:'Gujranwala'};
+ const details={email:user.email,phone:user.phone,address:'Garden Road',apartment:'',notes:'',payment:'cod'};
+ beforeEach(async()=>{
+  account={user:signal<any>(null),ready:signal(true)};
+  alerts.show.calls.reset();alerts.confirmTotal.calls.reset();alerts.confirmTotal.and.resolveTo(false);
+  orders=jasmine.createSpyObj('orders',['isGuestVerified','sendGuestOtp','verifyGuest','review','place']);orders.isGuestVerified.and.returnValue(false);orders.guestCheckoutChosen=signal(false);
+  await TestBed.configureTestingModule({imports:[CheckoutComponent],providers:[provideRouter([]),{provide:AlertService,useValue:alerts},{provide:AccountService,useValue:account},{provide:OrderService,useValue:orders}]}).compileComponents();
+  cart=TestBed.inject(CartService);cart.clearCart();cart.addItem({id:'11111111-1111-1111-1111-111111111111',name:'Live item',price:3700});
+ });
+ afterEach(()=>{cart.clearCart();});
+ it('offers sign in or guest checkout without asking guests to register',()=>{const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();expect(f.nativeElement.textContent).toContain('Continue as guest');expect(f.nativeElement.querySelector('#checkout-form')).toBeNull();f.destroy();});
+ it('prefills saved customer details and skips guest verification',async()=>{account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();expect(f.componentInstance.details.email).toBe(user.email);expect(f.componentInstance.details.phone).toBe(user.phone);expect(f.componentInstance.details.address).toContain(user.city);orders.review.and.resolveTo({items:cart.items(),total:3700,subtotal:3700,deliveryFee:0,bagFee:0});await f.componentInstance.reviewOrder();expect(orders.sendGuestOtp).not.toHaveBeenCalled();expect(f.componentInstance.reviewReady).toBeTrue();f.destroy();});
+ it('requires guest OTP before requesting an order review',async()=>{const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();orders.sendGuestOtp.and.resolveTo({expiresAt:new Date(Date.now()+60000).toISOString(),serverTime:new Date().toISOString()});await c.reviewOrder();expect(orders.review).not.toHaveBeenCalled();expect(c.otpSeconds()).toBeGreaterThan(0);expect(c.guestOtpDialog.nativeElement.open).toBeTrue();c.guestOtpDialog.nativeElement.close();f.destroy();});
+ it('keeps the basket on placement failure and only clears it after server confirmation',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  orders.review.and.resolveTo({items:cart.items(),total:3750,subtotal:3700,deliveryFee:50,bagFee:0});await c.reviewOrder();
+  orders.place.and.rejectWith(new Error('Offline'));await c.placeOrder();expect(cart.itemCount()).toBe(1);expect(c.placedOrder).toBeNull();
+  orders.place.and.resolveTo({id:'real-order',items:c.reviewItems,total:3750,createdAt:new Date().toISOString()});await c.placeOrder();expect(cart.itemCount()).toBe(0);expect(c.placedOrder?.id).toBe('real-order');
+  expect(orders.place.calls.first().args[2]).toBe(orders.place.calls.mostRecent().args[2]);await c.placeOrder();expect(orders.place).toHaveBeenCalledTimes(2);f.destroy();
+ });
+ it('rejects a changed basket before placing the order',async()=>{account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;orders.review.and.resolveTo({items:cart.items().map(i=>({...i})),total:3700});await c.reviewOrder();cart.increaseQuantity(cart.items()[0].id);await c.placeOrder();expect(orders.place).not.toHaveBeenCalled();expect(c.orderError).toContain('basket changed');f.destroy();});
+ it('places from the delivery form without rendering a separate review screen',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  orders.review.and.resolveTo({items:cart.items(),total:3700,subtotal:3700,deliveryFee:0,bagFee:0});orders.place.and.resolveTo({id:'order',items:cart.items(),total:3700,createdAt:new Date().toISOString()});
+  await c.submitOrder();f.detectChanges();expect(orders.place).toHaveBeenCalledTimes(1);expect(f.nativeElement.querySelector('.checkout-review')).toBeNull();expect(f.nativeElement.querySelector('.order-confirmation')).not.toBeNull();f.destroy();
+ });
+ it('shows changed fees inline and asks for confirmation before placing',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  orders.review.and.resolveTo({items:cart.items(),total:3750,subtotal:3700,deliveryFee:50,bagFee:0});await c.submitOrder();f.detectChanges();expect(orders.place).not.toHaveBeenCalled();expect(f.nativeElement.querySelector('#checkout-form')).not.toBeNull();expect(f.nativeElement.querySelector('.checkout-review')).toBeNull();expect(alerts.confirmTotal).toHaveBeenCalledWith('Rs. 3,750');f.destroy();
+ }); it('remembers the guest choice and resumes the previous-page basket without repeating the choice',async()=>{
+  const navigation=TestBed.inject(NavigationContextService);navigation.shoppingPage.set('/shop?brand=Brand');const resume=spyOn(navigation,'returnAfterLogin').and.resolveTo(true);
+  const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();await f.componentInstance.continueAsGuest();expect(orders.guestCheckoutChosen()).toBeTrue();expect(resume).toHaveBeenCalledWith('/checkout');expect(cart.isDrawerOpen()).toBeFalse();f.destroy();
+  const next=TestBed.createComponent(CheckoutComponent);next.detectChanges();expect(next.nativeElement.querySelector('#checkout-form')).not.toBeNull();expect(next.nativeElement.querySelector('.checkout-entry')).toBeNull();next.destroy();
+ }); it('confirms updated fees in the dialog and places immediately after confirmation',async()=>{
+  account.user.set(user);alerts.confirmTotal.and.resolveTo(true);
+  const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  orders.review.and.resolveTo({items:cart.items(),total:3750,subtotal:3700,deliveryFee:50,bagFee:0});
+  orders.place.and.resolveTo({id:'fee-order',items:cart.items(),total:3750,createdAt:new Date().toISOString()});
+  await c.submitOrder();f.detectChanges();
+  expect(orders.place).toHaveBeenCalledTimes(1);expect(c.placedOrder?.id).toBe('fee-order');
+  expect(f.nativeElement.querySelector('.order-confirmation')).not.toBeNull();f.destroy();
+ });
+ it('retries uncertain placement with the same key without reviewing already depleted stock',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  orders.review.and.resolveTo({items:cart.items(),total:3700,subtotal:3700,deliveryFee:0,bagFee:0});
+  orders.place.and.rejectWith(new Error('Connection timed out'));
+  await c.submitOrder();expect(alerts.show).toHaveBeenCalledWith('Connection timed out','error');
+  orders.place.and.resolveTo({id:'saved-order',items:cart.items(),total:3700,createdAt:new Date().toISOString()});
+  await c.submitOrder();expect(orders.review).toHaveBeenCalledTimes(1);
+  expect(orders.place.calls.first().args[2]).toBe(orders.place.calls.mostRecent().args[2]);
+  expect(c.placedOrder?.id).toBe('saved-order');f.destroy();
+ });
+ it('shows stock rejection as a branded alert and keeps the basket',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();
+  orders.review.and.rejectWith(new Error('Milk: you requested 5, but only 2 are currently available.'));
+  await f.componentInstance.submitOrder();
+  expect(alerts.show).toHaveBeenCalledWith(jasmine.stringMatching('only 2'),'error');
+  expect(orders.place).not.toHaveBeenCalled();expect(cart.itemCount()).toBe(1);f.destroy();
+ }); it('renders the confirmation after the asynchronous response without another click',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.autoDetectChanges();await f.whenStable();
+  orders.review.and.resolveTo({items:cart.items(),total:3700,subtotal:3700,deliveryFee:0,bagFee:0});
+  orders.place.and.resolveTo({id:'immediate-receipt',orderNo:'AL-261218-0001',items:cart.items(),total:3700,createdAt:new Date().toISOString()});
+  await f.componentInstance.submitOrder();await f.whenStable();
+  expect(f.nativeElement.querySelector('.order-confirmation')).not.toBeNull();
+  expect(f.nativeElement.textContent).toContain('AL-261218-0001');expect(f.nativeElement.textContent).not.toContain('immediate-receipt');f.destroy();
+ });});

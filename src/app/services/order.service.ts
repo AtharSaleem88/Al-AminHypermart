@@ -1,62 +1,50 @@
-import { isProductAvailable } from '../data/catalog';
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable, inject, signal } from '@angular/core';
 import { CartItem } from './cart.service';
-import { AccountService } from './account.service';
-
-export interface OrderReceipt {
-  id: string;
-  createdAt: string;
-  items: CartItem[];
-  total: number;
-  demo: true;
-  accountId?: string;
-}
-
-@Injectable({ providedIn: 'root' })
+import { AccountService, OtpChallenge } from './account.service';
+export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; }
+export interface CheckoutContact { email:string;phone:string;address:string;notes:string; }
+export interface CheckoutQuote { items:CartItem[];total:number;subtotal:number;deliveryFee:number;bagFee:number; }
+@Injectable({providedIn:'root'})
 export class OrderService {
-  private readonly account = inject(AccountService);
-  private readonly historyKey = 'al_amin_order_history_preview_v1';
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly storageKey = 'al_amin_demo_order_v1';
-
-  // Front-end receipt only. Replace this method with the order API when connected.
-  placeDemoOrder(key: string, items: CartItem[], minimum: number): OrderReceipt {
-    if (!this.isBrowser) throw new Error('Order placement is only available in your browser.');
-    if (items.some(item => !isProductAvailable(item.id, item.name))) throw new Error('An item is out of stock. Please choose an alternative.');
-    const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    if (!items.length || total < minimum) throw new Error('Your basket no longer meets the minimum order.');
-    const existing = this.lastReceipt();
-    if (existing?.id === key) return existing;
-    const receipt: OrderReceipt = {
-      id: key, createdAt: new Date().toISOString(),
-      items: items.map(item => ({ ...item })), total, demo: true, accountId: this.account.user()?.id,
-    };
-    // Save before clearing the basket; do not persist contact or delivery details.
-
-    if (receipt.accountId) {
-      localStorage.setItem(this.historyKey, JSON.stringify([...this.history().filter(order => order.id !== key), receipt]));
-    }
-    sessionStorage.setItem(this.storageKey, JSON.stringify(receipt));
-    return receipt;
+  readonly guestCheckoutChosen=signal(false);
+  private account=inject(AccountService);
+  readonly history=signal<OrderReceipt[]>([]);
+  private historyCustomer=signal('');
+  readonly historyLoading=signal(false);
+  readonly historyError=signal('');
+  private historyRequest?:Promise<void>;
+  private historyRequestCustomer='';
+  private historyRevision=0;
+  private guestToken='';
+  readonly verifiedContact=signal('');
+  private contactKey(email:string,phone:string) { return email.trim().toLowerCase()+'|'+phone.trim(); }
+  isGuestVerified(email:string,phone:string):boolean { return !!this.guestToken && this.verifiedContact()===this.contactKey(email,phone) && Date.now()<this.guestExpires; }
+  private guestExpires=0;
+  sendGuestOtp(email:string,phone:string):Promise<OtpChallenge> { return this.account.authenticatedRequest('Checkout/SendOtp',{email,phone}); }
+  async verifyGuest(email:string,phone:string,code:string):Promise<void> {
+    const result=await this.account.authenticatedRequest<{token:string;expiresAt:string}>('Checkout/Verify',{email,phone,code});
+    this.guestToken=result.token; this.guestExpires=Date.parse(result.expiresAt); this.verifiedContact.set(this.contactKey(email,phone));
   }
-
-  private history(): OrderReceipt[] {
-    try {
-      const value = JSON.parse(localStorage.getItem(this.historyKey) ?? '[]');
-      return Array.isArray(value) ? value.filter(order => order?.demo === true && typeof order.id === 'string' && typeof order.accountId === 'string' && Array.isArray(order.items) && Number.isFinite(order.total)) : [];
-    } catch { return []; }
+  private request(details:CheckoutContact,items:CartItem[],key:string,total=0) {
+    return {...details,email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
   }
-  accountHistory(): OrderReceipt[] {
-    const id = this.account.user()?.id;
-    return this.isBrowser && id ? this.history().filter(order => order.accountId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
+  review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('Checkout/Review',this.request(details,items,key)); }
+  async place(details:CheckoutContact,items:CartItem[],key:string,total:number):Promise<OrderReceipt> {
+    const order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',this.request(details,items,key,total));
+    if(this.account.user() && this.historyCustomer()===this.account.user()!.id) this.history.update(rows=>[order,...rows.filter(o=>o.id!==order.id)]);
+    return order;
   }
-
-  lastReceipt(): OrderReceipt | null {
-    if (!this.isBrowser) return null;
-    try {
-      const value = JSON.parse(sessionStorage.getItem(this.storageKey) ?? 'null');
-      return value?.demo === true && typeof value.id === 'string' && Array.isArray(value.items) && Number.isFinite(value.total) ? value : null;
-    } catch { return null; }
+  loadHistory(force=false):Promise<void> {
+    const id=this.account.user()?.id; if(!id)return Promise.resolve();
+    if(this.historyRequest && this.historyRequestCustomer===id)return this.historyRequest;
+    if(!force && this.historyCustomer()===id && !this.historyError())return Promise.resolve();
+    const revision=++this.historyRevision;
+    this.historyRequestCustomer=id;this.historyLoading.set(true);this.historyError.set('');
+    this.historyRequest=this.account.authenticatedRequest<OrderReceipt[]>('Checkout/Orders',undefined,'GET')
+      .then(rows=>{if(revision===this.historyRevision && this.account.user()?.id===id){this.history.set(rows);this.historyCustomer.set(id);}})
+      .catch(error=>{if(revision===this.historyRevision && this.account.user()?.id===id)this.historyError.set(error instanceof Error?error.message:'Unable to load orders. Please try again.');})
+      .finally(()=>{if(revision===this.historyRevision){this.historyLoading.set(false);this.historyRequest=undefined;}});
+    return this.historyRequest;
   }
+  accountHistory():OrderReceipt[] { return this.account.user()?.id===this.historyCustomer()?this.history():[]; }
 }

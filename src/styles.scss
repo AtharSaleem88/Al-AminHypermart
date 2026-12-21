@@ -1458,6 +1458,7 @@ a[href="#featureSection"],
         display: block;
         width: 100%;
         height: 185px;
+        flex: 1 0 auto;
         overflow: hidden;
         background-color: #290E28;
 
@@ -1472,74 +1473,23 @@ a[href="#featureSection"],
 
     &__banner {
         background-color: #53174D;
-        padding: 14px 14px 16px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-        flex: 1;
-        color: #FFFFFF;
-    }
-
-    &__banner-top {
+        padding: 8px 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-    }
-
-    &__subtitle {
-        font-size: 12.5px;
-        font-weight: 700;
+        flex: 0 0 auto;
         color: #FFFFFF;
-        line-height: 1.2;
     }
 
-    &__badge {
-        border: 1px solid rgba(255, 255, 255, 0.6);
-        border-radius: 999px;
-        padding: 3px 9px;
-        font-size: 10px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.95);
-        white-space: nowrap;
-        flex-shrink: 0;
+    &__description {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
     }
-
-    &__banner-bottom {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
-    &__price-wrap {
-        display: flex;
-        flex-direction: column;
-    }
-
-    &__starting {
-        font-size: 10px;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.78);
-        line-height: 1.25;
-        margin-bottom: 1px;
-    }
-
-    &__price {
-        font-size: 21px;
-        font-weight: 800;
-        color: #FFFFFF;
-        line-height: 1.05;
-        letter-spacing: -0.02em;
-
-        &--label {
-            font-size: 16px;
-            font-weight: 700;
-        }
-    }
-
     &__cta {
+        flex-shrink: 0;
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -2708,15 +2658,25 @@ a[href="#featureSection"],
     padding: 6px 8px;
 }
 
-.brand-slider .brand-item img {
+.brand-slider .brand-artwork {
     width: 100%;
-    max-width: 172px !important;
-    height: auto;
+    max-width: 200px;
+    aspect-ratio: 1.75;
+    border: 1px solid #efebf4;
     border-radius: 14px;
-    transition: transform 0.22s ease, filter 0.22s ease;
+    overflow: hidden;
+    transition: transform 0.22s ease;
 }
 
-.brand-slider .brand-item img:hover {
+.brand-slider .brand-artwork img {
+    display: block;
+    width: 100%;
+    max-width: none !important;
+    height: 100%;
+    object-fit: contain;
+}
+
+.brand-slider .brand-artwork:hover {
     transform: translateY(-3px);
 }
 
@@ -2919,7 +2879,7 @@ a[href="#featureSection"],
 @media(max-width:991px) { .banner.banner--campaign .banner-item.arrow-center .slick-arrow { display:none!important; } }
 
 /* Consistent product hierarchy and branded search focus across all entry points. */
-:root { --product-grid-columns:5; --product-card-height:285px; }
+:root { --product-grid-columns:6; --product-card-height:285px; }
 @media(max-width:991px) { :root { --product-grid-columns:3; --product-card-height:275px; } }
 @media(max-width:575px) { :root { --product-grid-columns:2; --product-card-height:250px; } }
 @media(max-width:359px) { :root { --product-card-height:235px; } }
@@ -2952,3 +2912,13 @@ body:has(.categories-dialog[open]) { overflow:hidden; }
 
 /* Clip horizontal overflow without creating a separate scrolling ancestor for sticky sections. */
 @supports (overflow:clip) { html:root, html:root body { overflow-x:clip !important; } }
+
+body:has(.email-otp-dialog[open]) { overflow:hidden; }
+/* Larger category artwork without changing carousel timing or slide counts. */
+@media(min-width:992px) {
+  #featureSection .feature-item__thumb { width:clamp(176px,12vw,212px)!important; height:auto!important; max-width:100%!important; max-height:none!important; aspect-ratio:1; padding:8px!important; }
+}
+/* Interactive surfaces use the standard pointer; dragging no longer changes it to a hand. */
+a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summary,label[for],select,input[type="checkbox"],input[type="radio"] { cursor:pointer; }
+.slick-initialized.slick-slider .slick-slide a[href],.slick-initialized.slick-slider .slick-slide button:not(:disabled) { cursor:pointer; }
+.slick-list.dragging { cursor:default!important; }

@@ -1,3 +1,4 @@
+import { ProductImageDirective } from '../product-image.directive';
 import { WishlistButtonComponent } from '../../component/wishlist-button/wishlist-button.component';
 import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [WishlistButtonComponent, RouterLink, SmileAddBtnComponent],
+  imports: [ProductImageDirective, WishlistButtonComponent, RouterLink, SmileAddBtnComponent],
   template: `
     <article class="catalog-card" [class.is-unavailable]="product.inStock === false">
       <a class="catalog-card__link" [routerLink]="['/shop/product', product.id]" tabindex="-1" aria-hidden="true"></a>
@@ -16,7 +17,7 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
       <app-wishlist-button [itemId]="product.id" [itemName]="product.title" />
       <a class="catalog-card__image" [routerLink]="['/shop/product', product.id]" [attr.aria-label]="product.title">
         @if (product.inStock === false) { <span class="stock-badge">Out of stock</span> }
-        <img [src]="product.image" [alt]="product.title" loading="lazy" />
+        <img [appProductImage]="product.image" [alt]="product.title" loading="lazy" />
       </a>
       <div class="catalog-card__body">
         <div class="catalog-card__prices"><strong>{{ cart.formatRs(product.price) }}</strong>
