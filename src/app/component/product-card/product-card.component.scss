@@ -17,6 +17,9 @@ app-smile-add-btn { margin-top:auto; }
 .is-unavailable .catalog-card__image img { opacity:.65; }
 @media(max-width:575px) { .catalog-card { padding:8px; min-height:240px; border-radius:12px; } .catalog-card__image { height:108px; padding:4px; margin-bottom:6px; } h3 { font-size:12px; margin-bottom:6px; } h3 a { height:30px; } .catalog-card__prices strong { font-size:13px; } .catalog-card__prices del { font-size:10px; } }
 @media(max-width:359px) { .catalog-card { padding:6px; min-height:225px; } .catalog-card__image { height:95px; } }
+@media(max-width:767px) {
+  .catalog-card__image img.is-product-placeholder { width:52px; height:auto; aspect-ratio:1; max-width:40%; max-height:52px; margin-inline-end:12px; }
+}
 @media(prefers-reduced-motion:reduce) { .catalog-card,.catalog-card__image img { transition:none; } }
 
 .product-badge { position:absolute; top:8px; left:8px; z-index:2; max-width:calc(100% - 50px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:#53174D; color:white; font-size:9px; font-weight:600; border-radius:20px; padding:4px 8px; }

@@ -3,7 +3,7 @@ import { StorefrontService } from '../../services/storefront.service';
 import { Component, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CATALOG, CatalogProduct, DEPARTMENTS } from '../../data/catalog';
+import { CATALOG, CatalogProduct } from '../../data/catalog';
 import { SmileAddBtnComponent } from '../../component/smile-add-btn/smile-add-btn.component';
 import { WishlistButtonComponent } from '../../component/wishlist-button/wishlist-button.component';
 import { CartService } from '../../services/cart.service';
@@ -16,7 +16,7 @@ import { CartService } from '../../services/cart.service';
       @if (product; as p) {
         <nav aria-label="Breadcrumb">
           <a routerLink="/">Home</a><span aria-hidden="true">/</span>
-          <a routerLink="/shop" [queryParams]="{category: p.department}">{{ departmentName }}</a>
+          <a routerLink="/shop" [queryParams]="{category: p.department, all: '1'}">{{ categoryName }}</a>
           <span aria-hidden="true">/</span><span class="breadcrumb-product" aria-current="page" [title]="p.title">{{ p.title }}</span>
         </nav>
         <article class="product-detail">
@@ -26,16 +26,17 @@ import { CartService } from '../../services/cart.service';
             <img [appProductImage]="p.image" [alt]="p.title" />
           </div>
           <div class="product-detail__copy">
-            <a routerLink="/shop" [queryParams]="{brand: p.brand}" class="product-brand">{{ p.brand }}</a>
             <h1>{{ p.title }}</h1>
-            <div class="product-meta"><span><i class="ph-fill ph-star" aria-hidden="true"></i> {{ p.rating }} <span class="sr-only">out of 5</span></span><a routerLink="/shop" [queryParams]="{category: p.department}">{{ departmentName }}</a></div>
+            <dl class="product-labels">
+              @if (categoryName) { <div><dt>Category</dt><dd><a routerLink="/shop" [queryParams]="{category:p.department,all:'1'}">{{ categoryName }}</a></dd></div> }
+              @if (departmentName) { <div><dt>Department</dt><dd><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId}">{{ departmentName }}</a></dd></div> }
+              @if (p.brand) { <div><dt>Brand</dt><dd><a routerLink="/shop" [queryParams]="{brand:p.brand}">{{ p.brand }}</a></dd></div> }
+            </dl>
             <div class="product-prices"><strong>{{ cart.formatRs(p.price) }}</strong>@if (p.oldPrice > p.price) { <del>{{ cart.formatRs(p.oldPrice) }}</del><span class="saving">Save {{ cart.formatRs(p.oldPrice - p.price) }}</span> }</div>
             <div class="purchase-panel">
-              <app-smile-add-btn label="Add to basket" [showStockLabel]="false" [itemId]="p.id" [itemName]="p.title" [fullWidth]="true" (add)="add()" />
-              <p>Minimum order {{ cart.formatRs(cart.MINIMUM_ORDER_RS) }} across your basket.</p>
+              <app-smile-add-btn label="Add" [showStockLabel]="false" [itemId]="p.id" [itemName]="p.title" [fullWidth]="true" (add)="add()" />
             </div>
-            <details class="product-information"><summary>Product information <i class="ph ph-plus" aria-hidden="true"></i></summary><dl><div><dt>Brand</dt><dd>{{ p.brand }}</dd></div><div><dt>Department</dt><dd>{{ departmentName }}</dd></div></dl><p>Check the product packaging for ingredients, allergens and storage instructions.</p></details>
-            <div class="product-links"><a routerLink="/shop" [queryParams]="{category: p.department}">Explore this department <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button type="button" (click)="cart.openDrawer()" class="basket-drawer-link">View basket</button></div>
+            <div class="product-links"><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId,all:p.subcategoryId ? null : '1'}">Explore this collection <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button type="button" (click)="cart.openDrawer()" class="basket-drawer-link">View basket</button></div>
           </div>
         </article>
       } @else {
@@ -56,12 +57,13 @@ export class CatalogProductComponent {
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(params => {
       const id=params.get('id') ?? '';const request=++this.requestId;
       this.product = CATALOG.find(product => product.id === id);
-      if(!this.product && /^[a-f0-9-]{36}$/i.test(id)) void this.storefront.product(id).then(product=>{if(request===this.requestId) {this.product=product;this.changeDetector.markForCheck();}}).catch(()=>{if(request===this.requestId) {this.product=undefined;this.changeDetector.markForCheck();}});
+      if(/^[a-f0-9-]{36}$/i.test(id)) void this.storefront.product(id).then(product=>{if(request===this.requestId) {this.product=product;this.changeDetector.markForCheck();}}).catch(()=>{if(request===this.requestId) {this.product=undefined;this.changeDetector.markForCheck();}});
     });
   }
-  get departmentName() { return DEPARTMENTS.find(department => department.id === this.product?.department)?.name ?? this.storefront.categories().find(d=>d.id===this.product?.department)?.name ?? ''; }
+  get categoryName():string { return this.product?.categoryName || this.storefront.categories().find(c=>c.id===this.product?.department)?.name || ''; }
+  get departmentName():string { return this.product?.subcategoryName || this.storefront.categories().find(c=>c.id===this.product?.department)?.subcategories.find(d=>d.id===this.product?.subcategoryId)?.name || ''; }
   add(): void {
     const product = this.product;
-    if (product) this.cart.addItem({ id: product.id, name: product.title, category: this.departmentName, price: product.price, image: product.image, rating: product.rating });
+    if (product) this.cart.addItem({ id: product.id, name: product.title, category: this.categoryName, price: product.price, image: product.image, rating: product.rating });
   }
 }

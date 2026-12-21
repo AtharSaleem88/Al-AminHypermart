@@ -1,4 +1,5 @@
 @use './app/mobile-app';
+@use './app/action-theme';
 @use './app/pages/about/about-motion';
 @use './app/pages/checkout/order-confirmation';
 /* You can add global styles to this file, and also import other style files */
@@ -2922,3 +2923,6 @@ body:has(.email-otp-dialog[open]) { overflow:hidden; }
 a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summary,label[for],select,input[type="checkbox"],input[type="radio"] { cursor:pointer; }
 .slick-initialized.slick-slider .slick-slide a[href],.slick-initialized.slick-slider .slick-slide button:not(:disabled) { cursor:pointer; }
 .slick-list.dragging { cursor:default!important; }
+
+/* Shared resting and hover colors for interactive controls. */
+@include action-theme.controls;

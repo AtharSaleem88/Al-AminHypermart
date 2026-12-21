@@ -1,5 +1,6 @@
 import { ShippingComponent } from '../../../component/shipping/shipping.component';
-import { Component, computed, inject, HostListener, signal, afterNextRender } from '@angular/core';
+import { Component, DestroyRef, computed, inject, HostListener, signal, afterNextRender } from '@angular/core';
+import { CartService } from '../../../services/cart.service';
 import { HeaderComponent } from '../header/header.component';
 import { FooterComponent } from '../footer/footer.component';
 import { BottomNavComponent } from '../../../component/bottom-nav/bottom-nav.component';
@@ -12,7 +13,15 @@ import { NavigationContextService } from '../../../services/navigation-context.s
 export class LayoutComponent {
   private readonly navigationContext=inject(NavigationContextService);
   readonly mobileScrolled = signal(false);
-  constructor() { afterNextRender(() => this.updateScrollState()); }
+  constructor() {
+    const cart=inject(CartService);
+    cart.setMobileBasketOpener(()=>{
+      if(this.router.url.split('?')[0]==='/basket')return;
+      void this.router.navigate(['/basket'],{state:{basketReturnTo:this.navigationContext.safeDestination(this.router.url)??'/'}});
+    });
+    inject(DestroyRef).onDestroy(()=>cart.setMobileBasketOpener(undefined));
+    afterNextRender(() => this.updateScrollState());
+  }
   @HostListener('window:scroll')
   updateScrollState(): void {
     if (window.scrollY > 48) this.mobileScrolled.set(true);
@@ -22,5 +31,6 @@ export class LayoutComponent {
   private readonly account = inject(AccountService);
   private readonly url = toSignal(this.router.events.pipe(filter(event => event instanceof NavigationEnd), map(event => event.urlAfterRedirects.split('?')[0])), { initialValue: this.router.url.split('?')[0] });
   readonly authScreen = computed(() => ['/login', '/create-account', '/register', '/forgot-password', '/reset-password'].includes(this.url()) || ((this.url() === '/account' || this.url().startsWith('/account/')) && !this.account.user()));
+  readonly basketScreen=computed(()=>this.url()==='/basket');
 }
 

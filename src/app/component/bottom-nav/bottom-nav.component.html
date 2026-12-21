@@ -1,18 +1,19 @@
-<nav class="bottom-nav d-lg-none" aria-label="Mobile Navigation">
-  <div class="bottom-nav__container">
-    <a routerLink="/" class="bottom-nav__item" [class.is-active]="isRouteActive('/')" aria-label="Home" [attr.aria-current]="isRouteActive('/') ? 'page' : null">
+<nav class="bottom-nav d-lg-none" [class.bottom-nav--hidden]="cartService.isDrawerOpen()" [attr.aria-hidden]="cartService.isDrawerOpen() ? 'true' : null" [attr.inert]="cartService.isDrawerOpen() ? '' : null" aria-label="Mobile Navigation">
+  <div class="bottom-nav__container" [style.--active-tab]="activeTab">
+    <span class="bottom-nav__liquid" [class.is-visible]="activeTab >= 0" aria-hidden="true"></span>
+    <a routerLink="/" class="bottom-nav__item" [class.is-active]="activeTab === 0" aria-label="Home" [attr.aria-current]="isRouteActive('/') ? 'page' : null">
       <i [class]="isRouteActive('/') ? 'ph-fill ph-house' : 'ph ph-house'" aria-hidden="true"></i>
       <span class="bottom-nav__label">Home</span>
     </a>
-    <button type="button" class="bottom-nav__item" [class.is-active]="isSearchModalOpen" (click)="openSearch()" aria-label="Search products" [attr.aria-expanded]="isSearchModalOpen">
+    <button type="button" class="bottom-nav__item" [class.is-active]="activeTab === 1" (click)="openSearch()" aria-label="Search products" [attr.aria-expanded]="isSearchModalOpen">
       <i [class]="isSearchModalOpen ? 'ph-bold ph-magnifying-glass' : 'ph ph-magnifying-glass'" aria-hidden="true"></i>
       <span class="bottom-nav__label">Search</span>
     </button>
-    <a routerLink="/categories" class="bottom-nav__item" [class.is-active]="isRouteActive('/categories')" aria-label="All Categories" [attr.aria-current]="isRouteActive('/categories') ? 'page' : null">
+    <a routerLink="/categories" class="bottom-nav__item" [class.is-active]="activeTab === 2" aria-label="All Categories" [attr.aria-current]="isRouteActive('/categories') ? 'page' : null">
       <i [class]="isRouteActive('/categories') ? 'ph-fill ph-squares-four' : 'ph ph-squares-four'" aria-hidden="true"></i>
       <span class="bottom-nav__label">Categories</span>
     </a>
-    <button type="button" data-cart-animation-target (click)="cartService.openDrawer()" class="bottom-nav__item" [class.is-active]="cartService.isDrawerOpen()" [attr.aria-label]="'Cart, ' + cartService.itemCount() + ' items'" [attr.aria-expanded]="cartService.isDrawerOpen()">
+    <button type="button" data-cart-animation-target (click)="cartService.openDrawer()" class="bottom-nav__item" [class.is-active]="activeTab === 3" [attr.aria-label]="'Cart, ' + cartService.itemCount() + ' items'" [attr.aria-expanded]="cartService.isDrawerOpen()">
       <span class="bottom-nav__cart">
         <i [class]="cartService.isDrawerOpen() ? 'ph-fill ph-shopping-bag' : 'ph ph-shopping-bag'" aria-hidden="true"></i>
         @if (cartService.itemCount()) {
@@ -21,7 +22,7 @@
       </span>
       <span class="bottom-nav__label">Cart</span>
     </button>
-    <a routerLink="/account" class="bottom-nav__item" [class.is-active]="isRouteActive('/account')" aria-label="Your account" [attr.aria-current]="isRouteActive('/account') ? 'page' : null">
+    <a routerLink="/account" class="bottom-nav__item" [class.is-active]="activeTab === 4" aria-label="Your account" [attr.aria-current]="isRouteActive('/account') ? 'page' : null">
       <span class="bottom-nav__profile" [class.has-user]="!!account.user()">
         @if (account.user(); as user) { {{ user.name.charAt(0).toUpperCase() }} } @else { <i [class]="isRouteActive('/account') ? 'ph-fill ph-user' : 'ph ph-user'" aria-hidden="true"></i> }
       </span>
@@ -45,25 +46,23 @@
         </div>
 
         <form (ngSubmit)="onSearchSubmit()" class="mb-20">
-            <div class="position-relative">
-                <input type="text" [(ngModel)]="searchQuery" name="searchQuery"
+            <div class="mobile-search-input">
+                <input type="text" [ngModel]="searchQuery" (ngModelChange)="searchChanged($event)" name="searchQuery"
                     class="form-control bg-gray-50 border border-gray-200 py-12 ps-16 pe-48 rounded-12 text-sm text-heading placeholder-text-sm"
-                    placeholder="Search fresh grocery, pantry, meat..." autofocus>
-                <button type="submit" class="position-absolute top-50 translate-middle-y inset-inline-end-0 me-6 w-36 h-36 bg-main-600 text-white rounded-8 flex-center border-0" aria-label="Search">
-                    <i class="ph ph-magnifying-glass text-lg"></i>
-                </button>
+                    placeholder="Search products…" aria-label="Search products" autofocus>
+                <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
             </div>
         </form>
 
-        <div class="popular-searches">
-            <div class="text-xs fw-bold text-gray-500 text-uppercase mb-10 letter-spacing-1">Trending Searches</div>
-            <div class="d-flex flex-wrap gap-8">
-                <button *ngFor="let term of popularSearches" type="button"
-                    (click)="selectPopularSearch(term)"
-                    class="btn-search-pill py-6 px-12 rounded-pill bg-gray-50 border border-gray-200 text-xs text-heading fw-medium hover-bg-main-50 hover-border-main-100 transition-1">
-                    <i class="ph-bold ph-trend-up text-main-two-600 me-4"></i>
-                    {{ term }}
-                </button>
+        <p *ngIf="searchQuery.trim()" class="mobile-search-hint" role="status">Finding your products…</p>
+        <div *ngIf="!searchQuery.trim()" class="popular-searches">
+            <div class="text-xs fw-bold text-gray-500 text-uppercase mb-10 letter-spacing-1">Suggested Categories</div>
+            <div class="mobile-search-categories">
+                <a *ngFor="let category of storefront.categories()" [routerLink]="['/shop']" [queryParams]="{category: category.id, all: '1'}"
+                    (click)="closeSearch()"
+                    class="mobile-search-category">
+                    <span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </div>

@@ -464,6 +464,18 @@
 @media(max-width:575px) { .categories-dialog__header { padding:16px; }.categories-dialog__header h2 { font-size:16px; }.categories-dialog__grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px 10px; padding:20px 16px; }.categories-dialog__tile>span { width:78px; padding:8px; }.categories-dialog__tile strong { font-size:11px; } }
 @media(prefers-reduced-motion:no-preference) { .categories-dialog[open] { animation:categories-open .22s ease both; }@keyframes categories-open { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } } }
 
+/* Give the collection photography more space without stretching its proportions. */
+.promo-social-card__headline {
+  min-height:32px;
+  margin:0 0 8px;
+}
+@media(min-width:992px) {
+  .promo-social-card__media {
+    height:240px;
+    img { object-fit:cover; object-position:center; }
+  }
+}
+
 /* Mobile-only sticky promotional cards; desktop uses the original grid. */
 @media(max-width:991px) {
 
@@ -487,7 +499,7 @@
   &:nth-child(3) { background:#E8E3EB; }
   &:nth-child(4) { background:#53174D; }
   .promo-social-card { min-height:0; width:100%; box-sizing:border-box; box-shadow:none; border-radius:20px; transform:none; transition:none; &:hover { transform:none; box-shadow:none; } }
-  .promo-social-card__headline { min-height:0; flex-shrink:0; font-size:22px; margin:2px 0 14px; }
+  .promo-social-card__headline { min-height:0; flex-shrink:0; font-size:22px; margin:0 0 8px; }
   .promo-social-card__poster { min-height:0; }
   .promo-social-card__media { flex:1 1 auto; min-height:0; height:auto; img { transform:none; transition:none; } }
   .promo-social-card__banner { flex:0 0 auto; }
@@ -509,7 +521,7 @@
 @media(max-width:575px) {
   .promo-social-grid { border-radius:22px; }
   .promo-social-grid__item { padding:18px; border-radius:22px; }
-  .promo-social-grid__item .promo-social-card__headline { font-size:19px; margin-bottom:12px; }
+  .promo-social-grid__item .promo-social-card__headline { font-size:19px; margin-bottom:8px; }
 }
 @media(max-height:560px), (prefers-reduced-motion:reduce) {
   .promotional-social-showcase { height:auto; }
@@ -553,3 +565,12 @@
 @media(max-width:991px) { .category-tile__image { width:124px; padding:6px; } }
 @media(max-width:575px) { .category-tile__image { width:112px; padding:6px; } }
 @media(prefers-reduced-motion:reduce) { .category-scroll-arrow { transition:none!important; } }
+
+.home-offer-banner { display:flex;align-items:center;justify-content:center;width:100%;height:300px;margin:0;overflow:hidden;border-radius:24px;background:#F7F3F5; }
+.home-offer-banner img { display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit; }
+@media(max-width:767px) {
+  .home-offer-banner { height:auto; border-radius:20px; }
+  .home-offer-banner img { height:auto; object-fit:contain; }
+}
+
+.home-offer-banner:focus-visible { outline:3px solid #F89C24;outline-offset:4px; }

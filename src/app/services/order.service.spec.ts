@@ -1,8 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { AccountService } from './account.service';
-import { OrderService } from './order.service';
+import { OrderService, orderPaymentLabel } from './order.service';
+import { CustomerApiError } from './customer-api.service';
 describe('Real checkout requests',()=>{
+ it('recovers a lost placement response by retrying the identical checkout key and body',async()=>{
+  const account={user:signal<any>(null),authenticatedRequest:jasmine.createSpy('request')};
+  TestBed.configureTestingModule({providers:[{provide:AccountService,useValue:account}]});const service=TestBed.inject(OrderService);
+  const receipt={id:'saved-order',items:[],total:3700,createdAt:new Date().toISOString()};
+  account.authenticatedRequest.and.returnValues(Promise.reject(new CustomerApiError('Connection lost',0)),Promise.resolve(receipt));
+  const result=await service.place({email:'guest@example.test',phone:'03001234567',address:'Road',notes:''},[],'same-checkout-key',3700);
+  expect(result.id).toBe('saved-order');expect(account.authenticatedRequest).toHaveBeenCalledTimes(2);
+  expect(account.authenticatedRequest.calls.first().args[1]).toBe(account.authenticatedRequest.calls.mostRecent().args[1]);
+  expect(account.authenticatedRequest.calls.mostRecent().args[1].key).toBe('same-checkout-key');
+ });
+ it('does not retry stock or validation rejections as a second order',async()=>{
+  const account={user:signal<any>(null),authenticatedRequest:jasmine.createSpy('request').and.rejectWith(new CustomerApiError('Invalid address',400))};
+  TestBed.configureTestingModule({providers:[{provide:AccountService,useValue:account}]});
+  await expectAsync(TestBed.inject(OrderService).place({email:'guest@example.test',phone:'03001234567',address:'',notes:''},[],'key',3700)).toBeRejectedWithError('Invalid address');
+  expect(account.authenticatedRequest).toHaveBeenCalledTimes(1);
+ });
+ it('displays stored payment methods without assuming a method when missing',()=>{
+  expect(orderPaymentLabel('CashOnDelivery')).toBe('Cash on delivery');expect(orderPaymentLabel(1)).toBe('Cash on delivery');
+  expect(orderPaymentLabel('JazzCash')).toBe('JazzCash');expect(orderPaymentLabel('CreditCard')).toBe('Credit card');
+  expect(orderPaymentLabel(undefined)).toBe('Not specified');
+ });
  it('binds a guest grant to verified email and phone and sends only IDs and quantities',async()=>{
   const account={user:signal<any>(null),authenticatedRequest:jasmine.createSpy('request')};
   TestBed.configureTestingModule({providers:[{provide:AccountService,useValue:account}]});const service=TestBed.inject(OrderService);

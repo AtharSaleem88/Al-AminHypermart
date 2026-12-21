@@ -2,11 +2,12 @@ import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import * as AOS from 'aos';
+import { RequestLoaderComponent } from './component/request-loader/request-loader.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RequestLoaderComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })

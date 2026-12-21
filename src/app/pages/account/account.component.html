@@ -112,8 +112,11 @@
                     <h3>{{ order.orderNo || order.reference || 'Number unavailable' }}</h3>
                     <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'mediumDate' }} · {{ order.createdAt | date:'shortTime' }}</time>
                   </div>
-                  <div>
-                    <strong>Rs. {{ order.total | number:'1.0-0' }}</strong>
+                  <div class="order-card__actions">
+                    <dl class="order-card__totals">
+                      <div><dt>Order total</dt><dd class="order-card__total">Rs. {{ order.total | number:'1.0-2' }}</dd></div>
+                      <div><dt>Payment method</dt><dd>{{ paymentLabel(order.paymentMethod) }}</dd></div>
+                    </dl>
                     <button type="button" class="reorder-button" (click)="reorder(order)" [disabled]="reordered() === order.id">
                       {{ reordered() === order.id ? 'Added to basket' : 'Reorder' }} <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
                     </button>

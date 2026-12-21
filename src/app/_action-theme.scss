@@ -1,0 +1,33 @@
+@mixin controls {
+  :root { --brand-action:#6B2563; --brand-action-hover:#5C1F55; }
+
+  :is(button,a,summary,[role="button"],input[type="submit"]) {
+    --main-600:var(--brand-action);
+    --main-700:var(--brand-action-hover);
+  }
+
+  :is(button,a,[role="button"],input[type="submit"]):is(
+    .btn-main,.btn-outline-main,.primary-button,.checkout-primary,.basket-checkout,
+    .shop-button,.reorder-button,.mobile-filter-button,.simple-add-btn,
+    .simple-qty-control__btn,.banner-secondary-btn,.campaign-mobile-cta,
+    .rail-arrow,.category-scroll-arrow,.swal2-confirm,.hover-bg-main-600,.bg-main-600,.bg-main
+  ),
+  .filter-panel-footer button,.catalog-empty button,.collection-message button,
+  .store-links a,.info-note .about-button,app-stock-alternatives .choose-button {
+    background-color:var(--brand-action) !important;
+    border-color:var(--brand-action) !important;
+    color:#fff !important;
+    &:is(:hover,:active) {
+      background-color:var(--brand-action-hover) !important;
+      border-color:var(--brand-action-hover) !important;
+      color:#fff !important;
+    }
+  }
+
+  :is(a,button):is(.text-main-600,.section-view-all,.text-link,.forgot-password-link,.basket-drawer-link):not(.hover-bg-main-600):not(.bg-main-600) {
+    color:var(--brand-action) !important;
+  }
+  app-wishlist-button button.saved { background-color:var(--brand-action) !important; border-color:var(--brand-action) !important; }
+  .department.is-active .department__image { border-color:var(--brand-action); }
+  input:is([type="checkbox"],[type="radio"]) { accent-color:var(--brand-action); }
+}

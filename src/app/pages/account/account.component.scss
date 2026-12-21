@@ -84,8 +84,14 @@ input, textarea {
 }
 .order-card {
   background: #FAF8FB; border: 1px solid #EEE7F0; border-radius: 12px; margin-bottom: 12px; overflow: hidden;
+  &__actions { display:flex; align-items:center; gap:24px; }
+  &__totals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:0; text-align:left; }
+  &__totals dt { color:#796C79; font-size:10px; font-weight:500; margin-bottom:5px; }
+  &__totals dd { color:#53174D; font-size:12px; font-weight:500; margin:0; overflow-wrap:anywhere; }
+  &__totals dd.order-card__total { font-size:16px; font-weight:600; white-space:nowrap; }
+  &__actions .reorder-button { margin-top:0; }
   &__heading {
-    padding: 14px 18px; display: flex; justify-content: space-between; align-items: start; gap: 16px;
+    padding: 14px 18px; display: flex; flex-wrap:wrap; justify-content: space-between; align-items: start; gap: 16px;
     > div { min-width: 0; }
     .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .08em; margin-bottom: 4px; color: #796C79; }
     h3 { font-size: 13px; font-weight: 600; color: #53174D; letter-spacing: 0; overflow-wrap: anywhere; margin: 0 0 4px; }
@@ -272,6 +278,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
     > div:last-child { text-align: left; display: flex; align-items: center; justify-content: space-between; width: 100%; }
     strong { margin: 0; }
   }
+  .order-card__actions { flex-wrap:wrap; gap:12px; }
+  .order-card__totals { flex:1; gap:16px; min-width:180px; }
   .order-lines { padding: 0 14px; }
   summary { padding: 10px 14px; }
   .account-page.account-page--auth { padding: 12px 0; }
@@ -309,3 +317,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 
 @media(prefers-reduced-motion:no-preference) { .email-otp-dialog[open] { animation:email-otp-enter 220ms ease both; } @keyframes email-otp-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } } }
 @media(max-width:575px) { .email-otp-dialog { padding:22px 20px; border-radius:20px; } }
+
+@media(max-width:767px) {
+  .order-card { background:#fff; border-radius:16px; }
+  .order-card .order-card__heading>.order-card__actions { display:grid; grid-template-columns:minmax(0,1fr); width:100%; gap:12px; }
+  .order-card__totals { width:100%; min-width:0; gap:10px; }
+  .order-card__totals>div { min-width:0; padding:10px 12px; border:1px solid #EEE7F0; border-radius:11px; background:#FAF8FB; }
+  .order-card__totals dt { font-size:10px; margin-bottom:6px; }
+  .order-card__totals dd { font-size:12px; line-height:1.45; }
+  .order-card__totals dd.order-card__total { font-size:17px; }
+  .order-card .reorder-button { width:100%; min-height:40px; justify-content:center; border-radius:12px; font-size:12px; }
+  .order-card summary { min-height:44px; padding:12px 14px; }
+}

@@ -1,8 +1,8 @@
 import { ProductImageDirective } from '../../component/product-image.directive';
-import { NavigationContextService } from '../../services/navigation-context.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, ElementRef, ViewChild, inject, effect, signal, OnDestroy, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { AlertService } from '../../services/alert.service';
+import { CustomerApiError } from '../../services/customer-api.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
@@ -16,12 +16,10 @@ export class CheckoutComponent implements OnDestroy {
  readonly account=inject(AccountService);
  readonly cartService=inject(CartService);
  readonly orders=inject(OrderService);
- readonly navigation=inject(NavigationContextService);
  private readonly alerts=inject(AlertService);
  private readonly changes=inject(ChangeDetectorRef);
  private destroyed=false;
  private pendingPlacement='';
- private awaitingGuestSubmission=false;
  private snapshot(){return JSON.stringify({contact:this.contact(),items:this.cartService.items().map(i=>({id:i.id,quantity:i.quantity}))});}
  private showError(message:string,kind:'error'|'warning'|'info'='error'){this.orderError=message;this.alerts.show(message,kind);this.changes.markForCheck();}
  @ViewChild('confirmationTitle') set confirmationTitle(element:ElementRef<HTMLElement>|undefined) { element?.nativeElement.focus(); }
@@ -30,29 +28,50 @@ export class CheckoutComponent implements OnDestroy {
  readonly form=this.fb.group({email:['',[Validators.required,Validators.email]],phone:['',[Validators.required,phoneNumber]],address:['',[Validators.required,Validators.pattern(/\S/),Validators.maxLength(450)]],apartment:['',Validators.maxLength(48)],notes:['',Validators.maxLength(500)],payment:['cod',Validators.required]});
  readonly otpCode=this.fb.control('',[Validators.required,Validators.pattern(/^\d{6}$/)]);
  readonly otpSeconds=signal(0);readonly otpBusy=signal(false);readonly otpError=signal('');
+ readonly signInRequired=signal(false);
+ private guestError(error:unknown,fallback:string):void {
+  const message=error instanceof Error?error.message:fallback;
+  this.otpError.set(message);
+  if(error instanceof CustomerApiError && error.code==='signin_required') {
+   this.signInRequired.set(true);this.guestMode=true;
+   this.guestOtpDialog?.nativeElement.close();clearInterval(this.otpTimer);
+   this.showError(message,'warning');
+  } else this.showError(message);
+ }
  get guestMode(){return this.orders.guestCheckoutChosen();}
  set guestMode(value:boolean){this.orders.guestCheckoutChosen.set(value);}
- async continueAsGuest():Promise<void>{this.guestMode=true;this.cartService.closeDrawer();await this.navigation.returnAfterLogin('/checkout');}
+ async continueAsGuest():Promise<void>{this.guestMode=true;this.cartService.closeDrawer();}
+ rememberGuestDetails():void {this.orders.checkoutDraft.set(this.details);}
  reviewing=false;reviewReady=false;reviewItems:CartItem[]=[];reviewTotal=0;reviewSubtotal=0;reviewDelivery=0;reviewBag=0;
  attempted=false;placingOrder=false;orderError='';placedOrder:OrderReceipt|null=null;
  private reviewKey='';private reviewedContact:CheckoutContact|null=null;
  private otpDeadline=0;private otpTimer?:ReturnType<typeof setInterval>;private otpContact={email:'',phone:''};
- constructor(){ void this.cartService.refreshImages(); this.form.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(()=>this.reviewReady=false); effect(()=>{const user=this.account.user();if(!user)return;this.form.patchValue({email:user.email,phone:user.phone||'',address:[user.address,user.city].filter(Boolean).join(', ')});}); }
+ constructor(){
+  void this.cartService.refreshImages();
+  const draft=this.orders.checkoutDraft?.();const user=this.account.user();
+  if(draft && (!user || user.email.toLowerCase()===draft.email.trim().toLowerCase()))this.form.patchValue(draft);
+  this.orders.checkoutDraft?.set(null);
+  this.form.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(()=>this.reviewReady=false);
+  this.form.controls.email.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(()=>this.signInRequired.set(false));
+  effect(()=>{const user=this.account.user();if(!user)return;this.form.patchValue({email:user.email,phone:user.phone||this.details.phone,address:this.details.address||[user.address,user.city].filter(Boolean).join(', ')});});
+ }
  get details(){return this.form.getRawValue();}
  private contact():CheckoutContact {const d=this.details;return {email:d.email.trim().toLowerCase(),phone:d.phone.trim(),address:[d.address,d.apartment].filter(Boolean).join(', '),notes:d.notes};}
  get guestVerified(){return this.orders.isGuestVerified(this.details.email,this.details.phone);}
+ get requiresGuestVerification(){return !this.account.user()&&!this.guestVerified;}
  invalid(name:keyof typeof this.form.controls){const field=this.form.controls[name];return field.invalid&&(field.touched||this.attempted);}
  async sendGuestOtp():Promise<void>{
-  if(this.otpBusy())return;this.orderError='';this.otpError.set('');this.form.controls.email.markAsTouched();this.form.controls.phone.markAsTouched();
-  if(this.form.controls.email.invalid||this.form.controls.phone.invalid){this.showError('Enter your email and a valid mobile number first.','warning');return;}
+  if(this.otpBusy())return;this.orderError='';this.otpError.set('');this.attempted=true;this.form.markAllAsTouched();
+  if(this.form.invalid){this.showError('Please complete your contact and delivery details before verifying your email.','warning');return;}
+  if(!this.cartService.items().length||!this.cartService.isMinimumMet()){this.showError('The minimum order is Rs. 3,000.','warning');return;}
   this.otpBusy.set(true);
   try{const {email,phone}=this.contact();const challenge=await this.orders.sendGuestOtp(email,phone);this.otpContact={email,phone};this.otpDeadline=Date.now()+Math.min(60000,Date.parse(challenge.expiresAt)-Date.parse(challenge.serverTime));this.otpCode.reset();clearInterval(this.otpTimer);const tick=()=>{this.otpSeconds.set(Math.max(0,Math.ceil((this.otpDeadline-Date.now())/1000)));if(!this.otpSeconds())clearInterval(this.otpTimer);};tick();this.otpTimer=setInterval(tick,250);if(!this.guestOtpDialog.nativeElement.open)this.guestOtpDialog.nativeElement.showModal();}
-  catch(e){this.showError(e instanceof Error?e.message:'Could not send code.');this.otpError.set(this.orderError);}finally{this.otpBusy.set(false);}
+  catch(e){this.guestError(e,'Could not send code.');}finally{this.otpBusy.set(false);this.changes.markForCheck();}
  }
  async verifyGuest():Promise<void>{
   if(this.otpBusy()||this.otpCode.invalid||!this.otpSeconds())return;this.otpBusy.set(true);this.otpError.set('');
-  try{await this.orders.verifyGuest(this.otpContact.email,this.otpContact.phone,this.otpCode.value);this.guestOtpDialog.nativeElement.close();clearInterval(this.otpTimer);if(this.form.valid){if(this.awaitingGuestSubmission){this.awaitingGuestSubmission=false;await this.submitOrder();}else await this.reviewOrder();}}
-  catch(e){const message=e instanceof Error?e.message:'Verification failed.';this.otpError.set(message);this.alerts.show(message);}finally{this.otpBusy.set(false);this.changes.markForCheck();}
+  try{await this.orders.verifyGuest(this.otpContact.email,this.otpContact.phone,this.otpCode.value);if(this.destroyed)return;this.guestMode=true;this.guestOtpDialog.nativeElement.close();clearInterval(this.otpTimer);if(!this.guestVerified){this.showError('Your contact details changed. Please verify your current email and mobile number.','warning');return;}await this.reviewOrder();}
+  catch(e){this.guestError(e,'Verification failed.');}finally{this.otpBusy.set(false);this.changes.markForCheck();}
  }
  async reviewOrder():Promise<void>{
   if(this.reviewing)return;this.reviewReady=false;this.orderError='';this.attempted=true;this.form.markAllAsTouched();
@@ -69,7 +88,6 @@ export class CheckoutComponent implements OnDestroy {
   // Retry an uncertain placement with the same key before rechecking depleted stock.
   if(this.reviewReady&&this.pendingPlacement===this.snapshot()){await this.placeOrder();return;}
   const displayedTotal=this.reviewReady?this.reviewTotal:this.cartService.subtotal();
-  if(!this.account.user()&&!this.guestVerified)this.awaitingGuestSubmission=true;
   await this.reviewOrder();if(!this.reviewReady)return;
   if(displayedTotal!==this.reviewTotal&&!await this.alerts.confirmTotal(this.cartService.formatRs(this.reviewTotal)))return;
   await this.placeOrder();

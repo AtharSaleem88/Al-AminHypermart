@@ -1,4 +1,4 @@
-import { StorefrontService, departmentImageUrl } from '../../services/storefront.service';
+import { StorefrontService, StoreCategory, departmentImageUrl } from '../../services/storefront.service';
 import { ProductImageDirective } from '../../component/product-image.directive';
 import { Component, ChangeDetectorRef, DestroyRef, inject, ElementRef, ViewChild, HostListener, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,7 +19,8 @@ export class ShopComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
   readonly storefront = inject(StorefrontService);
-  get selectedCategory() { return this.storefront.categories().find(c=>c.id===this.category); }
+  private linkedCategory?:StoreCategory;
+  get selectedCategory() { return this.storefront.categories().find(c=>c.id.toLowerCase()===this.category.toLowerCase()) ?? (this.linkedCategory?.id.toLowerCase()===this.category ? this.linkedCategory : undefined); }
   get departments() { return this.selectedCategory?.subcategories ?? []; }
   subcategory = '';
   private categoriesReady = false;
@@ -41,10 +42,18 @@ export class ShopComponent {
   private observer?: IntersectionObserver;
   private productRequest?: AbortController;
   private observeFrame?: number;
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  searchChanged(value:string):void {
+    this.searchDraft=value;clearTimeout(this.searchTimer);
+    this.searchTimer=setTimeout(()=>{const q=this.searchDraft.trim();if(q!==this.search)this.update({q:q||null,search:this.isSearchPage?'1':null});},300);
+  }
+  searchNow():void {clearTimeout(this.searchTimer);this.update({q:this.searchDraft.trim()||null,search:this.isSearchPage?'1':null});}
   @ViewChild('loadMoreAnchor', {static:true}) loadMoreAnchor!: ElementRef<HTMLElement>;
   get hasMore(): boolean { return !this.reachedEnd && this.page * this.pageSize < this.total; }
   category = ''; selectedBrands: string[] = []; min = 0; max = 3000;
   get isBrandPage():boolean { return !this.offers && !this.category && this.selectedBrands.length>0; }
+  get isSearchPage():boolean { return !this.category&&!this.offers&&!this.selectedBrands.length&&(!!this.search||this.query.get('search')==='1'); }
+  get categoryOverview():boolean { return !!this.category && !this.subcategory && this.query.get('all')==='1'; }
   search = ''; sort = 'popular'; offers = false; page = 1;
   draftMin = 0; draftMax = 3000; searchDraft = '';
 
@@ -66,12 +75,13 @@ export class ShopComponent {
         this.resolveDepartment();
       });
     });
-    this.destroyRef.onDestroy(()=>{this.destroyed=true; ++this.requestId;this.productRequest?.abort();this.observer?.disconnect();if(this.observeFrame!==undefined)cancelAnimationFrame(this.observeFrame); });
+    this.destroyRef.onDestroy(()=>{clearTimeout(this.searchTimer);this.destroyed=true; ++this.requestId;this.productRequest?.abort();this.observer?.disconnect();if(this.observeFrame!==undefined)cancelAnimationFrame(this.observeFrame); });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
-      const category = params.get('category') ?? '';
+      clearTimeout(this.searchTimer);
+      const category = (params.get('category') ?? '').toLowerCase();
       if(category!==this.category || (params.get('subcategory') ?? '')!==this.subcategory)this.brandsExpanded=false;
       this.category = category;
-      this.subcategory=params.get('subcategory') ?? '';
+      this.subcategory=(params.get('subcategory') ?? '').toLowerCase();
       ++this.requestId; this.productRequest?.abort();this.observer?.disconnect(); this.products=[]; this.total=0; this.brandCounts=[]; this.loading=true; this.loadingMore=false;this.loadMoreError='';this.reachedEnd=false;
       this.selectedBrands = (params.get('brand') ?? '').split(',').filter(Boolean);
       this.min = this.number(params.get('min'), 0);
@@ -89,13 +99,27 @@ export class ShopComponent {
       this.draftMin = this.min; this.draftMax = this.max; this.searchDraft = this.search;
     });
   }
-  private resolveDepartment(): void {
-    if(this.offers || (!this.category && this.selectedBrands.length)) { void this.loadProducts();return; }
+  private async resolveDepartment(): Promise<void> {
+    if(this.offers || this.isSearchPage || (!this.category && this.selectedBrands.length)) { void this.loadProducts();return; }
+    if(this.category && !this.selectedCategory) {
+      const requestedCategory=this.category;
+      const request=this.requestId;
+      try {
+        const category=await this.storefront.category(requestedCategory);
+        if(this.destroyed || request!==this.requestId || requestedCategory!==this.category)return;
+        this.linkedCategory=category;
+      } catch(error) {
+        if(this.destroyed || request!==this.requestId)return;
+        this.error=error instanceof Error ? error.message : 'This collection is currently unavailable.';
+        this.loading=false;this.changeDetector.markForCheck();return;
+      }
+    }
     const parent=this.selectedCategory ?? (!this.category ? this.storefront.categories()[0] : undefined);
-    if(!parent) {this.error='This category is not available.';this.loading=false;this.changeDetector.markForCheck();return;}
-    const child=parent.subcategories?.find(d=>d.id===this.subcategory) ?? parent.subcategories?.[0];
-    const childId=child?.id ?? '';
-    if(this.category!==parent.id || this.subcategory!==childId) {
+    if(!parent) {this.error='This collection is currently unavailable. Please explore our other categories.';this.loading=false;this.changeDetector.markForCheck();return;}
+    if(this.categoryOverview){void this.loadProducts();return;}
+    const child=parent.subcategories?.find(d=>d.id.toLowerCase()===this.subcategory) ?? parent.subcategories?.[0];
+    const childId=child?.id.toLowerCase() ?? '';
+    if(this.category!==parent.id.toLowerCase() || this.subcategory!==childId) {
       void this.router.navigate(['/shop'],{queryParams:{category:parent.id,subcategory:childId || null,page:null,brand:null},queryParamsHandling:'merge',replaceUrl:true});
       return;
     }
@@ -105,6 +129,7 @@ export class ShopComponent {
     return departmentImageUrl(department);
   }
   async loadProducts(): Promise<void> {
+    if(this.isSearchPage&&!this.search.trim()){this.products=[];this.total=0;this.loading=false;this.error='';this.changeDetector.markForCheck();return;}
     if(this.storefront.error()) { await this.storefront.loadCategories(); if(this.storefront.error()) {this.error=this.storefront.error();this.loading=false;this.changeDetector.markForCheck();return;}this.resolveDepartment();return; }
     const request=++this.requestId; this.observer?.disconnect();this.loading=true;this.loadingMore=false;this.error='';this.loadMoreError='';this.page=1;this.reachedEnd=false;
     this.productRequest?.abort();this.productRequest=new AbortController();
@@ -159,7 +184,7 @@ export class ShopComponent {
   get filters(): CatalogFilters { return { category: this.category, brands: this.selectedBrands, min: this.min, max: this.max, q: this.search, sort: this.sort, offers: this.offers }; }
   get filteredProducts() { return this.products; }
   get visibleProducts() { return this.products; }
-  get title() { return this.offers ? 'Price Drops' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.selectedBrands.join(', ') : 'Shop'); }
+  get title() { return this.isSearchPage ? (this.search.trim() ? `Search results for “${this.search.trim()}”` : 'Search results') : this.offers ? 'Price Drops' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.selectedBrands.join(', ') : 'Shop'); }
   get resultStart() { return this.products.length ? 1 : 0; }
   get resultEnd() { return this.products.length; }
   get hasFilters() { return !!(this.category || this.selectedBrands.length || this.search || this.offers || this.min || this.max !== 3000); }
@@ -172,7 +197,7 @@ export class ShopComponent {
     this.update({ category: id || null, subcategory: null });
   }
 
-  chooseDepartment(id: string): void { this.update({ subcategory: id, brand: null, min:null, max:null, q:null }); }
+  chooseDepartment(id: string): void { this.update({ subcategory: id, all:null, brand: null, min:null, max:null, q:null }); }
   toggleBrand(brand: string): void {
     const next = this.selectedBrands.includes(brand) ? this.selectedBrands.filter(b => b !== brand) : [...this.selectedBrands, brand];
     this.update({ brand: next.join(',') || null });
@@ -186,7 +211,7 @@ export class ShopComponent {
     const queryParams = this.offers
       ? { offers: '1' }
       : this.isBrandPage ? {brand:this.selectedBrands.join(',')}
-      : { category: this.category, subcategory: this.subcategory || null };
+      : { category: this.category, subcategory: this.subcategory || null, all:this.categoryOverview?'1':null };
     void this.router.navigate(['/shop'], { queryParams });
   }
 }

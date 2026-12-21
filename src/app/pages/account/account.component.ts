@@ -9,10 +9,11 @@ import { AccountService } from '../../services/account.service';
 import { PasswordRecoveryService } from '../../services/password-recovery.service';
 import { StorefrontService } from '../../services/storefront.service';
 import { CartService } from '../../services/cart.service';
-import { OrderReceipt, OrderService } from '../../services/order.service';
+import { OrderReceipt, OrderService, orderPaymentLabel } from '../../services/order.service';
 
 @Component({ selector: 'app-account', imports: [ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrl: './account.component.scss' })
 export class AccountComponent implements OnDestroy {
+  readonly paymentLabel=orderPaymentLabel;
   readonly account = inject(AccountService);
   readonly orders = inject(OrderService);
   readonly storefront=inject(StorefrontService);

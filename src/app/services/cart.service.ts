@@ -50,6 +50,14 @@ export class CartService {
   readonly items = this._items.asReadonly();
 
   readonly isDrawerOpen = signal<boolean>(false);
+  readonly checkoutInProgress = signal(false);
+  private mobileBasketOpener?:()=>void;
+  setMobileBasketOpener(opener:(()=>void)|undefined):void {this.mobileBasketOpener=opener;}
+  beginCheckout():boolean {
+    if(this.checkoutInProgress())return false;
+    this.checkoutInProgress.set(true);this.dismissToast();this.closeDrawer();return true;
+  }
+  endCheckout():void {this.closeDrawer();this.checkoutInProgress.set(false);}
   readonly toast = signal<CartToast | null>(null);
 
   readonly itemCount = computed(() =>
@@ -176,6 +184,8 @@ export class CartService {
   }
 
   openDrawer(): void {
+    if(this.checkoutInProgress())return;
+    if(this.isBrowser&&this.mobileBasketOpener&&window.matchMedia('(max-width:991px)').matches){this.closeDrawer();this.mobileBasketOpener();return;}
     void this.refreshImages();
     this.isDrawerOpen.set(true);
     if (this.isBrowser) {

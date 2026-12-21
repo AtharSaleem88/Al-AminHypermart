@@ -16,6 +16,10 @@ export class IndexComponent implements OnDestroy {
  get featureItems(){return this.categorySlides();}
  trackCategory(_index:number,item:{id:string}):string{return item.id;}
  departmentCount(id:string){return this.allCategories.find(d=>d.id===id)?.productCount ?? 0;}
+ spotlightCategory(banner:{category?:string;categoryName?:string}):string|null {
+  return banner.category || this.allCategories.find(category=>category.name.trim().toUpperCase()===banner.categoryName)?.id || null;
+ }
+ categoryQuery(category:string|null){return category?{category:category.toLowerCase(),all:'1'}:{};}
  private bannerResizeObserver?:ResizeObserver;
  constructor(){afterNextRender(()=>{void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
  retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
@@ -106,14 +110,16 @@ export class IndexComponent implements OnDestroy {
   };
 promotionalBanners = [
     {
-      title: 'HOME APPLIANCES',
+      title: 'ELECTRONICS',
+      category: '8a7bf582-3abf-4e87-8aed-38ba858cf267',
       description: 'Make Home Life Easier',
       image: 'assets/images/thumbs/Electronics.jpg',
       link: '/shop',
       animationDelay: 400
     },
     {
-      title: 'PERFUMES',
+      title: 'FRAGRANCE',
+      categoryName: 'FRAGRANCE',
       description: 'Find Your Signature Scent',
       image: 'assets/images/thumbs/Perfume.jpg',
       link: '/shop',
@@ -121,6 +127,7 @@ promotionalBanners = [
     },
     {
       title: 'CROCKERY',
+      category: '027e5222-9ff0-45da-a9d5-032950836fc6',
       description: 'Set a Table You Love',
       image: 'assets/images/thumbs/Crockery.jpg',
       link: '/shop',
@@ -128,6 +135,7 @@ promotionalBanners = [
     },
     {
       title: 'Bring Home Fresh Fruit',
+      categoryName: 'FRESH PRODUCE',
       description: 'Seasonal fruit for snacks and smoothies.',
       image: 'assets/images/thumbs/promotional-banner-img4.jpg',
       link: '/shop',
@@ -135,13 +143,16 @@ promotionalBanners = [
     }
   ];
 
-flashSales = [
+flashSales: {category:string;imageOnly?:boolean;width?:number;height?:number;badge?:string;badgeClass:string;title:string;description:string;backgroundImage:string;cardClass:string;bgPositionClass:string;buttonClass:string;aosDuration:number;routerLink:string[];contentClass:string}[] = [
     {
-      badge: 'Bakery Deals',
       badgeClass: 'flash-sales-badge flash-sales-badge--secondary',
+      imageOnly: true,
+      width: 1408,
+      height: 704,
       title: 'Fresh Artisan Bakery',
+      category: '00c2f6ff-727c-40e4-8aba-b079b91240a0',
       description: 'Oven-fresh loaves, croissants & daily bakes.',
-      backgroundImage: 'assets/images/bg/flash-sale-bakery-grey.jpg',
+      backgroundImage: 'assets/images/bg/bakery-banner.jpeg',
       cardClass: 'flash-sales-item--bakery-grey',
       bgPositionClass: 'flash-sales-item__bg--left',
       buttonClass: 'btn btn-main-two d-inline-flex align-items-center rounded-pill gap-8 mt-20',
@@ -150,11 +161,14 @@ flashSales = [
       contentClass: 'ms-sm-auto',
     },
     {
-      badge: 'Baby Essentials',
       badgeClass: 'flash-sales-badge flash-sales-badge--grey',
-      title: 'Baby Care Collection',
-      description: 'Gentle diapers, lotions & daily nursery picks.',
-      backgroundImage: 'assets/images/bg/flash-sale-baby-secondary.jpg',
+      imageOnly: true,
+      width: 1200,
+      height: 800,
+      title: 'Restaurant favourites',
+      category: 'fe3a212a-4c5d-4949-9f8a-42910b6a2d86',
+      description: '',
+      backgroundImage: 'assets/images/bg/restaurant-banner.jpg',
       cardClass: 'flash-sales-item--baby-secondary',
       bgPositionClass: 'flash-sales-item__bg--right',
       buttonClass: 'btn btn-main d-inline-flex align-items-center rounded-pill gap-8 mt-20',
@@ -165,27 +179,9 @@ flashSales = [
   ];
 
 offers = [
-    {
-      bgImage: 'assets/images/bg/offer-bg-img1.png',
-      logo: 'assets/images/thumbs/offer-logo.png',
-      title: 'Everyday favourites. Stocked.',
-      delivery: '',
-      expire: '',
-      expireClass: 'text-xs text-heading',
-      aosDuration: 600,
-      btnClass: 'mt-16 btn bg-success-600 hover-text-white hover-bg-success-700 text-white fw-medium d-inline-flex align-items-center rounded-pill gap-8'
-    },
-    {
-      bgImage: 'assets/images/bg/offer-bg-img2.png',
-      logo: 'assets/images/thumbs/offer-logo.png',
-      title: 'Everyday favourites. Stocked.',
-      delivery: '',
-      expire: '',
-      expireClass: 'text-sm text-success-600',
-      aosDuration: 800,
-      btnClass: 'mt-16 btn bg-white hover-text-white hover-bg-main-800 text-heading fw-medium d-inline-flex align-items-center rounded-pill gap-8'
-    }
-  ];
+  { image: 'assets/images/bg/home-decor-banner.jpg', title: 'Home Decor', category:'fa8b8547-21c9-4db1-89a7-fec3538bb384', width:1200, height:676, aosDuration:600 },
+  { image: 'assets/images/bg/comfort-collection-banner.jpg', title: 'The Comfort Collection', category:'386876e9-a671-47a0-a6d5-278f5b7ee4ff', width:1000, height:500, aosDuration:800 }
+];
 
 readonly brandSlides = [
     { src: 'assets/images/brand-logos/tapal.jpg', name: 'Tapal', background: '#f2191d', brand: "TAPAL" },

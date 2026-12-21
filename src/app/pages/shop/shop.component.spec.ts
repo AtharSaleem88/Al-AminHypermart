@@ -6,13 +6,46 @@ import { ShopComponent } from './shop.component';
 import { StorefrontService } from '../../services/storefront.service';
 describe('Live shop routes',()=>{
  let products:jasmine.Spy;
- beforeEach(()=>{spyOn(window,'IntersectionObserver').and.returnValue({observe:()=>{},disconnect:()=>{},unobserve:()=>{}} as unknown as IntersectionObserver);products=jasmine.createSpy().and.resolveTo({data:[{id:'actual-product',title:'Backend milk',department:'actual-category',brand:'Actual brand',price:450,oldPrice:500,image:'',rating:0}],total:1,brands:[{name:'Actual brand',count:1}]});TestBed.configureTestingModule({providers:[provideRouter([{path:'shop',component:ShopComponent}]),{provide:StorefrontService,useValue:{categories:signal([{id:'actual-category',name:'Dairy',image:'',productCount:1,subcategories:[{id:'actual-child',name:'Milk',image:'',productCount:1},{id:'second-child',name:'Yogurt',image:'',productCount:1}]}]),error:signal(''),loadCategories:()=>Promise.resolve(),products}}]});});
+ let category:jasmine.Spy;
+ it('shows global search products without filters, sorting or department navigation',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?q=coca&search=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  expect(shop.title).toBe('Search results for “coca”');expect(h.routeNativeElement!.querySelector('.desktop-filter-sidebar')).toBeNull();
+  expect(h.routeNativeElement!.querySelector('.catalog-search')).toBeNull();expect(h.routeNativeElement!.querySelector('.shop-breadcrumb')).toBeNull();
+  expect(h.routeNativeElement!.querySelector('.mobile-filter-button')).toBeNull();expect(h.routeNativeElement!.querySelector('.results-actions')).toBeNull();expect(h.routeNativeElement!.querySelector('.department-browser')).toBeNull();
+  expect(products.calls.mostRecent().args[0].get('category')).toBeNull();expect(products.calls.mostRecent().args[0].get('q')).toBe('coca');expect(h.routeNativeElement!.querySelector('app-product-card')).not.toBeNull();
+  shop.searchChanged('');await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();expect(shop.isSearchPage).toBeTrue();expect(shop.category).toBe('');expect(shop.products).toEqual([]);
+ });
+ it('searches while typing after a short delay and clears the query without a Search button',async()=>{
+  const h=await RouterTestingHarness.create();await h.navigateByUrl('/shop?category=actual-category&all=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  const input=h.routeNativeElement!.querySelector('.catalog-search input') as HTMLInputElement;
+  expect(h.routeNativeElement!.querySelector('.catalog-search button')).toBeNull();products.calls.reset();
+  input.value='milk';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();expect(products).not.toHaveBeenCalled();
+  await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();
+  expect(products.calls.mostRecent().args[0].get('q')).toBe('milk');
+  input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();
+  await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();expect(products.calls.mostRecent().args[0].get('q')).toBeNull();
+ });
+ beforeEach(()=>{category=jasmine.createSpy().and.rejectWith(new Error('This collection is currently unavailable.'));spyOn(window,'IntersectionObserver').and.returnValue({observe:()=>{},disconnect:()=>{},unobserve:()=>{}} as unknown as IntersectionObserver);products=jasmine.createSpy().and.resolveTo({data:[{id:'actual-product',title:'Backend milk',department:'actual-category',brand:'Actual brand',price:450,oldPrice:500,image:'',rating:0}],total:1,brands:[{name:'Actual brand',count:1}]});TestBed.configureTestingModule({providers:[provideRouter([{path:'shop',component:ShopComponent}]),{provide:StorefrontService,useValue:{categories:signal([{id:'actual-category',name:'Dairy',image:'',productCount:1,subcategories:[{id:'actual-child',name:'Milk',image:'',productCount:1},{id:'second-child',name:'Yogurt',image:'',productCount:1}]}]),error:signal(''),loadCategories:()=>Promise.resolve(),category,products}}]});});
  it('uses backend category IDs and products on direct navigation',async()=>{const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&subcategory=actual-child&sort=price-asc',ShopComponent);await h.fixture.whenStable();h.detectChanges();expect(shop.title).toBe('Milk');expect(shop.total).toBe(1);expect(shop.visibleProducts[0].title).toBe('Backend milk');expect(products.calls.mostRecent().args[0].get('subcategory')).toBe('actual-child');expect(h.routeNativeElement!.querySelectorAll('app-product-card').length).toBe(1);});
  it('automatically selects the first child and only displays children of this category',async()=>{const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category',ShopComponent);await h.fixture.whenStable();h.detectChanges();expect(shop.subcategory).toBe('actual-child');expect(shop.departments.map(d=>d.name)).toEqual(['Milk','Yogurt']);expect(h.routeNativeElement!.querySelector('.department--all')).toBeNull();expect(products.calls.mostRecent().args[0].get('subcategory')).toBe('actual-child');});
  it('clears the prior brand when selecting a different department',async()=>{const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&subcategory=actual-child&brand=Actual%20brand',ShopComponent);await h.fixture.whenStable();products.and.resolveTo({data:[],total:0,brands:[{name:'Yogurt brand',count:1}]});shop.chooseDepartment('second-child');await h.fixture.whenStable();expect(shop.category).toBe('actual-category');expect(shop.subcategory).toBe('second-child');expect(shop.selectedBrands).toEqual([]);expect(shop.brands).toEqual(['Yogurt brand']);expect(products.calls.mostRecent().args[0].get('subcategory')).toBe('second-child');});
  it('preserves backend brand filters and reloads on route changes',async()=>{const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category',ShopComponent);await h.fixture.whenStable();shop.toggleBrand('Actual brand');await h.fixture.whenStable();expect(shop.selectedBrands).toEqual(['Actual brand']);expect(products.calls.mostRecent().args[0].get('brand')).toBe('Actual brand');await TestBed.inject(Router).navigateByUrl('/shop?category=actual-category&q=milk');await h.fixture.whenStable();expect(shop.selectedBrands).toEqual([]);expect(products.calls.mostRecent().args[0].get('q')).toBe('milk');});
  it('shows an error instead of demo products when the API fails',async()=>{products.and.rejectWith(new Error('Connection unavailable'));const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category',ShopComponent);await h.fixture.whenStable();h.detectChanges();expect(shop.visibleProducts).toEqual([]);expect(h.routeNativeElement!.textContent).toContain('Connection unavailable');});
 
+ it('resolves banner category IDs regardless of letter casing',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=ACTUAL-CATEGORY&all=1',ShopComponent);await h.fixture.whenStable();
+  expect(shop.selectedCategory?.name).toBe('Dairy');expect(shop.departments.length).toBe(2);expect(shop.total).toBe(1);
+ });
+ it('loads a hidden banner category and its departments without adding it to the top row',async()=>{
+  category.and.resolveTo({id:'hidden-category',name:'Electronics',image:'',productCount:1,subcategories:[{id:'hidden-child',name:'Appliances',image:'',productCount:1}]});
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=hidden-category&all=1',ShopComponent);await h.fixture.whenStable();
+  expect(shop.title).toBe('Electronics');expect(shop.departments[0].name).toBe('Appliances');expect(shop.total).toBe(1);expect(shop.storefront.categories().length).toBe(1);
+  shop.chooseDepartment('hidden-child');await h.fixture.whenStable();expect(products.calls.mostRecent().args[0].get('subcategory')).toBe('hidden-child');
+ });
+ it('explains unavailable collections without loading unrelated products',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=inactive-category&all=1',ShopComponent);await h.fixture.whenStable();
+  expect(shop.loading).toBeFalse();expect(shop.error).toContain('currently unavailable');expect(products).not.toHaveBeenCalled();
+ });
  function batch(start:number,count:number) {return Array.from({length:count},(_,i)=>({id:'product-'+(start+i),title:'Product '+(start+i),department:'actual-category',brand:'Actual brand',price:450,oldPrice:500,image:'',rating:0}));}
  it('appends batches and prevents overlapping requests',async()=>{
   products.and.resolveTo({data:batch(0,24),total:48,brands:[]});
@@ -53,4 +86,9 @@ describe('Live shop routes',()=>{
   expect(h.routeNativeElement!.querySelector('.desktop-brand-filters')).toBeNull();
   expect(h.routeNativeElement!.querySelector('.mobile-brand-filter')).toBeNull();
   expect(h.routeNativeElement!.textContent).toContain('Price range');
+ }); it('opens all category products from a banner and lets a department refine them',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&all=1',ShopComponent);await h.fixture.whenStable();
+  expect(shop.categoryOverview).toBeTrue();expect(shop.subcategory).toBe('');expect(shop.title).toBe('Dairy');
+  expect(products.calls.mostRecent().args[0].get('category')).toBe('actual-category');expect(products.calls.mostRecent().args[0].get('subcategory')).toBeNull();
+  shop.chooseDepartment('second-child');await h.fixture.whenStable();expect(shop.categoryOverview).toBeFalse();expect(shop.subcategory).toBe('second-child');
  });});

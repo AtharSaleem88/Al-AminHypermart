@@ -149,3 +149,8 @@
   .hot-deals .deals-layout__products .slick-list { margin: 0 !important; padding: 0 !important; }
   .hot-deals .deals-layout__products .slick-slide { margin: 0 !important; padding: 0 !important; }
 }
+
+@media(max-width:991px) {
+  body:has(app-mobile-basket) { padding-bottom:0 !important; overflow:hidden; }
+  html:has(app-mobile-basket) { scroll-padding-bottom:0; }
+}

@@ -48,6 +48,11 @@ export const routes: Routes = [
                 title: 'Product Details - Al-Amin Hypermart'
             },
             {
+                path: 'basket',
+                loadComponent: () => import('./pages/mobile-basket/mobile-basket.component').then(m => m.MobileBasketComponent),
+                title: 'Your basket - Al-Amin Hypermart'
+            },
+            {
                 path: 'cart',
                 redirectTo: '/checkout',
                 pathMatch: 'full'

@@ -210,13 +210,13 @@
                         <h3 class="promo-social-card__headline">{{ banner.title }}</h3>
 
                         <div class="promo-social-card__poster">
-                            <a [routerLink]="[banner.link]" class="promo-social-card__media">
+                            <a [routerLink]="spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="categoryQuery(spotlightCategory(banner))" class="promo-social-card__media">
                                 <img [src]="banner.image" [alt]="banner.title" class="w-100 h-100 object-fit-cover">
                             </a>
 
                             <div class="promo-social-card__banner">
                                 <p class="promo-social-card__description">{{ banner.description }}</p>
-                                <a [routerLink]="[banner.link]" class="promo-social-card__cta">
+                                <a [routerLink]="spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="categoryQuery(spotlightCategory(banner))" class="promo-social-card__cta">
                                     Shop Now
                                     <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
                                 </a>
@@ -238,6 +238,9 @@
         <div class="promo-banner-grid">
             <div class="promo-banner-grid__item" *ngFor="let sale of flashSales" [attr.data-aos]="'fade-up'"
                 [attr.data-aos-duration]="sale.aosDuration">
+                @if (sale.imageOnly) {
+                  <a routerLink="/shop" [queryParams]="categoryQuery(sale.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+sale.title"><img [src]="sale.backgroundImage" [alt]="sale.title" [width]="sale.width" [height]="sale.height" loading="lazy" decoding="async" /></a>
+                } @else {
                 <div
                     class="flash-sales-item rounded-16 overflow-hidden z-1 position-relative flex-align flex-0 justify-content-between gap-8"
                     [ngClass]="sale.cardClass">
@@ -249,12 +252,13 @@
                         <span *ngIf="sale.badge" [ngClass]="sale.badgeClass">{{ sale.badge }}</span>
                         <h6 class="flash-sales-item__title mb-8">{{ sale.title }}</h6>
                         <p class="flash-sales-item__desc mb-14">{{ sale.description }}</p>
-                        <a [routerLink]="sale.routerLink" [ngClass]="sale.buttonClass">
+                        <a [routerLink]="sale.routerLink" [queryParams]="categoryQuery(sale.category)" [ngClass]="sale.buttonClass">
                             Shop Now
                             <span class="icon text-xl d-flex"><i class="ph ph-arrow-right"></i></span>
                         </a>
                     </div>
                 </div>
+                }
             </div>
 
         </div>
@@ -263,32 +267,12 @@
 @for (section of landing.sections().slice(2,4); track section.key; let index=$index) {
  <ng-container *ngTemplateOutlet="apiCollection;context:{$implicit:section,index:index+2}" />
 }
-<section class="offer pt-80">
+<section class="offer pt-80" aria-label="Home and lifestyle banners">
     <div class="container container-lg">
         <div class="row gy-4">
-            <div class="col-sm-6" *ngFor="let offer of offers" [attr.data-aos]="'zoom-in'"
-                [attr.data-aos-duration]="offer.aosDuration">
-                <div class="offer-card position-relative rounded-16 overflow-hidden p-16 ps-56-px">
-                    <img [src]="offer.bgImage" alt=""
-                        class="position-absolute inset-block-start-0 inset-inline-start-0 z-n1 w-100 h-100">
-
-                    <div class="py-xl-4 max-w-392" [ngClass]="{'ms-auto': offer.aosDuration === 600}">
-                        <div class="offer-card__logo mb-16 w-80 h-80 flex-center bg-white rounded-circle">
-                            <img [src]="offer.logo" alt="">
-                        </div>
-                        <h5 class="mb-8">{{ offer.title }}</h5>
-                        <div class="flex-align gap-8">
-                            <span class="text-sm fw-medium text-heading">{{ offer.delivery }}</span>
-                            <span [ngClass]="offer.expireClass">{{ offer.expire }}</span>
-                        </div>
-                        <a [routerLink]="['shop']" [ngClass]="offer.btnClass" tabindex="0">
-                            Shop Now
-                            <span class="icon text-xl d-flex"><i class="ph ph-arrow-right"></i></span>
-                        </a>
-                    </div>
-                </div>
+            <div class="col-sm-6" *ngFor="let offer of offers" data-aos="fade-up" [attr.data-aos-duration]="offer.aosDuration">
+                <a routerLink="/shop" [queryParams]="categoryQuery(offer.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+offer.title"><img [src]="offer.image" [alt]="offer.title" [width]="offer.width" [height]="offer.height" loading="lazy" decoding="async" /></a>
             </div>
-
         </div>
     </div>
 </section>

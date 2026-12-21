@@ -1,12 +1,23 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { CartItem } from './cart.service';
 import { AccountService, OtpChallenge } from './account.service';
-export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; }
+import { CustomerApiError } from './customer-api.service';
+export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; paymentMethod?:string|number; }
+export function orderPaymentLabel(method:OrderReceipt['paymentMethod']):string {
+  switch(String(method ?? '').toLowerCase()) {
+    case '1': case 'cashondelivery': return 'Cash on delivery';
+    case '2': case 'jazzcash': return 'JazzCash';
+    case '3': case 'creditcard': return 'Credit card';
+    default: return 'Not specified';
+  }
+}
 export interface CheckoutContact { email:string;phone:string;address:string;notes:string; }
+export interface CheckoutDraft extends CheckoutContact {apartment:string;payment:string;}
 export interface CheckoutQuote { items:CartItem[];total:number;subtotal:number;deliveryFee:number;bagFee:number; }
 @Injectable({providedIn:'root'})
 export class OrderService {
   readonly guestCheckoutChosen=signal(false);
+  readonly checkoutDraft=signal<CheckoutDraft|null>(null);
   private account=inject(AccountService);
   readonly history=signal<OrderReceipt[]>([]);
   private historyCustomer=signal('');
@@ -30,7 +41,18 @@ export class OrderService {
   }
   review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('Checkout/Review',this.request(details,items,key)); }
   async place(details:CheckoutContact,items:CartItem[],key:string,total:number):Promise<OrderReceipt> {
-    const order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',this.request(details,items,key,total));
+    const request=this.request(details,items,key,total);
+    let order:OrderReceipt;
+    try {order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',request);}
+    catch(error) {
+      if(!(error instanceof CustomerApiError) || error.status!==0)throw error;
+      // The server may have committed before the connection failed. Reuse the exact key/body.
+      try {order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',request);}
+      catch(retryError) {
+        if(retryError instanceof CustomerApiError && retryError.status===0)throw new Error('We could not confirm the order response. Your basket is saved. Retry to recover the same order, or check your order history before starting a new checkout.');
+        throw retryError;
+      }
+    }
     if(this.account.user() && this.historyCustomer()===this.account.user()!.id) this.history.update(rows=>[order,...rows.filter(o=>o.id!==order.id)]);
     return order;
   }

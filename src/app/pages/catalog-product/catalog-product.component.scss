@@ -14,7 +14,11 @@ h1 { color:#290E28; font-size:clamp(23px,2.4vw,32px); line-height:1.2; margin:10
 .product-meta i { color:#F89C24; }.product-meta a { color:#53174D; }
 .product-prices { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:22px 0; }
 .product-prices strong { color:#53174D; font-size:26px; }del { color:#8B818A; font-size:14px; }.saving { color:#53174D; background:#FFF3DD; border-radius:20px; padding:5px 10px; font-size:11px; }
-.purchase-panel { padding:16px; background:#F7F3F7; border-radius:14px; }
+.purchase-panel { padding:0; }
+.product-labels { display:grid; gap:8px; margin:0; }
+.product-labels>div { display:grid; grid-template-columns:90px minmax(0,1fr); gap:12px; margin:0; font-size:12px; line-height:1.5; }
+.product-labels dd { text-align:left; overflow-wrap:anywhere; }
+.product-labels a { color:#53174D; font-weight:500; }
 .purchase-panel p { font-size:11px; color:#7B6A77; line-height:1.5; margin:12px 0 0; text-align:center; }
 .product-information { margin-top:18px; border-bottom:1px solid #EEE5EE; }
 summary { display:flex; justify-content:space-between; align-items:center; cursor:pointer; list-style:none; font-size:13px; color:#53174D; font-weight:600; padding:12px 0; }
@@ -23,5 +27,5 @@ dl { margin:0 0 12px; }dl>div { display:flex; justify-content:space-between; gap
 .product-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:18px; font-size:12px; }.product-links a { color:#53174D; }
 a:focus-visible,summary:focus-visible { outline:2px solid #F89C24; outline-offset:4px; }
 .not-found { text-align:center; padding:48px 16px; }.not-found>img { width:56px; }.not-found a { color:#53174D; }
-@media(max-width:767px) { .product-page { padding-top:16px; padding-bottom:24px; }nav { margin-bottom:16px; font-size:11px; }.product-detail { grid-template-columns:minmax(0,1fr); gap:20px; }.product-detail__image { padding:20px; }.product-detail__image>img { height:220px; }h1 { font-size:24px; }.product-prices { margin:16px 0; }.purchase-panel { padding:14px; } }
+@media(max-width:767px) { .product-page { padding-top:16px; padding-bottom:24px; }nav { margin-bottom:16px; font-size:11px; }.product-detail { grid-template-columns:minmax(0,1fr); gap:20px; }.product-detail__image { padding:20px; }.product-detail__image>img { height:220px; }h1 { font-size:24px; }.product-prices { margin:16px 0; } }
 @media(prefers-reduced-motion:no-preference) { .product-detail { animation:detail-enter .3s ease both; }@keyframes detail-enter { from { opacity:0; transform:translateY(6px); }to { opacity:1; transform:translateY(0); } } }

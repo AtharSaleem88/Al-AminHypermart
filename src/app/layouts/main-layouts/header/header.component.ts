@@ -1,7 +1,6 @@
 import { ProductImageDirective } from '../../../component/product-image.directive';
 import { StorefrontService } from '../../../services/storefront.service';
 import { AccountService } from '../../../services/account.service';
-import { CATALOG, DEPARTMENTS } from '../../../data/catalog';
 import { Component, computed, inject, ElementRef, Inject, OnInit, OnDestroy, ViewChild, PLATFORM_ID, HostListener, AfterViewInit } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -10,6 +9,7 @@ import { CartItem, CartService } from '../../../services/cart.service';
 import { MinOrderProgressComponent } from '../../../component/min-order-progress/min-order-progress.component';
 
 interface SuggestionProduct {
+  id: string;
   name: string;
   category: string;
   price: string;
@@ -44,16 +44,6 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
 
   selectedLanguage: string = 'English';
   selectedCurrency: string = 'USD';
-
-  popularSearches: string[] = [
-    'Fresh Milk',
-    'Farm Eggs',
-    'Basmati Rice',
-    'Olive Oil',
-    'Organic Bananas',
-    'Chicken Breast',
-    'Bakery Sourdough Bread'
-  ];
 
   searchProducts: SuggestionProduct[] = [];
 
@@ -113,16 +103,13 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   searchChanged():void {
     clearTimeout(this.searchTimer); const revision=++this.searchRevision; const q=this.searchTerm.trim();
     this.searchProducts=[]; if(!q)return;
-    this.searchTimer=setTimeout(()=>{void this.storefront.products(new URLSearchParams({q,pageSize:'5'})).then(result=>{if(revision===this.searchRevision)this.searchProducts=result.data.map(p=>({name:p.title,category:this.storefront.categories().find(c=>c.id===p.department)?.name??'',price:this.cartService.formatRs(p.price),image:p.image}));}).catch(()=>{});},250);
+    this.searchTimer=setTimeout(()=>{void this.storefront.products(new URLSearchParams({q,pageSize:'5'})).then(result=>{if(revision===this.searchRevision)this.searchProducts=result.data.map(p=>({id:p.id,name:p.title,category:this.storefront.categories().find(c=>c.id===p.department)?.name??'',price:this.cartService.formatRs(p.price),image:p.image}));}).catch(()=>{});},250);
   }
   get filteredProducts(): SuggestionProduct[] {
     if (!this.searchTerm.trim()) {
       return [];
     }
-    const q = this.searchTerm.toLowerCase().trim();
-    return this.searchProducts.filter(p =>
-      p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
-    );
+    return this.searchProducts;
   }
 
   setupPath() {
@@ -176,6 +163,7 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openSearchModal() {
+    this.resetSearch();
     this.isSearchModalOpen = true;
     if (this.isBrowser) {
       document.body.classList.add('overflow-hidden');
@@ -183,15 +171,18 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   closeSearchModal() {
+    this.resetSearch();
     this.isSearchModalOpen = false;
     if (this.isBrowser) {
       document.body.classList.remove('overflow-hidden');
     }
   }
 
-  selectSearchTerm(term: string) {
-    this.searchTerm = term;
-    this.onSearchSubmit();
+  private resetSearch(): void {
+    clearTimeout(this.searchTimer);
+    ++this.searchRevision;
+    this.searchTerm = '';
+    this.searchProducts = [];
   }
 
   onSearchSubmit() {
@@ -230,10 +221,9 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   async proceedToCheckout(event: Event): Promise<void> {
     event.preventDefault();
     event.stopPropagation();
-    this.cartService.dismissToast();
-    this.cartService.closeDrawer();
-    await this.router.navigateByUrl('/checkout');
-    this.cartService.closeDrawer();
+    if(!this.cartService.beginCheckout())return;
+    try {await this.router.navigateByUrl('/checkout');}
+    finally {this.cartService.endCheckout();}
   }
 
   closeCartSlider() {

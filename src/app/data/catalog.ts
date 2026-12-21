@@ -2,6 +2,7 @@ export interface CatalogProduct {
   inStock?:boolean;
   id:string;title:string;image:string;price:number;oldPrice:number;
   department:string;brand:string;rating:number;
+  categoryName?:string;subcategoryId?:string;subcategoryName?:string;
 }
 // Compatibility exports for older views; storefront inventory only comes from the API.
 export const DEPARTMENTS: {id:string;name:string;image:string}[] = [];

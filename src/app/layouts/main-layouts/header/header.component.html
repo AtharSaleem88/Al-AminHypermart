@@ -224,7 +224,7 @@
             <div *ngIf="searchTerm.trim().length > 0" class="max-w-720 mx-auto mb-24 animate-fade-in">
                 <div class="text-xs fw-bold text-gray-500 text-uppercase mb-10 letter-spacing-1">Matching Products</div>
                 <div *ngIf="filteredProducts.length > 0; else noResults" class="d-flex flex-column gap-8 max-h-260 overflow-y-auto scroll-sm">
-                    <a *ngFor="let prod of filteredProducts" [routerLink]="['/shop']" [queryParams]="{ q: prod.name }" (click)="closeSearchModal()"
+                    <a *ngFor="let prod of filteredProducts" [routerLink]="['/shop/product', prod.id]" (click)="closeSearchModal()"
                         class="p-10 rounded-8 hover-bg-main-50 d-flex align-items-center justify-content-between border border-gray-100 hover-border-main-100 transition-1">
                         <div class="d-flex align-items-center gap-12">
                             <img [appProductImage]="prod.image" [alt]="prod.name" class="w-40 h-40 rounded-6 object-fit-contain bg-gray-50 p-2">
@@ -243,20 +243,10 @@
                 </ng-template>
             </div>
 
-            <!-- Popular Suggestions & Quick Department Pills -->
-            <div class="max-w-720 mx-auto">
+            <div *ngIf="categorie.length && !searchTerm.trim()" class="max-w-720 mx-auto">
                 <div class="d-flex align-items-center gap-10 flex-wrap">
-                    <span class="text-xs fw-bold text-gray-500 text-uppercase letter-spacing-1 flex-shrink-0">Popular Suggestions:</span>
-                    <button *ngFor="let term of popularSearches" type="button"
-                        (click)="selectSearchTerm(term)"
-                        class="btn-search-tag py-6 px-14 rounded-pill bg-gray-50 border border-gray-200 text-xs text-heading fw-medium hover-bg-main-50 hover-text-main-600 hover-border-main-100 transition-1">
-                        {{ term }}
-                    </button>
-                </div>
-
-                <div class="d-flex align-items-center gap-10 flex-wrap mt-16 pt-16 border-top border-gray-100">
-                    <span class="text-xs fw-bold text-gray-500 text-uppercase letter-spacing-1 flex-shrink-0">Browse Departments:</span>
-                    <a *ngFor="let cat of categorie.slice(0, 5)" [routerLink]="cat.route" [queryParams]="{category: cat.id}" (click)="closeSearchModal()"
+                    <span class="text-xs fw-bold text-gray-500 text-uppercase letter-spacing-1 flex-shrink-0">Suggested Categories:</span>
+                    <a *ngFor="let cat of categorie" [routerLink]="cat.route" [queryParams]="{category: cat.id, all: '1'}" (click)="closeSearchModal()"
                         class="badge bg-main-50 text-main-600 hover-bg-main-600 hover-text-white border border-main-100 rounded-pill px-12 py-6 text-xs fw-semibold transition-1">
                         {{ cat.name }}
                     </a>
@@ -275,13 +265,14 @@
     <div class="cart-slider-backdrop" (click)="closeCartSlider()"></div>
 
     <!-- Right Drawer Sheet -->
-    <div class="cart-slider-drawer bg-white shadow-2xl position-fixed top-0 end-0 h-100 z-999 d-flex flex-column">
+    <div class="cart-slider-drawer bg-white shadow-2xl position-fixed top-0 end-0 h-100 z-999 d-flex flex-column" role="dialog" aria-modal="true" aria-label="Your basket">
 
         <!-- Drawer Header -->
         <div class="cart-slider-header p-20 border-bottom border-gray-100 d-flex align-items-center justify-content-between">
+            <button type="button" class="cart-back-button" (click)="closeCartSlider()" aria-label="Back to shopping"><i class="ph ph-arrow-left" aria-hidden="true"></i></button>
             <div class="d-flex align-items-center gap-10">
                 <div>
-                    <h5 class="fw-bold text-heading text-base mb-0">Your Shopping Cart</h5>
+                    <h5 class="fw-bold text-heading text-base mb-0">Your basket</h5>
                     <span class="text-xs text-gray-500">{{ cartCount }} items in basket</span>
                 </div>
             </div>
@@ -334,15 +325,12 @@
                 <span class="text-xs text-gray-600">Subtotal ({{ cartCount }} items):</span>
                 <span class="fw-bold text-heading text-base">{{ cartService.formatRs(cartSubtotal) }}</span>
             </div>
-            <div class="d-grid grid-cols-2 gap-10">
-                <a [routerLink]="['/shop']" (click)="closeCartSlider()"
-                    class="btn btn-main-two text-xs fw-semibold py-12 rounded-8 text-center flex-center">
-                    Continue Shopping
-                </a>
-                <a href="/checkout" (click)="proceedToCheckout($event)"
-                    class="btn btn-main text-xs fw-semibold py-12 rounded-8 text-center flex-center shadow-sm">
-                    Proceed to Checkout <i class="ph ph-arrow-right ms-6"></i>
-                </a>
+            <div class="cart-drawer-actions d-grid grid-cols-2 gap-10">
+                <button type="button" (click)="closeCartSlider()" class="cart-continue-button">Continue shopping</button>
+                <button type="button" (click)="proceedToCheckout($event)" [disabled]="cartService.checkoutInProgress()"
+                    class="cart-checkout-button btn btn-main text-xs fw-semibold py-12 rounded-8 text-center flex-center shadow-sm">
+                    Checkout <i class="ph ph-arrow-right ms-6" aria-hidden="true"></i>
+                </button>
             </div>
         </div>
 

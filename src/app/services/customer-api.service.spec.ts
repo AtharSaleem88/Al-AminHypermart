@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerApiError, CustomerApiService } from './customer-api.service';
+import { RequestLoadingService } from './request-loading.service';
 
 describe('Customer API requests', () => {
   let fetchRequest: jasmine.Spy;
@@ -25,5 +26,12 @@ describe('Customer API requests', () => {
     catch (error) { expect(error instanceof CustomerApiError).toBeTrue(); expect((error as CustomerApiError).code).toBe('otp_invalid'); }
     fetchRequest.and.resolveTo(new Response('', { status: 429 }));
     await expectAsync(api.request('SendOtp', {})).toBeRejectedWithError(/wait a minute/);
+  });
+  it('finishes the loader on network and server errors',async()=>{
+    const finish=jasmine.createSpy('finish');spyOn(TestBed.inject(RequestLoadingService),'begin').and.returnValue(finish);
+    fetchRequest.and.rejectWith(new Error('offline'));
+    await expectAsync(api.request('Me',undefined,undefined,'GET')).toBeRejected();expect(finish).toHaveBeenCalledTimes(1);
+    fetchRequest.and.resolveTo(new Response(JSON.stringify({message:'Unavailable'}),{status:500}));
+    await expectAsync(api.request('Me',undefined,undefined,'GET')).toBeRejected();expect(finish).toHaveBeenCalledTimes(2);
   });
 });

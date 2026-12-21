@@ -1,4 +1,4 @@
-@if (!authScreen()) {
+@if (!authScreen() && !basketScreen()) {
   <app-header></app-header>
   <div class="mobile-brand-slot">
     <div class="mobile-brand" [class.is-scrolled]="mobileScrolled()">
@@ -10,8 +10,8 @@
     </div>
   </div>
 }
-<main class="main-content-area"><router-outlet></router-outlet></main>
-@if (!authScreen()) {
+<main class="main-content-area" [class.basket-screen]="basketScreen()"><router-outlet></router-outlet></main>
+@if (!authScreen() && !basketScreen()) {
   <app-shipping></app-shipping>
   <app-footer></app-footer>
   <app-bottom-nav></app-bottom-nav>

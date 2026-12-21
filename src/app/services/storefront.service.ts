@@ -23,6 +23,9 @@ export class StorefrontService {
   const terms:Record<string,string[]>={vegetables:['vegetable','fruit'],drinks:['beverage','drink'],frozen:['frozen'],dairy:['dairy','milk'],pantry:['grocery','pantry']};
   return this.categories().find(c=> (terms[alias] ?? [alias]).some(term=>c.name.toLowerCase().includes(term)))?.id ?? null;
  }
+ category(id:string):Promise<StoreCategory> {
+  return this.api.request<StoreCategory>('Categories/'+encodeURIComponent(id),undefined,undefined,'GET','Storefront');
+ }
  async products(query: URLSearchParams, signal?: AbortSignal): Promise<{data: CatalogProduct[]; total: number; brands: {name:string;count:number}[]}> {
   const response = await this.api.request<any>('Products?'+query.toString(),undefined,undefined,'GET','Storefront',signal);
   const data = response.data.map((p:any) => this.mapProduct(p)); registerLiveProducts(data);
@@ -33,5 +36,5 @@ export class StorefrontService {
   const response=await this.products(new URLSearchParams({category:source.department,inStock:'true',pageSize:'4',page:'1'}));
   return response.data.filter(p=>p.id!==source.id && p.department===source.department && p.inStock===true).slice(0,3);
  }
- private mapProduct(p:any): CatalogProduct { return {id:p.id,title:p.title,image:p.image ?? '',price:p.price,oldPrice:p.oldPrice ?? p.price,department:p.categoryId,brand:p.brand || 'Al-Amin',rating:0,inStock:p.inStock}; }
+ private mapProduct(p:any): CatalogProduct { return {id:p.id,title:p.title,image:p.image ?? '',price:p.price,oldPrice:p.oldPrice ?? p.price,department:p.categoryId,categoryName:p.categoryName,subcategoryId:p.departmentId,subcategoryName:p.departmentName,brand:p.brand?.trim() || '',rating:0,inStock:p.inStock}; }
 }

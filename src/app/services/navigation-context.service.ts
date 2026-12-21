@@ -30,7 +30,7 @@ export class NavigationContextService {
   }
   private rememberShoppingPage(destination:string):void {
     const path=destination.split('?')[0];
-    if(path!=='/checkout' && !path.startsWith('/account'))this.shoppingPage.set(destination);
+    if(!['/checkout','/basket','/cart'].includes(path) && !path.startsWith('/account'))this.shoppingPage.set(destination);
   }
   returnAfterLogin(destination:string,openBasket=false):Promise<boolean> {
     if(this.returning)return this.returning;
