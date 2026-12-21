@@ -1,0 +1,270 @@
+
+> marketpro@0.0.0 build
+> ng build
+
+> Building...
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+√ Building...
+Browser bundles      
+Initial chunk files   | Names                     |  Raw size | Estimated transfer size
+styles-6ZDUFWQR.css   | styles                    | 618.06 kB |                65.93 kB
+scripts-IPEQIY7W.js   | scripts                   | 542.55 kB |               130.13 kB
+main-USYXTB2Z.js      | main                      | 461.18 kB |                88.44 kB
+chunk-JEXKKEC2.js     | -                         | 299.76 kB |                82.39 kB
+polyfills-FFHMD2TL.js | polyfills                 |  34.52 kB |                11.28 kB
+chunk-6JVRYL2K.js     | -                         |  24.20 kB |                 6.59 kB
+chunk-NEBQHWUX.js     | -                         |   6.11 kB |                 2.18 kB
+chunk-V44H5SNS.js     | -                         |   5.06 kB |                 1.82 kB
+chunk-RUHR3H27.js     | -                         |   3.31 kB |                 1.39 kB
+chunk-2OBQLSNN.js     | -                         |   2.11 kB |               851 bytes
+
+                      | Initial total             |   2.00 MB |               391.00 kB
+
+Lazy chunk files      | Names                     |  Raw size | Estimated transfer size
+chunk-ERWA3MOO.js     | help-center-component     |  30.58 kB |                 6.36 kB
+chunk-AWXLLAYU.js     | customer-info-component   |  29.31 kB |                 6.47 kB
+chunk-U2FRTTWY.js     | about-component           |  25.93 kB |                 5.78 kB
+chunk-HJQAGQ4Y.js     | categories-component      |   9.94 kB |                 2.59 kB
+chunk-H4VCPVDS.js     | catalog-product-component |   9.34 kB |                 2.75 kB
+chunk-D37ND4IX.js     | mobile-basket-component   |   7.95 kB |                 2.41 kB
+chunk-NLC5KUUA.js     | -                         |   2.56 kB |                 1.02 kB
+
+
+Server bundles       
+Initial chunk files   | Names                     |  Raw size
+main.server.mjs       | main.server               | 911.04 kB |                        
+server.mjs            | server                    | 846.45 kB |                        
+chunk-ZCK36BZU.mjs    | -                         | 297.96 kB |                        
+polyfills.server.mjs  | polyfills.server          | 267.76 kB |                        
+chunk-GB47IAOC.mjs    | -                         |  24.28 kB |                        
+chunk-QTL2DAS2.mjs    | -                         |   6.17 kB |                        
+chunk-RKB777ZO.mjs    | -                         |   5.10 kB |                        
+chunk-BOP6PPG3.mjs    | -                         |   3.37 kB |                        
+chunk-S6KH3LOX.mjs    | -                         |   2.77 kB |                        
+chunk-FNPFWEBZ.mjs    | -                         |   2.18 kB |                        
+chunk-GFUZYSQG.mjs    | -                         |   1.24 kB |                        
+
+Lazy chunk files      | Names                     |  Raw size
+chunk-RBZ2PCVI.mjs    | help-center-component     |  30.65 kB |                        
+chunk-KDLMEUIS.mjs    | customer-info-component   |  29.38 kB |                        
+chunk-MFB76GIG.mjs    | about-component           |  26.00 kB |                        
+chunk-EJSJJTUO.mjs    | xhr2                      |  12.14 kB |                        
+chunk-FE3ZEMPP.mjs    | xhr2                      |  12.07 kB |                        
+chunk-A7HI34NV.mjs    | categories-component      |  10.01 kB |                        
+chunk-JRFURRFK.mjs    | catalog-product-component |   9.41 kB |                        
+chunk-2TPNWQNO.mjs    | mobile-basket-component   |   8.03 kB |                        
+chunk-5JZA3NHU.mjs    | -                         |   2.59 kB |                        
+
+Prerendered 32 static routes.
+Application bundle generation complete. [27.790 seconds]
+
+▲ [WARNING] 82 repetitive deprecation warnings omitted.
+Run in verbose mode to see all warnings. [plugin angular-sass]
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  null
+
+
+▲ [WARNING] Deprecation [plugin angular-sass]
+
+    src/assets/sass/main.scss:2:8:
+      2 │ @import "abstracts/index";
+        ╵         ^
+
+
+  Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+  
+  More info and automated migrator: https://sass-lang.com/d/import
+
+  The plugin "angular-sass" was triggered by this import
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] Deprecation [plugin angular-sass]
+
+    src/assets/sass/main.scss:4:8:
+      4 │ @import "components/index";
+        ╵         ^
+
+
+  Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+  
+  More info and automated migrator: https://sass-lang.com/d/import
+
+  The plugin "angular-sass" was triggered by this import
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] Deprecation [plugin angular-sass]
+
+    src/assets/sass/main.scss:6:8:
+      6 │ @import "utilities/index";
+        ╵         ^
+
+
+  Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+  
+  More info and automated migrator: https://sass-lang.com/d/import
+
+  The plugin "angular-sass" was triggered by this import
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] Deprecation [plugin angular-sass]
+
+    src/assets/sass/main.scss:8:8:
+      8 │ @import "layout/index";
+        ╵         ^
+
+
+  Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+  
+  More info and automated migrator: https://sass-lang.com/d/import
+
+  The plugin "angular-sass" was triggered by this import
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] Deprecation [plugin angular-sass]
+
+    src/assets/sass/main.scss:10:8:
+      10 │ @import "partials/index";
+         ╵         ^
+
+
+  Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+  
+  More info and automated migrator: https://sass-lang.com/d/import
+
+  The plugin "angular-sass" was triggered by this import
+
+    angular:styles/global:styles:9:8:
+      9 │ @import 'src/assets/sass/main.scss';
+        ╵         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+▲ [WARNING] src/app/pages/index/index.component.scss exceeded maximum budget. Budget 20.00 kB was not met by 2.91 kB with a total of 22.91 kB.
+
+
+▲ [WARNING] src/app/pages/account/account.component.scss exceeded maximum budget. Budget 20.00 kB was not met by 795 bytes with a total of 20.80 kB.
+
+
+▲ [WARNING] Module 'aos' used by 'src/app/app.component.ts' is not ESM
+
+  CommonJS or AMD dependencies can cause optimization bailouts.
+  For more information see: https://angular.dev/tools/cli/build#configuring-commonjs-dependencies
+
+
+▲ [WARNING] 4 rules skipped due to selector errors:
+  .form-floating>~label -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group>+.btn -> Did not expect successive traversals.
+  .btn-group-vertical>+.btn -> Did not expect successive traversals.
+
+
+Output location: D:\Office Stuff\Projects\Ecommerce\Al-Amin\Al-Amin App\dist\marketpro
+

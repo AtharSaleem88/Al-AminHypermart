@@ -24,7 +24,7 @@ export class FooterComponent {
     {
       title: 'MY ACCOUNT',
       links: [
-        { label: 'My Account', route: ['/account/details'] },
+        { label: 'My Account', route: ['/account'] },
         { label: 'Wishlist', route: ['/wishlist'] },
         { label: 'Order History', route: ['/account/orders'] },
         { label: 'Account Deletion Request', route: ['/account-deletion'] }

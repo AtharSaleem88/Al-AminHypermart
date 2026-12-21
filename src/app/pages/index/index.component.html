@@ -235,7 +235,7 @@
 }
 <section class="flash-sales pt-80 overflow-hidden">
     <div class="container container-lg">
-        <div class="promo-banner-grid">
+        <div class="promo-banner-grid mobile-banner-rail" role="region" aria-label="Bakery and restaurant offers" tabindex="0">
             <div class="promo-banner-grid__item" *ngFor="let sale of flashSales" [attr.data-aos]="'fade-up'"
                 [attr.data-aos-duration]="sale.aosDuration">
                 @if (sale.imageOnly) {
@@ -269,7 +269,7 @@
 }
 <section class="offer pt-80" aria-label="Home and lifestyle banners">
     <div class="container container-lg">
-        <div class="row gy-4">
+        <div class="row gy-4 mobile-banner-rail" role="region" aria-label="Home and lifestyle offers" tabindex="0">
             <div class="col-sm-6" *ngFor="let offer of offers" data-aos="fade-up" [attr.data-aos-duration]="offer.aosDuration">
                 <a routerLink="/shop" [queryParams]="categoryQuery(offer.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+offer.title"><img [src]="offer.image" [alt]="offer.title" [width]="offer.width" [height]="offer.height" loading="lazy" decoding="async" /></a>
             </div>
@@ -298,7 +298,7 @@
                     </div>
                 </div>
             </div>
-            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two">
+            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two" (init)="brandSlickInit($event)" (mouseenter)="brandHover(true)" (mouseleave)="brandHover(false)" (focusin)="brandFocus($event,true)" (focusout)="brandFocus($event,false)">
                 <div ngxSlickItem *ngFor="let slide of brandSlides" class="brand-item">
                     <a class="brand-artwork" routerLink="/shop" [queryParams]="{ brand: slide.brand }" [style.background-color]="slide.background" [attr.aria-label]="'Shop ' + slide.name">
                         <img [src]="slide.src" [alt]="slide.name" loading="lazy" decoding="async">
@@ -335,27 +335,16 @@
     <div class="container container-lg">
         <div class="app-download__banner">
             <div class="app-download__copy">
-                <div class="app-download__brand"><img src="assets/images/logo/app-brand-smile.png" alt="" /><span>Life. Stocked.</span></div><span class="app-download__eyebrow">YOUR EVERYDAY SHOP, IN YOUR POCKET</span>
-                <h2 id="app-download-title">Your Al-Amin.<br /><span>Always with you.</span></h2>
-                <div class="app-download__stores" aria-label="Available on the App Store and Google Play">
-                    <div class="app-store-badge"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Download on the</small><strong>App Store</strong></span></div>
-                    <div class="app-store-badge"><img src="assets/images/icon/google-play.svg" alt="" /><span><small>GET IT ON</small><strong>Google Play</strong></span></div>
-                </div>
-                <div class="app-download__platforms">Available for iOS &amp; Android</div>
+                <h2 id="app-download-title" class="app-download__headline"><span class="visually-hidden">Life. Stocked.</span><span class="app-download__lettering" aria-hidden="true"><img src="assets/images/logo/life-stocked-banner-display.png" alt="" loading="lazy" width="1817" height="866" /></span><img class="app-download__smile" src="assets/images/logo/brand-smile-clean.svg" alt="" aria-hidden="true" /></h2>
+                <p>Your everyday shop.<br />Now in your pocket.</p>
             </div>
-            <div class="app-download__visual" aria-hidden="true">
-                <div class="app-phone">
-                    <div class="app-phone__camera"></div>
-                    <img class="app-phone__logo" src="assets/images/logo/logo-wordmark.png" alt="" />
-                    <div class="app-phone__search"><i class="ph ph-magnifying-glass"></i> Find your everyday favourites</div>
-                    <div class="app-phone__feature"><strong>Life. Stocked.</strong><span>A fresh start to your basket.</span><img src="assets/images/thumbs/cat-vegetables.jpg" alt="" /></div>
-                    <div class="app-phone__heading">Fresh picks for you <i class="ph ph-arrow-right"></i></div>
-                    <div class="app-phone__products">
-                        <div><img src="assets/images/thumbs/cat-dairy.jpg" alt="" /><span>Fresh dairy</span><b>+ Add</b></div>
-                        <div><img src="assets/images/thumbs/cat-bakery.jpg" alt="" /><span>Daily bakes</span><b>+ Add</b></div>
-                    </div>
-                    <div class="app-phone__nav"><i class="ph-fill ph-house"></i><i class="ph ph-squares-four"></i><i class="ph ph-shopping-cart"></i><i class="ph ph-user"></i></div>
-                </div>
+            <div class="app-download__visual">
+                <img class="app-download__phones" src="assets/images/thumbs/app-ios-android-phones.png" alt="The Al-Amin shopping app on iPhone and Android" width="1312" height="1199" loading="lazy" decoding="async" />
+                <div class="app-download__device-labels" aria-hidden="true"><span><i class="ph-fill ph-apple-logo"></i> iOS</span><span><i class="ph-fill ph-android-logo"></i> Android</span></div>
+            </div>
+            <div class="app-download__stores" aria-label="Download the Al-Amin app">
+                <a class="app-store-badge" href="https://apps.apple.com/ph/app/al-amin-hyper-mart/id6762094958" target="_blank" rel="noopener noreferrer" aria-label="Download Al-Amin Hypermart for iOS on the App Store"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Download on the</small><strong>App Store</strong></span><i class="ph ph-arrow-up-right app-store-badge__arrow" aria-hidden="true"></i></a>
+                <a class="app-store-badge" href="https://play.google.com/store/apps/details?id=com.alaminhypermart" target="_blank" rel="noopener noreferrer" aria-label="Download Al-Amin Hypermart for Android on Google Play"><img src="assets/images/icon/google-play.svg" alt="" /><span><small>GET IT ON</small><strong>Google Play</strong></span><i class="ph ph-arrow-up-right app-store-badge__arrow" aria-hidden="true"></i></a>
             </div>
         </div>
     </div>

@@ -11,7 +11,7 @@ import { StorefrontService } from '../../services/storefront.service';
 import { CartService } from '../../services/cart.service';
 import { OrderReceipt, OrderService, orderPaymentLabel } from '../../services/order.service';
 
-@Component({ selector: 'app-account', imports: [ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrl: './account.component.scss' })
+@Component({ selector: 'app-account', imports: [ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrls: ['./account.component.scss','./account-dashboard.scss'] })
 export class AccountComponent implements OnDestroy {
   readonly paymentLabel=orderPaymentLabel;
   readonly account = inject(AccountService);

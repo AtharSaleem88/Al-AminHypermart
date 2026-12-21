@@ -13,6 +13,7 @@ describe('Real checkout requests',()=>{
   expect(result.id).toBe('saved-order');expect(account.authenticatedRequest).toHaveBeenCalledTimes(2);
   expect(account.authenticatedRequest.calls.first().args[1]).toBe(account.authenticatedRequest.calls.mostRecent().args[1]);
   expect(account.authenticatedRequest.calls.mostRecent().args[1].key).toBe('same-checkout-key');
+  expect(account.authenticatedRequest.calls.mostRecent().args[1].clientPlatform).toBe('web');
  });
  it('does not retry stock or validation rejections as a second order',async()=>{
   const account={user:signal<any>(null),authenticatedRequest:jasmine.createSpy('request').and.rejectWith(new CustomerApiError('Invalid address',400))};

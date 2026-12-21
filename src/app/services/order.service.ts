@@ -37,7 +37,7 @@ export class OrderService {
     this.guestToken=result.token; this.guestExpires=Date.parse(result.expiresAt); this.verifiedContact.set(this.contactKey(email,phone));
   }
   private request(details:CheckoutContact,items:CartItem[],key:string,total=0) {
-    return {...details,email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
+    return {...details,clientPlatform:'web',email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
   }
   review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('Checkout/Review',this.request(details,items,key)); }
   async place(details:CheckoutContact,items:CartItem[],key:string,total:number):Promise<OrderReceipt> {

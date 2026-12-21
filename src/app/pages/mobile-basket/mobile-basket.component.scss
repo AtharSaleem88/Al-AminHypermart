@@ -15,3 +15,5 @@ footer { flex-shrink:0; padding:14px 16px calc(14px + env(safe-area-inset-bottom
 .basket-screen__empty { display:grid; justify-items:center; align-content:center; min-height:50vh; text-align:center; }.basket-screen__empty>img { width:64px; margin-bottom:20px; }.basket-screen__empty h2 { font-size:21px; color:#53174D; }.basket-screen__empty p { font-size:13px; color:#796C79; }
 button:focus-visible,a:focus-visible { outline:2px solid #F89C24; outline-offset:3px; }
 @media(prefers-reduced-motion:no-preference) { .basket-screen { animation:basket-page-enter .2s ease both; }@keyframes basket-page-enter { from {opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;} } }
+
+@media(max-width:991px) { footer { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); } }

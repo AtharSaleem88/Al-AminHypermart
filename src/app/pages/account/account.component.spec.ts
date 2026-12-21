@@ -20,9 +20,9 @@ describe('Branded account area', () => {
   it('displays account navigation and the signed-in user name', () => {
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
     const service = TestBed.inject(AccountService); service.ready.set(true); service.user.set({ id: 'test', name: 'Test Shopper', email: 'test@example.test', phone: '', address: '', city: '' }); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('ACCOUNT SETTINGS');
-    expect(fixture.nativeElement.querySelector('a[href="/account/orders"]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('a[href="/account/details"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Account settings');
+    expect(fixture.nativeElement.querySelector('a[href="/account/orders#account-content"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('a[href="/account/details#account-content"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.account-nav a[href="/account"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('.profile-form')).toBeTruthy();
     fixture.destroy();

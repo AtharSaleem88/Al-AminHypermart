@@ -6,6 +6,7 @@ import * as AOS from 'aos';
 import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
 import { RouterLink } from '@angular/router';
+import { BrandCarouselMotion } from './brand-carousel-motion';
 @Component({selector:'app-index',imports:[CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
 export class IndexComponent implements OnDestroy {
  readonly storefront=inject(StorefrontService);
@@ -21,12 +22,27 @@ export class IndexComponent implements OnDestroy {
  }
  categoryQuery(category:string|null){return category?{category:category.toLowerCase(),all:'1'}:{};}
  private bannerResizeObserver?:ResizeObserver;
+ private brandMotion?:BrandCarouselMotion;
+ private brandHovered=false;
+ private brandFocused=false;
+ brandSlickInit(event:any):void {
+  this.brandMotion?.destroy();
+  const track=event?.slick?.$slideTrack?.[0] as HTMLElement|undefined;
+  if(!track?.animate)return;
+  this.brandMotion=new BrandCarouselMotion(event.slick,track);
+  this.brandMotion.setPaused(this.brandHovered||this.brandFocused);
+ }
+ brandHover(paused:boolean):void {this.brandHovered=paused;this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);}
+ brandFocus(event:FocusEvent,focused:boolean):void {
+  if(!focused&&(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node|null))return;
+  this.brandFocused=focused;this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);
+ }
  constructor(){afterNextRender(()=>{void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
  retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
  onHeroImageLoad(event:Event):void{(event.target as HTMLImageElement).parentElement?.classList.add('is-loaded');}
  onHeroImageError(event:Event):void{const image=event.target as HTMLImageElement;image.parentElement?.classList.add('is-loaded');image.hidden=true;}
  slickInit(event:any):void{const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
- ngOnDestroy():void{this.bannerResizeObserver?.disconnect();}
+ ngOnDestroy():void{this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
   slideConfig = {
     adaptiveHeight: true,
     slidesToShow: 1,
@@ -204,9 +220,10 @@ readonly brandSlides = [
 BrandSlideConfig = {
     slidesToShow: 7,
     slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 2000,
-    speed: 1500,
+    autoplay: typeof window==='undefined'||!window.matchMedia('(prefers-reduced-motion:reduce)').matches,
+    autoplaySpeed: 0,
+    speed: 1800,
+    cssEase: 'linear',
     dots: false,
     pauseOnHover: true,
     arrows: true,

@@ -1,7 +1,7 @@
 :host { display:contents; }
-.request-loader-modal { position:fixed; inset:0; margin:auto; padding:0; border:0; background:transparent; overflow:visible; max-width:calc(100vw - 32px); }
+.request-loader-modal { position:fixed; inset:0; margin:auto; padding:0; border:0; outline:0; background:transparent; overflow:visible; max-width:calc(100vw - 32px); }
 .request-loader-modal::backdrop { background:rgba(41,14,40,.18); backdrop-filter:blur(2px); touch-action:none; }
-.request-loader { position:relative; display:flex; align-items:center; gap:12px; padding:12px 24px 14px 14px; min-width:200px; max-width:calc(100vw - 32px); overflow:hidden; border:1px solid #EADFEA; border-radius:22px; background:#fff; color:#53174D; box-shadow:0 8px 30px #53174D26; animation:loader-enter .22s ease-out both; }
+.request-loader { position:relative; display:flex; align-items:center; gap:12px; padding:12px 24px 14px 14px; min-width:200px; max-width:calc(100vw - 32px); overflow:hidden; border:0; border-radius:22px; background:#fff; color:#53174D; box-shadow:0 8px 30px #53174D26; animation:loader-enter .22s ease-out both; }
 .request-loader__smile { position:relative; display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; }
 .request-loader__smile img { width:34px; height:34px; }
 .request-loader__smile::after { content:''; position:absolute; inset:0; border:2px solid #EEE5F2; border-top-color:#F89C24; border-right-color:#9F85BD; border-radius:50%; animation:smile-orbit 1.1s linear infinite; }

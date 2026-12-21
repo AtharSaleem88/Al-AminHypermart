@@ -62,7 +62,7 @@
       </nav>
       <header class="account-heading">
         <div>
-          <h1>{{ view() === 'orders' ? 'MY ORDER HISTORY' : 'ACCOUNT SETTINGS' }}</h1>
+          <h1>{{ view() === 'orders' ? 'Order history' : 'Account settings' }}</h1>
         </div>
         <img src="assets/images/logo/brand-smile-clean.svg" alt="" />
       </header>
@@ -75,19 +75,25 @@
               <small>{{ account.user()!.email }}</small>
             </div>
           </div>
-          <nav aria-label="My account">
-            <a routerLink="/account/orders" [class.active]="view() === 'orders'" [attr.aria-current]="view() === 'orders' ? 'page' : null">
-              <i class="ph ph-package" aria-hidden="true"></i> Order history <span>{{ history().length }}</span>
+          <nav class="account-primary-nav" aria-label="My account">
+            <a routerLink="/account/orders" fragment="account-content" [class.active]="view() === 'orders'" [attr.aria-current]="view() === 'orders' ? 'page' : null">
+              <i class="ph ph-package" aria-hidden="true"></i> Orders <span class="account-count">{{ history().length }}</span>
             </a>
-            <a routerLink="/account/details" [class.active]="view() === 'details'" [attr.aria-current]="view() === 'details' ? 'page' : null">
-              <i class="ph ph-user-circle" aria-hidden="true"></i> Account settings
+            <a routerLink="/account/details" fragment="account-content" [class.active]="view() === 'details'" [attr.aria-current]="view() === 'details' ? 'page' : null">
+              <i class="ph ph-user-circle" aria-hidden="true"></i> Settings
             </a>
-            <button type="button" (click)="logout()">
+          </nav>
+          <nav class="account-shortcuts" aria-label="Explore Al-Amin">
+            <a class="account-mobile-link" routerLink="/wishlist"><i class="ph ph-heart" aria-hidden="true"></i> Wishlist</a>
+            <a class="account-mobile-link" routerLink="/about-us"><i class="ph ph-storefront" aria-hidden="true"></i> About us</a>
+            <a class="account-mobile-link" routerLink="/help-centre"><i class="ph ph-question" aria-hidden="true"></i> Help centre</a>
+          </nav>
+            <button class="account-signout" type="button" (click)="logout()">
               <i class="ph ph-sign-out" aria-hidden="true"></i> Sign out
             </button>
-          </nav>
         </aside>
         <main class="account-main">
+          <span id="account-content" class="account-content-anchor" aria-hidden="true"></span>
           @if (view() === 'orders') {
             <div class="section-heading">
               <div>
@@ -117,9 +123,7 @@
                       <div><dt>Order total</dt><dd class="order-card__total">Rs. {{ order.total | number:'1.0-2' }}</dd></div>
                       <div><dt>Payment method</dt><dd>{{ paymentLabel(order.paymentMethod) }}</dd></div>
                     </dl>
-                    <button type="button" class="reorder-button" (click)="reorder(order)" [disabled]="reordered() === order.id">
-                      {{ reordered() === order.id ? 'Added to basket' : 'Reorder' }} <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
-                    </button>
+
                   </div>
                 </div>
                 <details>
@@ -137,6 +141,9 @@
                     }
                   </div>
                 </details>
+                <div class="order-card__footer"><button type="button" class="reorder-button" (click)="reorder(order)" [disabled]="reordered() === order.id">
+                      {{ reordered() === order.id ? 'Added to basket' : 'Reorder' }} <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
+                    </button></div>
               </article>
             }
           } @else {

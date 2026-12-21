@@ -38,13 +38,12 @@ describe('HeaderComponent', () => {
     component.closeSearchModal();
   });
 
-  it('starts mobile search empty and preserves the submitted query before clearing', () => {
-    const mobile=TestBed.createComponent(BottomNavComponent).componentInstance;
+  it('opens the shared mobile suggestions page with no previous query', () => {
+    const mobile=TestBed.createComponent(BottomNavComponent);
     const navigate=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);
-    mobile.searchQuery='previous search';mobile.openSearch();expect(mobile.searchQuery).toBe('');
-    mobile.searchQuery='fresh milk';mobile.onSearchSubmit();
-    expect(navigate).toHaveBeenCalledWith(['/shop'],{queryParams:{q:'fresh milk',search:'1'}});
-    expect(mobile.searchQuery).toBe('');expect(mobile.isSearchModalOpen).toBeFalse();
+    mobile.componentInstance.openSearch();mobile.detectChanges();
+    expect(navigate).toHaveBeenCalledWith(['/shop'],{queryParams:{search:'1'}});
+    expect(mobile.nativeElement.querySelector('.mobile-search-modal')).toBeNull();mobile.destroy();
   });
 
   it('keeps the drawer closed after checkout navigation and clears the basket alert', async () => {

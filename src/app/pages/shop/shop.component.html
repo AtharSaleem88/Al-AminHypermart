@@ -19,6 +19,21 @@
         </section>
       </aside> }
       <div class="shop-results">
+        @if (isSearchPage) {
+          <h2 class="search-explore-title">Explore &amp; Search</h2>
+          <form class="results-search" (ngSubmit)="searchNow()" role="search">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" name="resultSearch" [ngModel]="searchDraft" (ngModelChange)="searchChanged($event)" placeholder="Search your favourites…" aria-label="Search products" />
+          </form>
+        }
+        @if (isSearchPage && !searchDraft.trim()) {
+          <section class="search-suggestions" aria-label="Suggested categories">
+            <h3><i class="ph ph-trend-up" aria-hidden="true"></i> Explore categories</h3>
+            @for (category of storefront.categories().slice(0,6); track category.id) {
+              <a routerLink="/shop" [queryParams]="{category:category.id,all:'1'}"><span class="search-suggestions__image"><img [appProductImage]="category.image" alt="" loading="lazy" /></span><span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+            }
+          </section>
+        } @else {
         <div class="results-heading"><div class="results-summary">@if (offers) { <h1>{{ title }}</h1> } @else { <h2>{{ title }}</h2> }<p aria-live="polite">Showing {{ resultStart }}–{{ resultEnd }} of {{ total }} products</p></div>@if (!isSearchPage) { <div class="results-actions"><label class="sort-label">Sort by<select aria-label="Sort products" [ngModel]="sort" (ngModelChange)="update({sort: $event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label></div> }</div>
         @if (offers) {
           <div class="price-drop-filters" role="group" aria-label="Price Drops filters">
@@ -55,8 +70,9 @@
         @if (!isSearchPage) { <div class="catalog-toolbar"><button type="button" class="mobile-filter-button" (click)="openFilters()" aria-haspopup="dialog" aria-controls="mobile-shop-filters" [attr.aria-expanded]="mobileFiltersOpen"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i> Filters @if (refinementCount) { <span>{{ refinementCount }}</span> }</button><form class="catalog-search" (ngSubmit)="searchNow()"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" name="search" [ngModel]="searchDraft" (ngModelChange)="searchChanged($event)" placeholder="Search" aria-label="Search products" /></form></div> }
         @if (loading) { <p role="status">Loading products…</p> } @else if (error) { <p role="alert">{{ error }} <button type="button" (click)="loadProducts()">Try again</button></p> } @else if (visibleProducts.length) {
           <div class="catalog-grid">@for (product of visibleProducts; track product.id) { <app-product-card [product]="product" /> }</div>
-        } @else { <div class="catalog-empty"><img src="assets/images/logo/brand-smile.png" alt="" /><h3>No products match just yet</h3>@if (isSearchPage) { <p>Open Search to find your favourites with a different product name.</p> } @else { <p>Try another department or clear a filter to find your favourites.</p><button type="button" (click)="clear()">Clear filters</button> }</div> }
-        <div #loadMoreAnchor class="catalog-load-more">
+        } @else { <div class="catalog-empty"><img src="assets/images/logo/brand-smile.png" alt="" /><h3>No products match just yet</h3>@if (isSearchPage) { <p>Try a different product name in the search above.</p> } @else { <p>Try another department or clear a filter to find your favourites.</p><button type="button" (click)="clear()">Clear filters</button> }</div> }
+        }
+        <div #loadMoreAnchor class="catalog-load-more" [hidden]="isSearchPage && !searchDraft.trim()">
           @if (loadingMore) { <p role="status"><span class="catalog-loading-dot" aria-hidden="true"></span> Loading more products…</p> }
           @else if (loadMoreError) { <p role="alert">{{ loadMoreError }}</p><button type="button" (click)="loadMore()">Try again</button> }
           @else if (!loading && !error && hasMore) { <button type="button" (click)="loadMore()">Load more products <i class="ph ph-arrow-down" aria-hidden="true"></i></button> }

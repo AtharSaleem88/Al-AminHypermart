@@ -7,13 +7,26 @@ import { StorefrontService } from '../../services/storefront.service';
 describe('Live shop routes',()=>{
  let products:jasmine.Spy;
  let category:jasmine.Spy;
+ it('uses one search screen for initial suggestions, typed results and clearing the query',async()=>{
+  const h=await RouterTestingHarness.create();await h.navigateByUrl('/shop?search=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  const input=h.routeNativeElement!.querySelector('.results-search input') as HTMLInputElement;
+  expect(h.routeNativeElement!.querySelector('.search-explore-title')!.textContent).toContain('Explore & Search');
+  expect(h.routeNativeElement!.querySelector('.search-suggestions')).not.toBeNull();expect(products).not.toHaveBeenCalled();
+  input.value='milk';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();
+  await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();h.detectChanges();
+  expect(h.routeNativeElement!.querySelector('.results-search input')).toBe(input);expect(input.value).toBe('milk');
+  expect(h.routeNativeElement!.querySelector('.search-explore-title')).not.toBeNull();expect(h.routeNativeElement!.querySelector('app-product-card')).not.toBeNull();
+  input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();
+  await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();h.detectChanges();
+  expect(h.routeNativeElement!.querySelector('.results-search input')).toBe(input);expect(h.routeNativeElement!.querySelector('.search-suggestions')).not.toBeNull();expect(h.routeNativeElement!.querySelector('app-product-card')).toBeNull();
+ });
  it('shows global search products without filters, sorting or department navigation',async()=>{
   const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?q=coca&search=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
   expect(shop.title).toBe('Search results for “coca”');expect(h.routeNativeElement!.querySelector('.desktop-filter-sidebar')).toBeNull();
   expect(h.routeNativeElement!.querySelector('.catalog-search')).toBeNull();expect(h.routeNativeElement!.querySelector('.shop-breadcrumb')).toBeNull();
   expect(h.routeNativeElement!.querySelector('.mobile-filter-button')).toBeNull();expect(h.routeNativeElement!.querySelector('.results-actions')).toBeNull();expect(h.routeNativeElement!.querySelector('.department-browser')).toBeNull();
   expect(products.calls.mostRecent().args[0].get('category')).toBeNull();expect(products.calls.mostRecent().args[0].get('q')).toBe('coca');expect(h.routeNativeElement!.querySelector('app-product-card')).not.toBeNull();
-  shop.searchChanged('');await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();expect(shop.isSearchPage).toBeTrue();expect(shop.category).toBe('');expect(shop.products).toEqual([]);
+  const searchInput=h.routeNativeElement!.querySelector('.results-search input') as HTMLInputElement;searchInput.value='';searchInput.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();expect(shop.isSearchPage).toBeTrue();expect(shop.category).toBe('');expect(shop.products).toEqual([]);h.detectChanges();expect(h.routeNativeElement!.querySelector('.search-suggestions')).not.toBeNull();expect(h.routeNativeElement!.querySelector('.results-heading')).toBeNull();expect((h.routeNativeElement!.querySelector('.results-search input') as HTMLInputElement).value).toBe('');
  });
  it('searches while typing after a short delay and clears the query without a Search button',async()=>{
   const h=await RouterTestingHarness.create();await h.navigateByUrl('/shop?category=actual-category&all=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
