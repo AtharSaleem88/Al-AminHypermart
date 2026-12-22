@@ -11,7 +11,7 @@ describe('Dedicated mobile basket',()=>{
   TestBed.inject(NavigationContextService).shoppingPage.set('/shop?q=milk&search=1');
   const navigate=spyOn(TestBed.inject(Router),'navigateByUrl').and.resolveTo(true);
   const f=TestBed.createComponent(MobileBasketComponent);f.detectChanges();
-  expect(f.nativeElement.querySelector('#basket-title').textContent).toBe('Your basket');
+  expect(f.nativeElement.querySelector('.brand-page-title #basket-title').textContent).toBe('YOUR BASKET');
   f.nativeElement.querySelector('button[aria-label="Increase Fresh item"]').click();expect(cart.itemCount()).toBe(2);
   f.componentInstance.back();expect(navigate).toHaveBeenCalledWith('/shop?q=milk&search=1');
   await f.componentInstance.checkout();expect(navigate).toHaveBeenCalledWith('/checkout');expect(cart.isDrawerOpen()).toBeFalse();expect(cart.checkoutInProgress()).toBeFalse();

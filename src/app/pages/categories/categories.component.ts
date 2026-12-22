@@ -20,6 +20,4 @@ export class CategoriesComponent {
   retry(): void { void this.storefront.loadCategories(); }
   get departments() { return this.storefront.categories(); }
   constructor() { afterNextRender(() => { void this.storefront.loadCategories(); }); }
-  getSubcategories(id: string) { return this.departments.find(d=>d.id===id)?.subcategories ?? []; }
-  getProductCount(id: string) { return this.departments.find(d=>d.id===id)?.productCount ?? 0; }
 }

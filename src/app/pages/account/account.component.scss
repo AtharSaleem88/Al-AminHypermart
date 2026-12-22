@@ -25,7 +25,7 @@ input, textarea {
 .primary-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0;
   border-radius: 24px; padding: 10px 22px; font-weight: 500; font-size: 13px; line-height: 1.5;
-  color: #fff; background: #53174D; cursor: pointer; transition: transform 250ms, background 250ms;
+  color: #fff; background: var(--brand-action,#6B2563); cursor: pointer; transition: transform 250ms, background 250ms;
   &:hover { color: #fff; background: #6B2563; transform: translateY(-1px); }
   &:disabled { opacity: .65; cursor: wait; transform: none; }
   img { width: 22px; height: 22px; }
@@ -55,13 +55,13 @@ input, textarea {
       transition: background 200ms, color 200ms; cursor: pointer; width: 100%; text-decoration: none;
       i { font-size: 17px; }
       &.active, &:hover { background: #53174D14; color: #53174D; font-weight: 600; }
-      > span { margin-left: auto; font-size: 10px; font-weight: 600; background: #53174D; color: #fff; padding: 2px 7px; border-radius: 10px; line-height: 1.2; }
+      > span { margin-left: auto; font-size: 10px; font-weight: 600; background: var(--brand-action,#6B2563); color: #fff; padding: 2px 7px; border-radius: 10px; line-height: 1.2; }
     }
   }
 }
 .profile-badge {
   display: flex; gap: 10px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #EEE7F0;
-  > span { flex-shrink: 0; display: grid; place-items: center; background: #53174D; color: #fff; border-radius: 50%; width: 34px; height: 34px; font-weight: 600; font-size: 13px; }
+  > span { flex-shrink: 0; display: grid; place-items: center; background: var(--brand-action,#6B2563); color: #fff; border-radius: 50%; width: 34px; height: 34px; font-weight: 600; font-size: 13px; }
   > div { min-width: 0; }
   strong { display: block; font-size: 13px; font-weight: 600; color: #53174D; overflow-wrap: anywhere; }
   small { display: block; font-size: 11px; color: #796C79; overflow-wrap: anywhere; margin-top: 2px; }
@@ -70,14 +70,13 @@ input, textarea {
 .section-heading {
   display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 0 16px; font-size: 12px; color: #796C79;
   .order-count { margin: 0; font-size: 12px; color: #796C79; font-weight: 400; }
-  .text-link { font-size: 12px; font-weight: 500; color: #53174D; white-space: nowrap; text-decoration: none; &:hover { text-decoration: underline; } }
 }
 .empty-state {
   padding: 44px 16px; text-align: center; background: #FAF8FB; border: 1px solid #EEE7F0; border-radius: 12px;
   > i { font-size: 36px; color: #9F85BD; }
   h2 { font-size: 20px; font-weight: 500; margin: 16px 0 12px; color: #53174D; }
   .shop-button {
-    display: inline-flex; margin-top: 12px; padding: 11px 20px; background: #53174D; color: white;
+    display: inline-flex; margin-top: 12px; padding: 11px 20px; background: var(--brand-action,#6B2563); color: white;
     border-radius: 24px; font-size: 13px; font-weight: 500; text-decoration: none; transition: background 200ms;
     &:hover { background: #6B2563; }
   }
@@ -101,7 +100,7 @@ input, textarea {
   }
   .order-status { display: inline-block; color: #53174D; background: #fff; border: 1px solid #EEE7F0; border-radius: 12px; padding: 3px 8px; font-size: 10px; font-weight: 500; }
   .reorder-button {
-    display: inline-flex; align-items: center; gap: 6px; background: #53174D; color: #fff; border: 0;
+    display: inline-flex; align-items: center; gap: 6px; background: var(--brand-action,#6B2563); color: #fff; border: 0;
     border-radius: 20px; padding: 6px 14px; margin-top: 8px; font-size: 11px; font-weight: 500; cursor: pointer; transition: background 200ms;
     &:hover { background: #6B2563; }
     &:disabled { background: #EEE7F0; color: #827380; cursor: default; }
@@ -148,7 +147,7 @@ input, textarea {
 }
 .auth-story {
   position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between;
-  overflow: hidden; padding: 28px 24px; background: #53174D; color: #fff; min-height: 0; gap: 16px;
+  overflow: hidden; padding: 28px 24px; background: var(--brand-action,#6B2563); color: #fff; min-height: 0; gap: 16px;
   &::after { content: ''; position: absolute; width: 560px; height: 560px; right: -240px; top: 100px; background: #FFFFFF09; mask: url('/assets/images/logo/brand-smile-silhouette.svg') center / contain no-repeat; z-index: -1; }
   .auth-brand-link { align-self: center; }
   .auth-wordmark { width: 144px; height: 42px; object-fit: contain; object-position: center; }
@@ -188,7 +187,7 @@ input, textarea {
   input { min-height: 40px; padding: 8px 12px; font-size: 13px; margin-bottom: 8px; background: #FBFAFC; }
   .primary-button {
     width: 100%; margin-top: 4px; background: #6B2563;
-    img { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: #53174D; }
+    img { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; background: var(--brand-action,#6B2563); }
     &:hover { background: #6B2563; }
     &:focus-visible { outline: 2px solid #F89C24; outline-offset: 3px; }
   }
@@ -269,7 +268,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
     textarea { min-height:88px; resize:vertical; }
     .primary-button { width:100%; min-height:44px; justify-content:center; }
   }
-  .account-heading { background:#53174D; border-color:#53174D; border-radius:16px; h1 { color:#fff; font-size:19px; } }
+  .account-heading { background:var(--brand-action,#6B2563); border-color:#53174D; border-radius:16px; h1 { color:#fff; font-size:19px; } }
   .account-nav {
     background:#fff; border-radius:16px;
     nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

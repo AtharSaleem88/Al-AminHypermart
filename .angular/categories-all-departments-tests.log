@@ -1,0 +1,18 @@
+
+> marketpro@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/categories/categories.component.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+22 12 2026 22:58:32.121:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+22 12 2026 22:58:32.123:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+22 12 2026 22:58:32.147:INFO [launcher]: Starting browser ChromeHeadless
+22 12 2026 22:58:33.435:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket tmomdrLcloUXHLoaAAAB with id 27529966
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 2[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 2[32m SUCCESS[39m (0 secs / 0.188 secs)
+22 12 2026 22:58:36.212:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 2[32m SUCCESS[39m (0 secs / 0.206 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 2[32m SUCCESS[39m (0.22 secs / 0.206 secs)
+[32mTOTAL: 2 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

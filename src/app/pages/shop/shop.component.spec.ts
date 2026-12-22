@@ -11,7 +11,7 @@ describe('Live shop routes',()=>{
  it('uses one search screen for initial suggestions, typed results and clearing the query',async()=>{
   const h=await RouterTestingHarness.create();await h.navigateByUrl('/shop?search=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
   const input=h.routeNativeElement!.querySelector('.results-search input') as HTMLInputElement;
-  expect(h.routeNativeElement!.querySelector('.search-explore-title')!.textContent).toContain('Explore & Search');
+  expect(h.routeNativeElement!.querySelector('.brand-page-title .search-explore-title')!.textContent).toContain('EXPLORE & SEARCH');
   expect(h.routeNativeElement!.querySelector('.search-suggestions')).not.toBeNull();expect(products).not.toHaveBeenCalled();
   input.value='milk';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();
   await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();h.detectChanges();
@@ -20,6 +20,39 @@ describe('Live shop routes',()=>{
   input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();
   await new Promise(resolve=>setTimeout(resolve,350));await h.fixture.whenStable();h.detectChanges();
   expect(h.routeNativeElement!.querySelector('.results-search input')).toBe(input);expect(h.routeNativeElement!.querySelector('.search-suggestions')).not.toBeNull();expect(h.routeNativeElement!.querySelector('app-product-card')).toBeNull();
+ });
+ it('gives Special Offers its own heading and filters, and leaves other shop pages as they were',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?filter=offers',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  const page=h.routeNativeElement!;const headings=page.querySelectorAll('h1');
+  expect(headings.length).toBe(1);expect(headings[0].textContent).toBe('FLASH SMILE DISCOUNTS');
+  expect(page.querySelector('.offers-hero p')).toBeNull();expect(page.textContent).not.toContain('Apply price');
+  expect(page.querySelector('.desktop-filter-sidebar')).toBeNull();expect(page.querySelectorAll('.catalog-search').length).toBe(1);expect(page.querySelector('.offers-price')).not.toBeNull();
+  const product={...shop.products[0],price:420,oldPrice:430};
+  expect(shop.saving(product)).toBe('Save Rs. 10');expect(shop.saving({...product,oldPrice:420})).toBe('');
+  const other=await h.navigateByUrl('/shop?category=actual-category&all=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  expect(h.routeNativeElement!.querySelector('.offers-hero,.offers-panel')).toBeNull();expect(h.routeNativeElement!.querySelector('.desktop-filter-sidebar')).not.toBeNull();expect(other.saving(product)).toBe('');
+ });
+ it('filters offers by subcategory, brand and sort without a category selector on mobile',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?offers=1&category=actual-category&brand=Actual%20brand',ShopComponent);await h.fixture.whenStable();h.detectChanges();shop.openFilters();h.detectChanges();
+  const panel=h.routeNativeElement!.querySelector('.mobile-filter-panel')!;
+  const choose=async(label:string,value:string)=>{const select=panel.querySelector(`.offer-mobile-selectors select[aria-label="${label}"]`) as HTMLSelectElement;select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));await h.fixture.whenStable();h.detectChanges();};
+  expect(panel.querySelector('select[aria-label="Filter offers by category"]')).toBeNull();
+  await choose('Filter offers by subcategory','actual-child');
+  await choose('Filter offers by brand','Actual brand');
+  await choose('Sort offers','price-asc');
+  const query=products.calls.mostRecent().args[0] as URLSearchParams;
+  expect(query.get('category')).toBe('actual-category');expect(query.get('subcategory')).toBe('actual-child');expect(query.get('brand')).toBe('Actual brand');expect(query.get('sort')).toBe('price-asc');expect(shop.offers).toBeTrue();
+  (panel.querySelector('.filter-clear') as HTMLButtonElement).click();await h.fixture.whenStable();h.detectChanges();
+  expect(shop.category).toBe('');expect(shop.subcategory).toBe('');expect(shop.selectedBrands).toEqual([]);expect(shop.offers).toBeTrue();shop.closeFilters();
+ });
+ it('applies desktop price edits after typing while mobile price edits wait for the main Apply action',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?offers=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();products.calls.reset();
+  const edit=(name:string,value:string)=>{const input=h.routeNativeElement!.querySelector(`input[name="${name}"]`) as HTMLInputElement;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();};
+  edit('offerMin','100');edit('offerMax','500');expect(products).not.toHaveBeenCalled();
+  await new Promise(resolve=>setTimeout(resolve,400));await h.fixture.whenStable();h.detectChanges();expect(shop.min).toBe(100);expect(shop.max).toBe(500);expect(products).toHaveBeenCalledTimes(1);
+  products.calls.reset();shop.openFilters();h.detectChanges();edit('min','50');edit('max','400');
+  await new Promise(resolve=>setTimeout(resolve,400));expect(products).not.toHaveBeenCalled();shop.finishFilters();await h.fixture.whenStable();
+  expect(shop.min).toBe(50);expect(shop.max).toBe(400);expect(shop.mobileFiltersOpen).toBeFalse();
  });
  it('shows global search products without filters, sorting or department navigation',async()=>{
   const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?q=coca&search=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();
@@ -96,7 +129,7 @@ describe('Live shop routes',()=>{
   const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?brand=Actual%20brand',ShopComponent);await h.fixture.whenStable();h.detectChanges();
   expect(shop.isBrandPage).toBeTrue();expect(shop.title).toBe('Actual brand');
   expect(h.routeNativeElement!.querySelector('.department-browser')).toBeNull();
-  expect(h.routeNativeElement!.querySelector('.categories-heading-divider')!.textContent).toContain('Shop by brand');
+  expect(h.routeNativeElement!.querySelector('.brand-page-title h1')!.textContent).toBe('SHOP BY BRAND');
   expect(h.routeNativeElement!.querySelector('.desktop-brand-filters')).toBeNull();
   expect(h.routeNativeElement!.querySelector('.mobile-brand-filter')).toBeNull();
   expect(h.routeNativeElement!.textContent).toContain('Price range');

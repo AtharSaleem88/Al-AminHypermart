@@ -1,4 +1,5 @@
 .mobile-brand { display: none; }
+@media(min-width: 992px) { .account-heading__mobile { display: none; } }
 @media(max-width: 991px) {
   html { scroll-padding-bottom: 100px; }
   body { padding-bottom: calc(102px + env(safe-area-inset-bottom, 0px)); }
@@ -77,41 +78,30 @@
 
 @media(max-width: 991px) {
   .mobile-brand { position: sticky; top: 0; z-index: 1039; transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease; }
-  .mobile-brand.is-scrolled { background-color: #53174D; border-color: #784370; box-shadow: 0 3px 14px #290E2820; }
+  .mobile-brand.is-scrolled { background-color: var(--brand-action,#6B2563); border-color: #784370; box-shadow: 0 3px 14px #290E2820; }
   .mobile-brand.is-scrolled span { color: #F89C24; }
 }
 @media(prefers-reduced-motion: reduce) { .mobile-brand { transition: none !important; } }
 .mobile-brand-slot { display: none; }
 @media(max-width:991px) {
-  .categories-page .categories-header,
-  .wishlist-page > header,
-  .account-page--signed-in .account-heading,
+  /* Legacy divider headings are replaced by the shared visible title cards. */
   .shop-page .categories-heading-divider,
   .checkout-page .categories-heading-divider {
-    background:#53174D !important; border:1px solid #53174D !important;
+    position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important;
+    margin:-1px !important; padding:0 !important; border:0 !important;
+    overflow:hidden !important; clip-path:inset(50%) !important; white-space:nowrap !important;
+  }
+  .account-page--signed-in .account-heading {
+    background:var(--brand-action,#6B2563) !important; border:1px solid var(--brand-action,#6B2563) !important;
     border-radius:16px !important; padding:14px 16px !important;
     min-height:62px; box-sizing:border-box;
   }
-  .categories-page .categories-header h1,
-  .wishlist-page > header h1,
-  .account-page--signed-in .account-heading h1,
-  .shop-page .categories-heading-divider h1,
-  .checkout-page .categories-heading-divider h1 {
+  .account-page--signed-in .account-heading h1 {
     color:#fff !important; font-size:19px !important; font-weight:500 !important;
     line-height:1.25; margin:0 !important; text-align:left; letter-spacing:-.02em;
   }
-  .shop-page .categories-heading-divider,
-  .checkout-page .categories-heading-divider { justify-content:space-between; }
-  .categories-page .categories-header > img,
-  .wishlist-page > header img,
   .account-page--signed-in .account-heading > img { width:32px; height:32px; flex-shrink:0; }
-  .shop-page .categories-heading-divider::before,
-  .checkout-page .categories-heading-divider::before { display:none !important; }
-  .shop-page .categories-heading-divider::after,
-  .checkout-page .categories-heading-divider::after {
-    content:''; display:block; flex:0 0 32px; width:32px; height:32px;
-    background:url('/assets/images/logo/brand-smile-clean.svg') center / contain no-repeat;
-  }
+  .account-heading__view { display:none; }
 }
 @media(max-width: 991px) {
   .mobile-brand-slot { display: block; height: 96px; }

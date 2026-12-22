@@ -88,13 +88,22 @@
 }
 
 .top-announcement-bar {
+    height: 34px;
+    padding-block: 0;
+    display: flex;
+    align-items: center;
     font-size: 12px;
     letter-spacing: 0.1px;
-    background-color: #53174D !important;
+    background-color: var(--brand-action, #6B2563) !important;
     position: relative;
     z-index: 10;
     overflow: hidden;
     width: 100%;
+}
+
+.top-announcement-bar .announcement-smile {
+    display:block; width:22px; height:22px; flex:0 0 22px;
+    object-fit:contain; border-radius:50%;
 }
 
 .marquee-wrapper {
@@ -173,10 +182,10 @@
   transition:color 800ms cubic-bezier(.4,0,.2,1), background-color 800ms cubic-bezier(.4,0,.2,1), border-color 800ms ease;
 }
 .header.is-pinned {
-  background-color: #53174D !important;
+  background-color: var(--brand-action,#6B2563) !important;
   border-color: #784370 !important;
   box-shadow: 0 5px 20px #290E2820;
-  .header-main-row { background-color: #53174D !important; border-color: #784370 !important; }
+  .header-main-row { background-color: var(--brand-action,#6B2563) !important; border-color: #784370 !important; }
   nav.d-lg-flex > a, .category-dropdown-wrapper > button { color: #fff !important; }
   nav.d-lg-flex > a:hover, nav.d-lg-flex > a.text-main-600, nav.d-lg-flex > a.text-main-two-600, .category-dropdown-wrapper > button:hover { color: #F89C24 !important; }
   .header-actions > a:not(.header-brand-link), .header-actions > button { background-color: #FFFFFF12 !important; color: #fff !important; border-color: #9F85BD70 !important; }
@@ -194,7 +203,7 @@
 .basket-update {
   position:fixed; bottom:24px; right:24px; z-index:1100;
   display:flex; align-items:center; gap:12px; width:calc(100% - 32px); max-width:380px;
-  box-sizing:border-box; padding:14px 16px; background:#53174D; color:#fff;
+  box-sizing:border-box; padding:14px 16px; background:var(--brand-action,#6B2563); color:#fff;
   border:1px solid #784370; border-radius:16px; box-shadow:0 6px 20px #290E281A;
 }
 .basket-update img { width:36px; height:36px; padding:5px; box-sizing:border-box; flex-shrink:0; background:#F6F0FA; border-radius:10px; object-fit:contain; }

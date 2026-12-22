@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CatalogFilters } from '../../data/catalog';
+import { CatalogFilters, CatalogProduct } from '../../data/catalog';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
 
 @Component({
@@ -27,7 +27,7 @@ export class ShopComponent {
   subcategory = '';
   private categoriesReady = false;
   private destroyed = false;
-  products: import('../../data/catalog').CatalogProduct[] = [];
+  products: CatalogProduct[] = [];
   total = 0; loading = true; error = ''; private requestId = 0; private browserReady = false; private query = new URLSearchParams();
   private brandCounts: {name:string;count:number}[] = [];
   get brands() { return this.brandCounts.map(b=>b.name); }
@@ -45,6 +45,11 @@ export class ShopComponent {
   private productRequest?: AbortController;
   private observeFrame?: number;
   private searchTimer?: ReturnType<typeof setTimeout>;
+  private priceTimer?: ReturnType<typeof setTimeout>;
+  priceChanged():void {
+    clearTimeout(this.priceTimer);
+    if(!this.mobileFiltersOpen)this.priceTimer=setTimeout(()=>this.applyPrice(),350);
+  }
   searchChanged(value:string):void {
     this.searchDraft=value;clearTimeout(this.searchTimer);
     this.searchTimer=setTimeout(()=>{const q=this.searchDraft.trim();if(q!==this.search)this.update({q:q||null,search:this.isSearchPage?'1':null});},300);
@@ -77,9 +82,10 @@ export class ShopComponent {
         this.resolveDepartment();
       });
     });
-    this.destroyRef.onDestroy(()=>{clearTimeout(this.searchTimer);this.destroyed=true; ++this.requestId;this.productRequest?.abort();this.observer?.disconnect();if(this.observeFrame!==undefined)cancelAnimationFrame(this.observeFrame); });
+    this.destroyRef.onDestroy(()=>{clearTimeout(this.searchTimer);clearTimeout(this.priceTimer);this.destroyed=true; ++this.requestId;this.productRequest?.abort();this.observer?.disconnect();if(this.observeFrame!==undefined)cancelAnimationFrame(this.observeFrame); });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       clearTimeout(this.searchTimer);
+      clearTimeout(this.priceTimer);
       const category = (params.get('category') ?? '').toLowerCase();
       if(category!==this.category || (params.get('subcategory') ?? '')!==this.subcategory)this.brandsExpanded=false;
       this.category = category;
@@ -160,7 +166,7 @@ export class ShopComponent {
     if(this.observeFrame!==undefined)cancelAnimationFrame(this.observeFrame);
     if(this.hasMore && this.observer && this.browserReady) this.observeFrame=requestAnimationFrame(()=> {if(!this.destroyed)this.observer?.observe(this.loadMoreAnchor.nativeElement);});
   }
-  get refinementCount(): number { return this.selectedBrands.length + Number(this.min > 0 || this.max !== 3000) + Number(this.offers); }
+  get refinementCount(): number { return this.selectedBrands.length + Number(this.min > 0 || this.max !== 3000) + (this.offers ? Number(!!this.category) + Number(!!this.subcategory) : 0); }
   openFilters(): void {
     this.filterDialog.nativeElement.showModal();
     this.mobileFiltersOpen = true;
@@ -187,18 +193,25 @@ export class ShopComponent {
   get filteredProducts() { return this.products; }
   get visibleProducts() { return this.products; }
   private get brandTitle() { return this.selectedBrands.every(brand => IMPORTED_BRANDS.includes(brand)) ? 'Imported' : this.selectedBrands.join(', '); }
-  get title() { return this.isSearchPage ? (this.search.trim() ? `Search results for “${this.search.trim()}”` : 'Search results') : this.offers ? 'Price Drops' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.brandTitle : 'Shop'); }
+  get title() { return this.isSearchPage ? (this.search.trim() ? `Search results for “${this.search.trim()}”` : 'Search results') : this.offers ? 'FLASH SMILE DISCOUNTS' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.brandTitle : 'Shop'); }
   get resultStart() { return this.products.length ? 1 : 0; }
   get resultEnd() { return this.products.length; }
   get hasFilters() { return !!(this.category || this.selectedBrands.length || this.search || this.offers || this.min || this.max !== 3000); }
+  get hasOfferFilters(): boolean { return !!(this.category || this.selectedBrands.length || this.search || this.min || this.max !== 3000); }
+  /** Shown on the Special Offers page only. */
+  saving(product: CatalogProduct): string {
+    const amount = Math.round(product.oldPrice - product.price);
+    return this.offers && amount > 0 ? `Save Rs. ${amount.toLocaleString('en-US')}` : '';
+  }
   countDepartment(id: string) { return this.departments.find(d=>d.id===id)?.productCount ?? 0; }
   countBrand(name: string) { return this.brandCounts.find(b=>b.name===name)?.count ?? 0; }
   update(params: Record<string, string | number | null>): void {
     void this.router.navigate(['/shop'], { queryParams: { ...params, page: null }, queryParamsHandling: 'merge' });
   }
   chooseOfferCategory(id: string): void {
-    this.update({ category: id || null, subcategory: null });
+    this.update({ category: id || null, subcategory: null, brand:null });
   }
+  chooseOfferSubcategory(id:string):void { this.update({subcategory:id || null,brand:null}); }
 
   chooseDepartment(id: string): void { this.update({ subcategory: id, all:null, brand: null, min:null, max:null, q:null }); }
   toggleBrand(brand: string): void {
@@ -206,11 +219,14 @@ export class ShopComponent {
     this.update({ brand: next.join(',') || null });
   }
   applyPrice(): void {
+    clearTimeout(this.priceTimer);
     const low = Math.max(0, Number(this.draftMin) || 0);
     const high = Math.max(0, Number(this.draftMax) || 0);
-    this.update({ min: Math.min(low, high), max: Math.max(low, high) });
+    const min=Math.min(low,high),max=Math.max(low,high);
+    if(min!==this.min || max!==this.max)this.update({ min, max });
   }
   clear(): void {
+    clearTimeout(this.priceTimer);
     const queryParams = this.offers
       ? { offers: '1' }
       : this.isBrandPage ? {brand:this.selectedBrands.join(',')}

@@ -1,6 +1,10 @@
 @mixin controls {
   :root { --brand-action:#6B2563; --brand-action-hover:#5C1F55; }
 
+  .footer-alamin,.bottom-footer-alamin,.bottom-nav {
+    background:var(--brand-action) !important;
+  }
+
   :is(button,a,summary,[role="button"],input[type="submit"]) {
     --main-600:var(--brand-action);
     --main-700:var(--brand-action-hover);

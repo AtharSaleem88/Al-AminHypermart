@@ -18,9 +18,13 @@ describe('Branded account area', () => {
     fixture.destroy();
   });
   it('displays account navigation and the signed-in user name', () => {
+    spyOn(window,'matchMedia').and.returnValue({matches:false} as MediaQueryList);
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
     const service = TestBed.inject(AccountService); service.ready.set(true); service.user.set({ id: 'test', name: 'Test Shopper', email: 'test@example.test', phone: '', address: '', city: '' }); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Account settings');
+    expect(fixture.nativeElement.querySelector('a[href="/account/orders"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('a[href="/account/details"]')).toBeTruthy();
+    (window.matchMedia as jasmine.Spy).and.returnValue({matches:true} as MediaQueryList); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a[href="/account/orders#account-content"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('a[href="/account/details#account-content"]')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.account-nav a[href="/account"]')).toBeNull();

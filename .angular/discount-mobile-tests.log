@@ -1,0 +1,66 @@
+
+> marketpro@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/shop/shop.component.spec.ts --include=src/app/pages/index/index.component.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+22 12 2026 21:29:54.011:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+22 12 2026 21:29:54.017:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+22 12 2026 21:29:54.030:INFO [launcher]: Starting browser ChromeHeadless
+22 12 2026 21:29:55.164:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket JVYEgt1NbvwyJtxQAAAB with id 99106490
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 23[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 23[32m SUCCESS[39m (0 secs / 0.399 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 23[32m SUCCESS[39m (0 secs / 0.71 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 23[32m SUCCESS[39m (0 secs / 0.892 secs)
+22 12 2026 21:29:59.051:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-fresh-campaign-full.png
+22 12 2026 21:29:59.053:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide5.jpg
+22 12 2026 21:29:59.055:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide2.jpg
+22 12 2026 21:29:59.056:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide1.jpg
+22 12 2026 21:29:59.058:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 21:29:59.060:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:29:59.070:WARN [web-server]: 404: /_karma_webpack_/assets/images/icon/google-play.svg
+22 12 2026 21:29:59.071:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/Appliances.jpg
+22 12 2026 21:29:59.074:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/Perfume.jpg
+22 12 2026 21:29:59.078:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/Crockery-clean.png
+22 12 2026 21:29:59.080:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/Imported.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 23[32m SUCCESS[39m (0 secs / 1.667 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 23[32m SUCCESS[39m (0 secs / 1.719 secs)
+22 12 2026 21:29:59.652:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:29:59.656:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 21:29:59.715:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 6 of 23[32m SUCCESS[39m (0 secs / 2.13 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 7 of 23[32m SUCCESS[39m (0 secs / 2.169 secs)
+22 12 2026 21:30:00.107:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 8 of 23[32m SUCCESS[39m (0 secs / 2.199 secs)
+22 12 2026 21:30:00.140:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:30:00.141:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 9 of 23[32m SUCCESS[39m (0 secs / 2.22 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 10 of 23[32m SUCCESS[39m (0 secs / 2.244 secs)
+22 12 2026 21:30:00.192:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:30:00.194:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 11 of 23[32m SUCCESS[39m (0 secs / 2.286 secs)
+22 12 2026 21:30:00.252:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 21:30:00.615:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:30:00.625:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 21:30:00.631:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 12 of 23[32m SUCCESS[39m (0 secs / 3.036 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 13 of 23[32m SUCCESS[39m (0 secs / 3.056 secs)
+22 12 2026 21:30:01.044:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:30:01.045:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 14 of 23[32m SUCCESS[39m (0 secs / 3.934 secs)
+22 12 2026 21:30:01.984:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 21:30:01.986:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 15 of 23[32m SUCCESS[39m (0 secs / 4.029 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 16 of 23[32m SUCCESS[39m (0 secs / 4.052 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 17 of 23[32m SUCCESS[39m (0 secs / 4.072 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 18 of 23[32m SUCCESS[39m (0 secs / 4.096 secs)
+22 12 2026 21:30:02.077:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 19 of 23[32m SUCCESS[39m (0 secs / 4.114 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 20 of 23[32m SUCCESS[39m (0 secs / 4.132 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 21 of 23[32m SUCCESS[39m (0 secs / 4.149 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 22 of 23[32m SUCCESS[39m (0 secs / 4.166 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 23 of 23[32m SUCCESS[39m (0 secs / 4.186 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 23 of 23[32m SUCCESS[39m (4.28 secs / 4.186 secs)
+[32mTOTAL: 23 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

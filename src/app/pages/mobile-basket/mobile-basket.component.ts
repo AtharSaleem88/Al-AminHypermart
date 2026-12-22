@@ -7,7 +7,7 @@ import { MinOrderProgressComponent } from '../../component/min-order-progress/mi
 
 @Component({selector:'app-mobile-basket',standalone:true,imports:[RouterLink,ProductImageDirective,MinOrderProgressComponent],styleUrl:'./mobile-basket.component.scss',template:`
   <section class="basket-screen" aria-labelledby="basket-title">
-    <header><div><h1 id="basket-title">Your basket</h1><p>{{ cart.itemCount() }} items, picked by you.</p></div><img src="assets/images/logo/brand-smile-clean.svg" alt="" /></header>
+    <header class="brand-page-title"><h1 id="basket-title">YOUR BASKET</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header>
     <div class="basket-screen__body">
       @if (cart.items().length) {
         <app-min-order-progress [compact]="true" />

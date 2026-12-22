@@ -17,8 +17,10 @@ All routes below are relative to `/api`, use JSON, and select the Al-Amin store 
 | Method | Route | Request | Result |
 | --- | --- | --- | --- |
 | POST | customers/auth/send-otp | name, email, password | expiresAt, serverTime, expiresInSeconds |
-| POST | customers/auth/register | name, email, password, otp | user, accessToken, expires |
-| POST | customers/auth/login | email, password | user, accessToken, expires |
+| POST | customers/auth/register | name, email, password, otp | user, accessToken, expires, refreshToken, refreshTokenExpires |
+| POST | customers/auth/login | email, password | user, accessToken, expires, refreshToken, refreshTokenExpires |
+| POST | customers/auth/refresh | refreshToken | same as login; the old refresh token stops working |
+| POST | customers/auth/logout | refreshToken | ends this device's session |
 | GET | customers/me | Bearer token | current customer profile |
 | PUT | customers/me | Bearer token; name, email, phone, address, city | saved customer profile |
 | POST | customers/auth/forgot-password | email | generic reset-email confirmation |
@@ -26,7 +28,7 @@ All routes below are relative to `/api`, use JSON, and select the Al-Amin store 
 
 SendOtp validates the registration details against the backend password policy before sending a code. OTPs expire exactly 60 seconds after issuance, allow five incorrect attempts, cannot be reused, and have a 60-second resend cooldown. OTP challenges are hashed and scoped by store and email. Register consumes the code directly and creates only a customer account. Legacy two-step OTP callers remain supported.
 
-The popup uses the returned server deadline, so an email taking time to send does not gain another minute in the browser. Canceling or leaving the page clears the pending registration password from component memory. Passwords/codes are never persisted. Session storage contains only the access token and its expiry; a page reload validates it through Me before displaying account content.
+The popup uses the returned server deadline, so an email taking time to send does not gain another minute in the browser. Canceling or leaving the page clears the pending registration password from component memory. Passwords/codes are never persisted. The access token, refresh token, their expiry times and the customer ID are kept in local storage, so the customer stays signed in after closing the browser. The account service renews the session when a request needs it, one tab at a time, and signs out in every tab together. If the backend returns no refresh token, the session stays in session storage and ends after an hour, as before. A page load checks the session with the server before displaying account content. See the backend's `docs/customer-refresh-tokens.md`.
 
 Profile updates derive ownership from the JWT. Address and city use the existing Identity claims table, so no database migration is required. Email changes are blocked pending a separate email-change verification flow. The legacy UpdateUser endpoint is admin-only because its DTO can change passwords and activation flags. Account deletion is restricted to the owner or an admin.
 

@@ -15,6 +15,7 @@ import { OrderReceipt, OrderService, orderPaymentLabel } from '../../services/or
 @Component({ selector: 'app-account', imports: [LoadErrorComponent, ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrls: ['./account.component.scss','./account-dashboard.scss'] })
 export class AccountComponent implements OnDestroy {
   readonly paymentLabel=orderPaymentLabel;
+  get accountTabFragment(): string | undefined { return typeof window !== 'undefined' && window.matchMedia('(max-width: 991px)').matches ? 'account-content' : undefined; }
   readonly account = inject(AccountService);
   readonly orders = inject(OrderService);
   readonly storefront=inject(StorefrontService);

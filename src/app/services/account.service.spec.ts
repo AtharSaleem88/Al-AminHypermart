@@ -11,11 +11,11 @@ describe('Customer API authentication', () => {
   let api: jasmine.SpyObj<CustomerApiService>;
   const session = () => ({ user: { ...user }, accessToken: 'server-token', expires: new Date(Date.now() + 3600000).toISOString() });
   beforeEach(() => {
-    saved = sessionStorage.getItem(key); sessionStorage.removeItem(key);
+    saved = sessionStorage.getItem(key); sessionStorage.removeItem(key); localStorage.removeItem(key);
     api = jasmine.createSpyObj('CustomerApiService', ['request']);
     TestBed.configureTestingModule({ providers: [{ provide: CustomerApiService, useValue: api }] });
   });
-  afterEach(() => { saved === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, saved); });
+  afterEach(() => { localStorage.removeItem(key); saved === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, saved); });
   it('signs in through the server and stores only an expiring token', async () => {
     api.request.and.resolveTo(session());
     const account = TestBed.inject(AccountService);
@@ -67,5 +67,89 @@ describe('Customer API authentication', () => {
     expect(account.user()?.address).toBe('Test address');
     api.request.and.rejectWith(new CustomerApiError('Expired', 401));
     await expectAsync(account.update(details)).toBeRejected(); expect(account.user()).toBeNull();
+  });
+
+  describe('with a refresh token', () => {
+    const renewable = (n: number, minutes = 60) => ({ user: { ...user }, accessToken: 'access-' + n, expires: new Date(Date.now() + minutes * 60000).toISOString(),
+      refreshToken: 'refresh-' + n, refreshTokenExpires: new Date(Date.now() + 30 * 86400000).toISOString() });
+    const save = (n: number, minutes = 60) => { const { user: owner, ...tokens } = renewable(n, minutes); localStorage.setItem(key, JSON.stringify({ ...tokens, customerId: owner.id })); };
+    const stored = () => JSON.parse(localStorage.getItem(key) ?? 'null');
+    const calls = (path: string) => api.request.calls.allArgs().filter(args => args[0] === path);
+    async function open() {
+      const account = TestBed.inject(AccountService);
+      const fixture = TestBed.createComponent(SessionHost); fixture.detectChanges();
+      while (!account.ready()) await new Promise(done => setTimeout(done, 5));
+      return account;
+    }
+    async function signedIn(minutes = 60) {
+      const account = TestBed.inject(AccountService); api.request.and.resolveTo(renewable(1, minutes));
+      await account.login(user.email, 'Password-123!'); api.request.calls.reset(); return account;
+    }
+    function answer(routes: Record<string, (body: any, token?: string) => unknown>) {
+      api.request.and.callFake((async (path: string, body?: object, token?: string) => routes[path](body, token)) as any);
+    }
+
+    it('keeps the session after the browser closes and saves no personal details', async () => {
+      await signedIn();
+      expect(stored().refreshToken).toBe('refresh-1'); expect(sessionStorage.getItem(key)).toBeNull();
+      expect(localStorage.getItem(key)).not.toContain(user.email);
+    });
+    it('renews an expired session when the customer returns', async () => {
+      save(1, -600); answer({ 'customers/auth/refresh': () => renewable(2) });
+      const account = await open();
+      expect(calls('customers/auth/refresh')[0][1]).toEqual({ refreshToken: 'refresh-1' });
+      expect(account.user()).toEqual(user); expect(stored().refreshToken).toBe('refresh-2');
+    });
+    it('renews once for simultaneous requests and sends them with the new token', async () => {
+      const account = await signedIn(0.1); const used: unknown[] = [];
+      answer({ 'customers/auth/refresh': () => renewable(2), 'customers/me/orders': (_, token) => { used.push(token); return []; } });
+      await Promise.all([1, 2, 3].map(() => account.authenticatedRequest('customers/me/orders', undefined, 'GET')));
+      expect(calls('customers/auth/refresh').length).toBe(1); expect(used).toEqual(['access-2', 'access-2', 'access-2']);
+    });
+    it('renews and repeats a request the server refused as unauthorized', async () => {
+      const account = await signedIn();
+      answer({ 'customers/auth/refresh': () => renewable(2),
+        'customers/me/orders': (_, token) => { if (token === 'access-1') throw new CustomerApiError('Expired', 401); return ['order']; } });
+      expect(await account.authenticatedRequest<string[]>('customers/me/orders', undefined, 'GET')).toEqual(['order']);
+      expect(account.user()).toEqual(user);
+    });
+    it('uses the session another tab already renewed', async () => {
+      const account = await signedIn(0.1); save(5);
+      answer({ 'customers/me/orders': (_, token) => token });
+      expect(await account.authenticatedRequest<string>('customers/me/orders', undefined, 'GET')).toBe('access-5');
+      expect(calls('customers/auth/refresh').length).toBe(0);
+    });
+    it('signs out when the refresh token is refused, without sending the request as a guest', async () => {
+      const account = await signedIn(0.1);
+      answer({ 'customers/auth/refresh': () => { throw new CustomerApiError('Ended', 401); } });
+      await expectAsync(account.authenticatedRequest('checkout/place', {})).toBeRejected();
+      expect(calls('checkout/place').length).toBe(0); expect(account.user()).toBeNull(); expect(stored()).toBeNull();
+    });
+    it('stays signed in when the connection fails during a renewal', async () => {
+      const account = await signedIn(0.1);
+      answer({ 'customers/auth/refresh': () => { throw new CustomerApiError('Offline', 0); } });
+      await expectAsync(account.authenticatedRequest('customers/me/orders', undefined, 'GET')).toBeRejected();
+      expect(account.user()).toEqual(user); expect(stored().refreshToken).toBe('refresh-1');
+    });
+    it('keeps the saved session when the store cannot be reached at startup', async () => {
+      save(1); answer({ 'customers/me': () => { throw new CustomerApiError('Offline', 0); } });
+      const account = await open();
+      expect(account.user()).toBeNull(); expect(stored().refreshToken).toBe('refresh-1');
+    });
+    it('ends the session on the server at sign-out, even during a renewal', async () => {
+      const account = await signedIn(0.1); let finish!: (value: unknown) => void;
+      answer({ 'customers/auth/refresh': () => new Promise(done => finish = done), 'customers/auth/logout': () => ({}) });
+      const pending = account.authenticatedRequest('customers/me/orders', undefined, 'GET');
+      while (!finish) await new Promise(done => setTimeout(done, 5));
+      account.logout(); finish(renewable(2));
+      await expectAsync(pending).toBeRejected();
+      expect(calls('customers/auth/logout').map(args => args[1])).toEqual([{ refreshToken: 'refresh-1' }, { refreshToken: 'refresh-2' }]);
+      expect(account.user()).toBeNull(); expect(stored()).toBeNull();
+    });
+    it('signs out when another tab signs out', async () => {
+      save(1); answer({ 'customers/me': () => user }); const account = await open(); expect(account.user()).toEqual(user);
+      localStorage.removeItem(key); window.dispatchEvent(new StorageEvent('storage', { key }));
+      expect(account.user()).toBeNull();
+    });
   });
 });

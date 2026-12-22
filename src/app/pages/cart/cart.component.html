@@ -1,7 +1,7 @@
 <section class="cart-page">
   <div class="container container-lg">
     <nav class="cart-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Your basket</span></nav>
-    <div class="categories-heading-divider"><h1 class="categories-heading-divider__title">Your shopping basket</h1></div>
+    <header class="brand-page-title"><h1>Your shopping basket</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header>
     @if (cartService.items().length) {
       <div class="cart-intro"><span>{{ cartService.itemCount() }} items, picked by you.</span><a routerLink="/shop">Continue shopping <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
       <div class="basket-layout">

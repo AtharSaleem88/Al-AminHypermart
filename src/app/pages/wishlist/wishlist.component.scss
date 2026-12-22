@@ -12,12 +12,12 @@ header img { width:40px; height:40px; flex-shrink:0; }
 .wishlist-empty { padding:44px 16px; text-align:center; }
 .wishlist-empty>i { font-size:36px; color:#9F85BD; }
 .wishlist-empty h2 { font-size:20px; font-weight:500; margin:16px 0 12px; color:#53174D; }
-.shop-button { display:inline-flex; margin-top:12px; padding:11px 20px; background:#53174D; color:white; border-radius:24px; font-size:13px; }
+.shop-button { display:inline-flex; margin-top:12px; padding:11px 20px; background:var(--brand-action,#6B2563); color:white; border-radius:24px; font-size:13px; }
 a:focus-visible { outline:2px solid #53174D; outline-offset:4px; border-radius:4px; }
 @media(max-width:575px) {
   .wishlist-page { padding-top:16px; padding-bottom:28px; }
   nav { margin-bottom:12px; }
-  header { padding:14px 16px; background:#53174D; border-color:#53174D; border-radius:16px; h1 { color:#fff; } }
+  header { padding:14px 16px; background:var(--brand-action,#6B2563); border-color:#53174D; border-radius:16px; h1 { color:#fff; } }
   h1 { font-size:21px; }
   header img { width:32px; height:32px; }
   .wishlist-toolbar { font-size:11px; gap:10px; margin:16px 0 12px; }

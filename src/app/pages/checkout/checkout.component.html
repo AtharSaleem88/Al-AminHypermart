@@ -2,7 +2,7 @@
   <div class="container container-lg">
     @if (cartService.unavailableItems().length) { <div class="form-message error" role="alert">Some items are out of stock. <button type="button" (click)="cartService.openDrawer()">Choose alternatives in your basket →</button></div> }
     <nav class="checkout-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span><button type="button" (click)="cartService.openDrawer()">Your basket</button><span aria-hidden="true">/</span><span aria-current="page">Checkout</span></nav>
-    <div class="categories-heading-divider"><h1 class="categories-heading-divider__title">A few details. Then you're stocked.</h1></div>
+    <header class="brand-page-title"><h1>Checkout</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header>
     @if (placedOrder; as order) {
       <section class="order-confirmation" aria-labelledby="confirmation-title">
         <div class="order-confirmation__smile" aria-hidden="true"><img src="assets/images/logo/brand-smile.png" alt="" /><span><i class="ph-bold ph-check"></i></span></div>

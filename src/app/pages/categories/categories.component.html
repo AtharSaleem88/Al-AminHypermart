@@ -1,28 +1,25 @@
 <section class="categories-page container container-lg">
   <nav aria-label="Breadcrumb" class="categories-breadcrumb"><a routerLink="/">Home</a><span>/</span><span aria-current="page">Categories</span></nav>
-  <header class="categories-header">
-    <div><h1>Shop by category</h1></div>
-    <img src="assets/images/logo/brand-smile-clean.svg" alt="" />
+  <header class="categories-header brand-page-title">
+    <div><h1>SHOP BY CATEGORY</h1></div>
+    <img src="assets/images/logo/brand-smile-dark.svg" alt="" />
   </header>
-  <div class="categories-toolbar"><h2>Explore Our Categories</h2>@if (!error()) { <span>{{ departments.length }} categories</span> }</div>
   @if (loading()) { <p role="status">Loading categories…</p> }
   @if (error()) { <app-load-error heading="We couldn't load categories right now" [message]="error()" (retry)="retry()" /> }
-  <div class="categories-grid">
-    @for (dept of departments; track dept.id; let index = $index) {
-      <article class="category-card" [class.category-card--amber]="index % 2 !== 0">
-        <a class="category-card__main" routerLink="/shop" [queryParams]="{category: dept.id}">
-          <span class="category-card__image"><img [attr.src]="dept.image || null" alt="" loading="lazy" /></span>
-          <span class="category-card__info"><h2>{{ dept.name }}</h2><span>{{ getProductCount(dept.id) }} {{ getProductCount(dept.id) === 1 ? 'product' : 'products' }}</span></span>
-          <span class="category-card__arrow"><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
-        </a>
-        @if (getSubcategories(dept.id).length) {
-          <div class="category-card__subcategories" [style.--subcategory-rows]="getSubcategories(dept.id).length < 4 ? getSubcategories(dept.id).length : 4" role="region" tabindex="0" [attr.aria-label]="dept.name + ' subcategories'">
-            @for (sub of getSubcategories(dept.id); track sub.id) {
-              <a routerLink="/shop" [queryParams]="{category: dept.id, subcategory: sub.id}"><span class="subcategory-chip__image"><img [appProductImage]="departmentImage(sub)" alt="" loading="lazy" /></span><span class="subcategory-chip__name">{{ sub.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
-            }
-          </div>
-        }
-      </article>
+  <div class="categories-groups">
+    @for (category of departments; track category.id; let odd = $odd) {
+      <section class="category-group" [class.category-group--amber]="odd" [attr.aria-labelledby]="'category-' + category.id">
+        <div class="category-group__heading categories-heading-divider">
+          <h2 class="categories-heading-divider__title" [id]="'category-' + category.id"><a routerLink="/shop" [queryParams]="{ category: category.id }">{{ category.name }}</a></h2>
+        </div>
+        <ul class="category-group__items" [id]="'subcategories-' + category.id">
+          @for (item of category.subcategories; track item.id) {
+            <li><a class="category-round" routerLink="/shop" [queryParams]="{ category: category.id, subcategory: item.id }"><span class="category-round__image"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ item.name }}</span></a></li>
+          } @empty {
+            <li><a class="category-round" routerLink="/shop" [queryParams]="{ category: category.id }"><span class="category-round__image"><img [appProductImage]="category.image" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ category.name }}</span></a></li>
+          }
+        </ul>
+      </section>
     }
   </div>
 </section>

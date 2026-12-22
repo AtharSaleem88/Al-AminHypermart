@@ -16,6 +16,10 @@ describe('Authentication page chrome', () => {
     for(const path of ['/shop?search=1','/basket','/login','/create-account','/forgot-password']) {
       await TestBed.inject(Router).navigateByUrl(path);fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('app-bottom-nav')).withContext(path).not.toBeNull();
+      if(path==='/basket') {
+        expect(fixture.nativeElement.querySelector('app-header')).not.toBeNull();
+        expect(fixture.nativeElement.querySelector('.mobile-brand-slot')).not.toBeNull();
+      }
     }
     fixture.destroy();
   });

@@ -1,7 +1,7 @@
-<section class="shop-page" [class.shop-page--search]="isSearchPage">
+<section class="shop-page" [class.shop-page--search]="isSearchPage" [class.shop-page--offers]="offers">
   <div class="container container-lg">
-    @if (!isSearchPage) { <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span><a routerLink="/shop">Shop</a>@if (category) { <span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span> }</nav> }
-    @if (!offers && (isBrandPage || departments.length)) { <div class="categories-heading-divider"><h1 class="categories-heading-divider__title">{{ isBrandPage ? 'Shop by brand' : 'Shop by department' }}</h1></div> }
+    @if (!isSearchPage) { <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span><a routerLink="/shop">Shop</a>@if (category || offers) { <span aria-hidden="true">/</span><span aria-current="page">{{ offers ? 'Special Offers' : title }}</span> }</nav> }
+    @if (!isSearchPage) { <header class="brand-page-title" [class.offers-hero]="offers"><h1>{{ offers ? title : isBrandPage ? 'SHOP BY BRAND' : category || departments.length ? 'SHOP BY DEPARTMENT' : title }}</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header> }
     @if (!offers && !isBrandPage && departments.length) { <div class="department-browser" [class.has-scroll-controls]="departments.length > 8">
       @if (departments.length > 8) { <button type="button" class="rail-arrow" aria-label="Previous departments" (click)="departmentRail.scrollBy({left: -420, behavior: 'smooth'})"><i class="ph ph-caret-left"></i></button> }
       <div class="department-rail" #departmentRail role="region" aria-label="Category departments" tabindex="0">
@@ -13,14 +13,14 @@
     </div>
     }
     <div class="shop-layout" [class.shop-layout--search]="isSearchPage">
-      @if (!isSearchPage) { <aside class="desktop-filter-sidebar">
+      @if (!isSearchPage && !offers) { <aside class="desktop-filter-sidebar">
         <section class="shop-filters" aria-label="Product filters">
           <ng-container *ngTemplateOutlet="filterControls" />
         </section>
       </aside> }
       <div class="shop-results">
         @if (isSearchPage) {
-          <h2 class="search-explore-title">Explore &amp; Search</h2>
+          <header class="brand-page-title"><h1 class="search-explore-title">EXPLORE &amp; SEARCH</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header>
           <form class="results-search" (ngSubmit)="searchNow()" role="search">
             <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
             <input type="search" name="resultSearch" [ngModel]="searchDraft" (ngModelChange)="searchChanged($event)" placeholder="Search your favourites…" aria-label="Search products" />
@@ -34,64 +34,59 @@
             }
           </section>
         } @else {
-        <div class="results-heading"><div class="results-summary">@if (offers) { <h1>{{ title }}</h1> } @else { <h2>{{ title }}</h2> }<p aria-live="polite">@if (!error) { Showing {{ resultStart }}–{{ resultEnd }} of {{ total }} products }</p></div>@if (!isSearchPage) { <div class="results-actions"><label class="sort-label">Sort by<select aria-label="Sort products" [ngModel]="sort" (ngModelChange)="update({sort: $event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label></div> }</div>
         @if (offers) {
-          <div class="price-drop-filters" role="group" aria-label="Price Drops filters">
-            <label>Category
-              <select [ngModel]="category" (ngModelChange)="chooseOfferCategory($event)">
-                <option value="">All categories</option>
-                @for (item of storefront.categories(); track item.id) {
-                  <option [value]="item.id">{{ item.name }}</option>
-                }
-              </select>
-            </label>
-            <label>Subcategory
-              <select [ngModel]="subcategory" [disabled]="!departments.length"
-                (ngModelChange)="update({ subcategory: $event || null })">
-                <option value="">All subcategories</option>
-                @for (item of departments; track item.id) {
-                  <option [value]="item.id">{{ item.name }}</option>
-                }
-              </select>
-            </label>
-            @if (brands.length) { <label>Brand
-              <select [ngModel]="selectedBrands.length > 1 ? null : (selectedBrands[0] || '')"
-                (ngModelChange)="$event !== null && update({ brand: $event || null })">
-                @if (selectedBrands.length > 1) { <option [ngValue]="null" disabled>Multiple brands selected</option> }
-                <option value="">All brands</option>
-                @for (brand of selectedBrands; track brand) {
-                  @if (!brands.includes(brand)) { <option [value]="brand">{{ brand }}</option> }
-                }
-                @for (brand of brands; track brand) { <option [value]="brand">{{ brand }}</option> }
-              </select>
-            </label> }
+          <div class="offers-panel">
+          <ng-container *ngTemplateOutlet="catalogToolbar" />
+          <div class="price-drop-filters" [class.has-brand-filter]="brands.length || selectedBrands.length" role="group" aria-label="Flash Smile Discounts filters">
+            <ng-container *ngTemplateOutlet="offerSelectors" />
+            <form class="offers-price" (ngSubmit)="applyPrice()">
+              <label>Min (Rs.)<input type="number" name="offerMin" min="0" [ngModel]="draftMin" (ngModelChange)="draftMin=$event;priceChanged()" /></label>
+              <label>Max (Rs.)<input type="number" name="offerMax" min="0" [ngModel]="draftMax" (ngModelChange)="draftMax=$event;priceChanged()" /></label>
+            </form>
+            <ng-container *ngTemplateOutlet="offerSortControl" />
+            <button type="button" class="offers-clear" (click)="clear()" [disabled]="!hasOfferFilters">Clear filters</button>
+          </div>
           </div>
         }
-        @if (!isSearchPage) { <div class="catalog-toolbar"><button type="button" class="mobile-filter-button" (click)="openFilters()" aria-haspopup="dialog" aria-controls="mobile-shop-filters" [attr.aria-expanded]="mobileFiltersOpen"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i> Filters @if (refinementCount) { <span>{{ refinementCount }}</span> }</button><form class="catalog-search" (ngSubmit)="searchNow()"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" name="search" [ngModel]="searchDraft" (ngModelChange)="searchChanged($event)" placeholder="Search" aria-label="Search products" /></form></div> }
+        <div class="results-heading"><div class="results-summary">@if (!offers) { <h2>{{ title }}</h2> }<p aria-live="polite">@if (offers && !error) { {{ loading ? '' : total + (total === 1 ? ' product on offer' : ' products on offer') }} } @else if (!error) { Showing {{ resultStart }}–{{ resultEnd }} of {{ total }} products }</p></div>@if (!isSearchPage && !offers) { <div class="results-actions"><label class="sort-label">Sort by<select aria-label="Sort products" [ngModel]="sort" (ngModelChange)="update({sort: $event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label></div> }</div>
+        @if (!isSearchPage && !offers) { <ng-container *ngTemplateOutlet="catalogToolbar" /> }
         @if (loading) { <p role="status">Loading products…</p> } @else if (error) { <app-load-error heading="We couldn't load products right now" [message]="error" (retry)="loadProducts()" /> } @else if (visibleProducts.length) {
-          <div class="catalog-grid">@for (product of visibleProducts; track product.id) { <app-product-card [product]="product" /> }</div>
+          <div class="catalog-grid">@for (product of visibleProducts; track product.id) { <app-product-card [product]="product" [badge]="saving(product)" /> }
+          </div>
         } @else { <div class="catalog-empty"><img src="assets/images/logo/brand-smile.png" alt="" /><h3>No products match just yet</h3>@if (isSearchPage) { <p>Try a different product name in the search above.</p> } @else { <p>Try another department or clear a filter to find your favourites.</p><button type="button" (click)="clear()">Clear filters</button> }</div> }
         }
         <div #loadMoreAnchor class="catalog-load-more" [hidden]="isSearchPage && !searchDraft.trim()">
           @if (loadingMore) { <p role="status"><span class="catalog-loading-dot" aria-hidden="true"></span> Loading more products…</p> }
           @else if (loadMoreError) { <p role="alert">{{ loadMoreError }}</p><button type="button" (click)="loadMore()">Try again</button> }
           @else if (!loading && !error && hasMore) { <button type="button" (click)="loadMore()">Load more products <i class="ph ph-arrow-down" aria-hidden="true"></i></button> }
-          @else if (!loading && !error && products.length) { <p role="status">You’ve seen all {{ total }} products</p> }
+          @else if (!loading && !error && products.length > (offers ? 4 : 0)) { <p role="status">You’ve seen all {{ total }} products</p> }
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<ng-template #offerSelectors let-hideCategory="hideCategory">
+  @if (!hideCategory) { <label>Category<select aria-label="Filter offers by category" [ngModel]="category" (ngModelChange)="chooseOfferCategory($event)"><option value="">All categories</option>@for (item of storefront.categories(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label> }
+  <label>Subcategory<select aria-label="Filter offers by subcategory" [ngModel]="subcategory" [disabled]="!departments.length" (ngModelChange)="chooseOfferSubcategory($event)"><option value="">All subcategories</option>@for (item of departments; track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+  @if (brands.length || selectedBrands.length) { <label>Brand<select aria-label="Filter offers by brand" [ngModel]="selectedBrands.length > 1 ? null : (selectedBrands[0] || '')" (ngModelChange)="$event !== null && update({brand:$event || null})">@if (selectedBrands.length > 1) { <option [ngValue]="null" disabled>Multiple brands selected</option> }<option value="">All brands</option>@for (brand of selectedBrands; track brand) { @if (!brands.includes(brand)) { <option [value]="brand">{{ brand }}</option> } }@for (brand of brands; track brand) { <option [value]="brand">{{ brand }}</option> }</select></label> }
+</ng-template>
+<ng-template #offerSortControl>
+  <label>Sort by<select aria-label="Sort offers" [ngModel]="sort" (ngModelChange)="update({sort:$event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+</ng-template>
+<ng-template #catalogToolbar>
+  <div class="catalog-toolbar"><button type="button" class="mobile-filter-button" (click)="openFilters()" aria-haspopup="dialog" aria-controls="mobile-shop-filters" [attr.aria-expanded]="mobileFiltersOpen"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i> Filters @if (refinementCount) { <span>{{ refinementCount }}</span> }</button><form class="catalog-search" (ngSubmit)="searchNow()"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input type="search" name="search" [ngModel]="searchDraft" (ngModelChange)="searchChanged($event)" placeholder="Search" aria-label="Search products" /></form></div>
+</ng-template>
 <ng-template #filterControls>
           <div class="shop-filters__content">
-            <label class="mobile-sort-filter sort-label">Sort by<select aria-label="Sort products in filters" [ngModel]="sort" (ngModelChange)="update({sort: $event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label><div class="filter-heading"><span>Filters</span><button type="button" (click)="clear()" [disabled]="!hasFilters">Clear all</button></div>
+            @if (!offers) { <label class="mobile-sort-filter sort-label">Sort by<select aria-label="Sort products in filters" [ngModel]="sort" (ngModelChange)="update({sort: $event})"><option value="popular">Recommended</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></label> }<div class="filter-heading"><span>Filters</span><button type="button" (click)="clear()" [disabled]="!hasFilters">Clear all</button></div>
+            @if (offers) { <div class="offer-mobile-selectors"><ng-container *ngTemplateOutlet="offerSelectors; context:{hideCategory:true}" /><ng-container *ngTemplateOutlet="offerSortControl" /></div> }
             @if (!offers && !isBrandPage && brands.length) { <fieldset><legend>Brand</legend><select class="mobile-brand-filter" aria-label="Filter by brand" [ngModel]="selectedBrands[0] || ''" (ngModelChange)="update({brand: $event || null})"><option value="">All brands</option>@for (brand of brands; track brand) { <option [value]="brand" [disabled]="!countBrand(brand) && !selectedBrands.includes(brand)">{{ brand }} ({{ countBrand(brand) }})</option> }</select><div class="desktop-brand-filters">
               <div class="brand-options" [class.brand-options--scrollable]="brands.length > 12" [attr.tabindex]="brands.length > 12 ? 0 : null" aria-label="Brands">@for (brand of visibleBrands; track brand) { <label class="filter-option"><input type="checkbox" [checked]="selectedBrands.includes(brand)" (change)="toggleBrand(brand)" [disabled]="!countBrand(brand) && !selectedBrands.includes(brand)" /><span>{{ brand }}</span><small>{{ countBrand(brand) }}</small></label> }</div>
               @if (brands.length > 12) { <button type="button" class="brand-expand" (click)="brandsExpanded = !brandsExpanded" [attr.aria-expanded]="brandsExpanded">{{ brandsExpanded ? 'Show less' : 'Show all ' + brands.length + ' brands' }}<i [class]="brandsExpanded ? 'ph ph-caret-up' : 'ph ph-caret-down'" aria-hidden="true"></i></button> }
             </div></fieldset> }
-            <fieldset class="filter-group--compact"><legend>Price range</legend><form (ngSubmit)="applyPrice()"><div class="price-inputs"><label>Min (Rs.)<input type="number" name="min" min="0" [(ngModel)]="draftMin" /></label><span>–</span><label>Max (Rs.)<input type="number" name="max" min="0" [(ngModel)]="draftMax" /></label></div><button class="price-apply" type="submit">Apply price</button></form></fieldset>
-            <fieldset class="filter-group--compact"><legend>Offers</legend><label class="filter-option"><input type="checkbox" [checked]="offers" (change)="update({ offers: offers ? null : '1', filter: null })" /><span>Smile deals only</span></label></fieldset>
+            <fieldset class="filter-group--compact"><legend>Price range</legend><form (ngSubmit)="applyPrice()"><div class="price-inputs"><label>Min (Rs.)<input type="number" name="min" min="0" [ngModel]="draftMin" (ngModelChange)="draftMin=$event;priceChanged()" /></label><span>–</span><label>Max (Rs.)<input type="number" name="max" min="0" [ngModel]="draftMax" (ngModelChange)="draftMax=$event;priceChanged()" /></label></div></form></fieldset>
+            @if (!offers) { <fieldset class="filter-group--compact"><legend>Offers</legend><label class="filter-option"><input type="checkbox" [checked]="offers" (change)="update({ offers: offers ? null : '1', filter: null })" /><span>Smile deals only</span></label></fieldset> }
           </div>
 </ng-template>
 <dialog #filterDialog id="mobile-shop-filters" class="mobile-filter-panel" aria-labelledby="filter-panel-title" (close)="mobileFiltersOpen = false" (click)="onFilterBackdropClick($event)">

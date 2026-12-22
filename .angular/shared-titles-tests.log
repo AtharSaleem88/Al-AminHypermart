@@ -1,0 +1,202 @@
+
+> marketpro@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/shop/shop.component.spec.ts --include=src/app/pages/account/account.component.spec.ts --include=src/app/pages/categories/categories.component.spec.ts --include=src/app/pages/checkout/checkout.component.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+22 12 2026 22:35:52.749:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+22 12 2026 22:35:52.754:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+22 12 2026 22:35:52.782:INFO [launcher]: Starting browser ChromeHeadless
+22 12 2026 22:35:54.001:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket jAkCERpujMyitez3AAAB with id 96734212
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 55[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 55[32m SUCCESS[39m (0 secs / 0.422 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 55[32m SUCCESS[39m (0 secs / 0.453 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 55[32m SUCCESS[39m (0 secs / 0.475 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 55[32m SUCCESS[39m (0 secs / 0.528 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 55[32m SUCCESS[39m (0 secs / 1.314 secs)
+22 12 2026 22:35:57.987:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:35:57.991:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:35:57.992:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 6 of 55[32m SUCCESS[39m (0 secs / 1.335 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 7 of 55[32m SUCCESS[39m (0 secs / 1.394 secs)
+22 12 2026 22:35:58.066:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:35:58.068:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:35:58.071:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 8 of 55[32m SUCCESS[39m (0 secs / 1.421 secs)
+22 12 2026 22:35:58.129:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 9 of 55[32m SUCCESS[39m (0 secs / 1.451 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 10 of 55[32m SUCCESS[39m (0 secs / 1.481 secs)
+22 12 2026 22:35:58.165:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 11 of 55[32m SUCCESS[39m (0 secs / 1.508 secs)
+22 12 2026 22:35:58.229:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:35:58.231:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:35:58.233:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 12 of 55[32m SUCCESS[39m (0 secs / 2.255 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 13 of 55[32m SUCCESS[39m (0 secs / 2.28 secs)
+22 12 2026 22:35:58.972:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:35:59.047:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:35:59.049:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 14 of 55[32m SUCCESS[39m (0 secs / 2.364 secs)
+22 12 2026 22:35:59.105:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 15 of 55[32m SUCCESS[39m (0 secs / 2.408 secs)
+22 12 2026 22:35:59.114:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:35:59.163:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:35:59.165:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 16 of 55[32m SUCCESS[39m (0 secs / 3.295 secs)
+[1A[2K[31mChrome Headless 159.0.0.0 (Windows 10) Live shop routes hides brand selectors and department heading when browsing a brand page FAILED[39m
+	TypeError: Cannot read properties of null (reading 'textContent')
+	    at UserContext.<anonymous> (src/app/pages/shop/shop.component.spec.ts:132:77)
+	    at Generator.next (<anonymous>)
+	    at asyncGeneratorStep (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:3:1)
+	    at apply (node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js:17:1)
+	    at _ZoneDelegate.invoke (node_modules/zone.js/fesm2015/zone.js:369:28)
+	    at ProxyZoneSpec.onInvoke (node_modules/zone.js/fesm2015/zone-testing.js:2082:39)
+	    at _ZoneDelegate.invoke (node_modules/zone.js/fesm2015/zone.js:368:34)
+	    at ZoneImpl.run (node_modules/zone.js/fesm2015/zone.js:111:43)
+	    at apply (node_modules/zone.js/fesm2015/zone.js:2538:40)
+	    at _ZoneDelegate.invokeTask (node_modules/zone.js/fesm2015/zone.js:402:33)
+Chrome Headless 159.0.0.0 (Windows 10): Executed 17 of 55[31m (1 FAILED)[39m (0 secs / 3.316 secs)
+22 12 2026 22:36:00.032:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.033:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.034:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 18 of 55[31m (1 FAILED)[39m (0 secs / 3.353 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 19 of 55[31m (1 FAILED)[39m (0 secs / 3.385 secs)
+22 12 2026 22:36:00.107:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.108:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.109:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 20 of 55[31m (1 FAILED)[39m (0 secs / 3.404 secs)
+22 12 2026 22:36:00.130:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.132:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:00.163:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 21 of 55[31m (1 FAILED)[39m (0 secs / 3.779 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 22 of 55[31m (1 FAILED)[39m (0 secs / 3.939 secs)
+22 12 2026 22:36:00.675:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo-wordmark-light.png
+22 12 2026 22:36:00.675:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+22 12 2026 22:36:00.676:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 23 of 55[31m (1 FAILED)[39m (0 secs / 3.979 secs)
+22 12 2026 22:36:00.828:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 24 of 55[31m (1 FAILED)[39m (0 secs / 4.117 secs)
+22 12 2026 22:36:00.864:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.866:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.867:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:00.879:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 25 of 55[31m (1 FAILED)[39m (0 secs / 4.135 secs)
+22 12 2026 22:36:00.892:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.893:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.894:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:00.902:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 26 of 55[31m (1 FAILED)[39m (0 secs / 4.162 secs)
+22 12 2026 22:36:00.934:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 27 of 55[31m (1 FAILED)[39m (0 secs / 4.195 secs)
+22 12 2026 22:36:00.962:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.964:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:00.965:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:00.971:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 28 of 55[31m (1 FAILED)[39m (0 secs / 4.212 secs)
+22 12 2026 22:36:00.985:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:00.994:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 29 of 55[31m (1 FAILED)[39m (0 secs / 4.226 secs)
+22 12 2026 22:36:01.007:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.009:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.010:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.017:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 30 of 55[31m (1 FAILED)[39m (0 secs / 4.244 secs)
+22 12 2026 22:36:01.039:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 31 of 55[31m (1 FAILED)[39m (0 secs / 4.262 secs)
+22 12 2026 22:36:01.053:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.054:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.055:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.060:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 32 of 55[31m (1 FAILED)[39m (0 secs / 4.291 secs)
+22 12 2026 22:36:01.087:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.098:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 33 of 55[31m (1 FAILED)[39m (0 secs / 4.313 secs)
+22 12 2026 22:36:01.118:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.119:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.121:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.130:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 34 of 55[31m (1 FAILED)[39m (0 secs / 4.338 secs)
+22 12 2026 22:36:01.150:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.151:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.163:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+22 12 2026 22:36:01.191:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.192:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.193:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 35 of 55[31m (1 FAILED)[39m (0 secs / 4.39 secs)
+22 12 2026 22:36:01.220:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 36 of 55[31m (1 FAILED)[39m (0 secs / 4.405 secs)
+22 12 2026 22:36:01.229:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.231:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.233:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.239:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 37 of 55[31m (1 FAILED)[39m (0 secs / 4.427 secs)
+22 12 2026 22:36:01.263:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 38 of 55[31m (1 FAILED)[39m (0 secs / 4.444 secs)
+22 12 2026 22:36:01.278:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.279:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.280:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.286:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 39 of 55[31m (1 FAILED)[39m (0 secs / 4.476 secs)
+22 12 2026 22:36:01.313:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.315:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.318:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 40 of 55[31m (1 FAILED)[39m (0 secs / 4.493 secs)
+22 12 2026 22:36:01.331:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.342:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 41 of 55[31m (1 FAILED)[39m (0 secs / 4.517 secs)
+22 12 2026 22:36:01.363:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.365:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.367:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.372:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 42 of 55[31m (1 FAILED)[39m (0 secs / 4.531 secs)
+22 12 2026 22:36:01.393:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 43 of 55[31m (1 FAILED)[39m (0 secs / 4.544 secs)
+22 12 2026 22:36:01.402:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.403:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.405:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.407:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 44 of 55[31m (1 FAILED)[39m (0 secs / 4.551 secs)
+22 12 2026 22:36:01.416:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 45 of 55[31m (1 FAILED)[39m (0 secs / 4.561 secs)
+22 12 2026 22:36:01.423:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.425:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.426:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.430:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 46 of 55[31m (1 FAILED)[39m (0 secs / 4.593 secs)
+22 12 2026 22:36:01.476:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 47 of 55[31m (1 FAILED)[39m (0 secs / 4.623 secs)
+22 12 2026 22:36:01.499:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.500:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.501:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.510:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 48 of 55[31m (1 FAILED)[39m (0 secs / 4.646 secs)
+22 12 2026 22:36:01.530:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.531:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.532:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+22 12 2026 22:36:01.538:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 49 of 55[31m (1 FAILED)[39m (0 secs / 4.667 secs)
+22 12 2026 22:36:01.557:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.559:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.569:WARN [web-server]: 404: /_karma_webpack_/api/products/images
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 50 of 55[31m (1 FAILED)[39m (0 secs / 4.695 secs)
+22 12 2026 22:36:01.593:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+22 12 2026 22:36:01.594:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.595:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 51 of 55[31m (1 FAILED)[39m (0 secs / 4.715 secs)
+22 12 2026 22:36:01.618:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo-wordmark-light.png
+22 12 2026 22:36:01.619:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 52 of 55[31m (1 FAILED)[39m (0 secs / 4.728 secs)
+22 12 2026 22:36:01.636:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.638:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo-wordmark-light.png
+22 12 2026 22:36:01.639:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 53 of 55[31m (1 FAILED)[39m (0 secs / 4.745 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 54 of 55[31m (1 FAILED)[39m (0 secs / 4.76 secs)
+22 12 2026 22:36:01.675:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+22 12 2026 22:36:01.676:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo-wordmark-light.png
+22 12 2026 22:36:01.677:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+22 12 2026 22:36:01.678:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-dark.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 55 of 55[31m (1 FAILED)[39m (0 secs / 4.772 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 55 of 55[31m (1 FAILED)[39m (5.045 secs / 4.772 secs)
+[31mTOTAL: 1 FAILED, 54 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

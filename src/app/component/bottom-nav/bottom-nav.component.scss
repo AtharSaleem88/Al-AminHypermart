@@ -2,7 +2,7 @@
   position: fixed;
   inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 1030;
-  background: #53174D;
+  background: var(--brand-action,#6B2563);
   width: calc(100% - 24px);
   max-width: 500px;
   margin-inline: auto;
@@ -107,7 +107,7 @@
   }
 
   &__item.is-active &__badge {
-    background: #53174D;
+    background: var(--brand-action,#6B2563);
     color: #FFFFFF;
     border-color: #F89C24;
   }
@@ -137,7 +137,7 @@
   }
 
   &__item.is-active &__profile.has-user {
-    background: #53174D;
+    background: var(--brand-action,#6B2563);
     border-color: #53174D;
     color: #FFFFFF;
   }
