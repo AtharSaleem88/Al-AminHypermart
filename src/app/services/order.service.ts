@@ -31,23 +31,23 @@ export class OrderService {
   private contactKey(email:string,phone:string) { return email.trim().toLowerCase()+'|'+phone.trim(); }
   isGuestVerified(email:string,phone:string):boolean { return !!this.guestToken && this.verifiedContact()===this.contactKey(email,phone) && Date.now()<this.guestExpires; }
   private guestExpires=0;
-  sendGuestOtp(email:string,phone:string):Promise<OtpChallenge> { return this.account.authenticatedRequest('Checkout/SendOtp',{email,phone}); }
+  sendGuestOtp(email:string,phone:string):Promise<OtpChallenge> { return this.account.authenticatedRequest('checkout/send-otp',{email,phone}); }
   async verifyGuest(email:string,phone:string,code:string):Promise<void> {
-    const result=await this.account.authenticatedRequest<{token:string;expiresAt:string}>('Checkout/Verify',{email,phone,code});
+    const result=await this.account.authenticatedRequest<{token:string;expiresAt:string}>('checkout/verify',{email,phone,code});
     this.guestToken=result.token; this.guestExpires=Date.parse(result.expiresAt); this.verifiedContact.set(this.contactKey(email,phone));
   }
   private request(details:CheckoutContact,items:CartItem[],key:string,total=0) {
     return {...details,clientPlatform:'web',email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
   }
-  review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('Checkout/Review',this.request(details,items,key)); }
+  review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('checkout/review',this.request(details,items,key)); }
   async place(details:CheckoutContact,items:CartItem[],key:string,total:number):Promise<OrderReceipt> {
     const request=this.request(details,items,key,total);
     let order:OrderReceipt;
-    try {order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',request);}
+    try {order=await this.account.authenticatedRequest<OrderReceipt>('checkout/place',request);}
     catch(error) {
       if(!(error instanceof CustomerApiError) || error.status!==0)throw error;
       // The server may have committed before the connection failed. Reuse the exact key/body.
-      try {order=await this.account.authenticatedRequest<OrderReceipt>('Checkout/Place',request);}
+      try {order=await this.account.authenticatedRequest<OrderReceipt>('checkout/place',request);}
       catch(retryError) {
         if(retryError instanceof CustomerApiError && retryError.status===0)throw new Error('We could not confirm the order response. Your basket is saved. Retry to recover the same order, or check your order history before starting a new checkout.');
         throw retryError;
@@ -62,7 +62,7 @@ export class OrderService {
     if(!force && this.historyCustomer()===id && !this.historyError())return Promise.resolve();
     const revision=++this.historyRevision;
     this.historyRequestCustomer=id;this.historyLoading.set(true);this.historyError.set('');
-    this.historyRequest=this.account.authenticatedRequest<OrderReceipt[]>('Checkout/Orders',undefined,'GET')
+    this.historyRequest=this.account.authenticatedRequest<OrderReceipt[]>('customers/me/orders',undefined,'GET')
       .then(rows=>{if(revision===this.historyRevision && this.account.user()?.id===id){this.history.set(rows);this.historyCustomer.set(id);}})
       .catch(error=>{if(revision===this.historyRevision && this.account.user()?.id===id)this.historyError.set(error instanceof Error?error.message:'Unable to load orders. Please try again.');})
       .finally(()=>{if(revision===this.historyRevision){this.historyLoading.set(false);this.historyRequest=undefined;}});

@@ -199,7 +199,7 @@ export class CartService {
     const ids=this.items().map(i=>i.id).filter(id=>/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)).slice(0,100);
     const key=[...ids].sort().join(',');
     if(!ids.length || (key===this.imageKey && Date.now()-this.imageUpdatedAt<60000))return Promise.resolve();
-    this.imageRequest=this.api.request<Record<string,string>>('ProductImages',{ids},undefined,'POST','Storefront').then(urls=>{
+    this.imageRequest=this.api.request<Record<string,string>>('products/images',{ids}).then(urls=>{
       this._items.update(items=>items.map(item=>urls[item.id]?{...item,image:urls[item.id]}:item));
       this.imageKey=key;this.imageUpdatedAt=Date.now();this.persistItems();
     }).catch(()=>{/* Keep saved images and the basket usable when offline. */}).finally(()=>this.imageRequest=undefined);

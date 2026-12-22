@@ -20,7 +20,7 @@ describe('Customer API authentication', () => {
     api.request.and.resolveTo(session());
     const account = TestBed.inject(AccountService);
     await account.login(' Shopper@example.test ', 'Password-123!');
-    expect(api.request).toHaveBeenCalledWith('Login', { email: user.email, password: 'Password-123!' });
+    expect(api.request).toHaveBeenCalledWith('customers/auth/login', { email: user.email, password: 'Password-123!' });
     expect(account.user()).toEqual(user);
     const storage = sessionStorage.getItem(key)!;
     expect(storage).toContain('server-token'); expect(storage).not.toContain('Password-123!'); expect(storage).not.toContain(user.email);
@@ -32,7 +32,7 @@ describe('Customer API authentication', () => {
     expect(api.request).not.toHaveBeenCalled();
     api.request.and.resolveTo(session());
     await account.register('Shopper', user.email, 'Password-123!', '123456');
-    expect(api.request).toHaveBeenCalledWith('Register', { name: 'Shopper', email: user.email, password: 'Password-123!', otp: '123456',phone:'' });
+    expect(api.request).toHaveBeenCalledWith('customers/auth/register', { name: 'Shopper', email: user.email, password: 'Password-123!', otp: '123456',phone:'' });
     expect(account.user()?.id).toBe(user.id);
   });
   it('never signs in when the API rejects the credentials', async () => {
@@ -47,7 +47,7 @@ describe('Customer API authentication', () => {
     const account = TestBed.inject(AccountService);
     const fixture = TestBed.createComponent(SessionHost); fixture.detectChanges();
     await fixture.whenStable();
-    expect(api.request).toHaveBeenCalledWith('Me', undefined, 'saved-token', 'GET');
+    expect(api.request).toHaveBeenCalledWith('customers/me', undefined, 'saved-token', 'GET');
     expect(account.user()).toEqual(user); expect(account.ready()).toBeTrue();
     fixture.destroy();
   });
@@ -63,7 +63,7 @@ describe('Customer API authentication', () => {
     await account.login(user.email, 'Password-123!');
     const { id, ...details } = { ...user, address: 'Test address' };
     api.request.and.resolveTo({ id, ...details }); await account.update(details);
-    expect(api.request).toHaveBeenCalledWith('Me', details, 'server-token', 'PUT');
+    expect(api.request).toHaveBeenCalledWith('customers/me', details, 'server-token', 'PUT');
     expect(account.user()?.address).toBe('Test address');
     api.request.and.rejectWith(new CustomerApiError('Expired', 401));
     await expectAsync(account.update(details)).toBeRejected(); expect(account.user()).toBeNull();

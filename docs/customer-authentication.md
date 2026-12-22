@@ -12,17 +12,17 @@ The verification session started during implementation uses API port 5099 and fr
 
 ## API contracts
 
-All routes are under `/api/CustomerAuth`, use JSON, and select the Al-Amin store server-side. Existing `/api/Account` routes for the portal remain available.
+All routes below are relative to `/api`, use JSON, and select the Al-Amin store server-side. The backend's `docs/api-endpoints.md` lists every endpoint.
 
 | Method | Route | Request | Result |
 | --- | --- | --- | --- |
-| POST | SendOtp | name, email, password | expiresAt, serverTime, expiresInSeconds |
-| POST | Register | name, email, password, otp | user, accessToken, expires |
-| POST | Login | email, password | user, accessToken, expires |
-| GET | Me | Bearer token | current customer profile |
-| PUT | Me | Bearer token; name, email, phone, address, city | saved customer profile |
-| POST | ForgotPassword | email | generic reset-email confirmation |
-| POST | ResetPassword | email, token, newPassword | reset confirmation |
+| POST | customers/auth/send-otp | name, email, password | expiresAt, serverTime, expiresInSeconds |
+| POST | customers/auth/register | name, email, password, otp | user, accessToken, expires |
+| POST | customers/auth/login | email, password | user, accessToken, expires |
+| GET | customers/me | Bearer token | current customer profile |
+| PUT | customers/me | Bearer token; name, email, phone, address, city | saved customer profile |
+| POST | customers/auth/forgot-password | email | generic reset-email confirmation |
+| POST | customers/auth/reset-password | email, token, newPassword | reset confirmation |
 
 SendOtp validates the registration details against the backend password policy before sending a code. OTPs expire exactly 60 seconds after issuance, allow five incorrect attempts, cannot be reused, and have a 60-second resend cooldown. OTP challenges are hashed and scoped by store and email. Register consumes the code directly and creates only a customer account. Legacy two-step OTP callers remain supported.
 
@@ -34,7 +34,7 @@ Profile updates derive ownership from the JWT. Address and city use the existing
 
 Deploy the backend changes before the customer app. In the backend, set `CustomerAuth:ResetPasswordUrl` to the customer reset page for the deployed environment. Defaults: `http://localhost:4200/reset-password` in Development and `https://al-aminhypermart.com/reset-password` otherwise. The emailed link URL-encodes the email and Identity reset token.
 
-The Angular app uses same-origin `/api`, matching the portal. The SSR server forwards `/api/CustomerAuth/*` to `CUSTOMER_API_ORIGIN` (default `https://api.al-aminhmb.com`). Set that environment variable to the deployed API origin if different. A static/IIS deployment must route `/api/CustomerAuth/*` to the backend before its SPA fallback. Proxying preserves JSON errors and does not forward browser cookies.
+The Angular app uses same-origin `/api`, matching the portal. The SSR server forwards the customer, checkout, catalogue and landing section routes to `CUSTOMER_API_ORIGIN` (default `https://api.al-aminhmb.com`). Set that environment variable to the deployed API origin if different. A static/IIS deployment must route `/api/*` to the backend before its SPA fallback. Proxying preserves JSON errors and does not forward browser cookies.
 
 OTPs currently use the backend's shared in-process memory cache. Deploy to one API process, use sticky routing, or replace that cache with a distributed challenge store before load-balancing across API instances. Codes are lost on API restart; requesting a new code recovers the flow.
 
@@ -46,15 +46,15 @@ Frontend tests cover credential rejection, token storage/restoration/expiry, OTP
 
 ## Live customer categories
 
-Customer category navigation now loads `GET /api/Storefront/Categories`. The home category section, category popup, header menu, categories page and shop rail share this request. Names, images, counts and child departments come from the backend; failed requests show retry states instead of sample categories.
+Customer category navigation now loads `GET /api/categories/tree`. The home category section, category popup, header menu, categories page and shop rail share this request. Names, images, counts and child departments come from the backend; failed requests show retry states instead of sample categories.
 
-Category links use backend GUIDs. Child links use `category` and `subcategory` query parameters. The shop calls the paged `GET /api/Storefront/Products` endpoint with category, child department, brand, price, search, offers, sorting and pagination. Product detail uses `GET /api/Storefront/Products/{id}`. These read endpoints return active, priced products and active categories/departments only.
+Category links use backend GUIDs. Child links use `category` and `subcategory` query parameters. The shop calls the paged `GET /api/products/search` endpoint (its filters are named `categoryId`, `departmentId`, `query`, `minPrice` and `maxPrice`) with category, child department, brand, price, search, offers, sorting and pagination. Product detail uses `GET /api/products/{productId}/details`. These read endpoints return active, priced products and active categories/departments only.
 
-The development proxy forwards `/api` to port 5099. Production SSR forwards both `/api/CustomerAuth` and `/api/Storefront` to `CUSTOMER_API_ORIGIN`; deploy the updated backend with the frontend. Existing promotional landing product collections remain separate from this category integration.
+The development proxy forwards `/api` to port 5099. Production SSR forwards the customer and catalogue routes to `CUSTOMER_API_ORIGIN`; deploy the updated backend with the frontend. Existing promotional landing product collections remain separate from this category integration.
 
 ## Homepage collections
 
-The homepage preserves the original banner sequence and two fixed collections, **Price Drops** and **Al-Amin Own Products**. Admin-configured product sections retain their API order within that layout: the first two occupy the earlier product-row positions, and remaining rows follow the Al-Amin poster collection. The fixed collections request `/api/Storefront/Products` with `offers=true` and `brand=AL AMIN`, respectively, limited to ten products. Configured collections use the existing public `/api/landing-page/sections?productsPerSection=10` endpoint. Names, selected categories/departments, product order, prices, promotional prices, images and inventory come from the API. Each collection contains up to ten available records in a horizontal product row; desktop shows six cards at once and smaller screens retain responsive sizing. Empty or failed collections remain honest empty/retry states rather than substituting demo products.
+The homepage preserves the original banner sequence and two fixed collections, **Price Drops** and **Al-Amin Own Products**. Admin-configured product sections retain their API order within that layout: the first two occupy the earlier product-row positions, and remaining rows follow the Al-Amin poster collection. The fixed collections request `/api/products/search` with `offers=true` and `brand=AL AMIN`, respectively, limited to ten products. Configured collections use the existing public `/api/landing-page/sections?productsPerSection=10` endpoint. Names, selected categories/departments, product order, prices, promotional prices, images and inventory come from the API. Each collection contains up to ten available records in a horizontal product row; desktop shows six cards at once and smaller screens retain responsive sizing. Empty or failed collections remain honest empty/retry states rather than substituting demo products.
 
 Static demo product rows were replaced by live collections. The hero, live category navigation, four-card promotional collection stack, bakery/baby banners, offer banners, Al-Amin poster, brand rail and app banner are preserved in their previous sequence. The own-products rail displays five desktop product cards beside its poster; full-width product rows display six. The SSR proxy now forwards the public landing sections route as well. Deploy the frontend and updated Storefront controller together; the discount query aggregates promotions once before joining products to avoid repeated per-product aggregate subqueries. Product images remain backend-provided and have not been edited.
 
@@ -62,13 +62,13 @@ Static demo product rows were replaced by live collections. The hero, live categ
 
 Signup now requires a mobile number in both SendOtp and Register. The confirmed profile returns the saved number through Me; checkout fills email, phone, address and city from that customer profile. Sign in preserves a safe internal return URL and resets scroll to the top. Checkout sign-in returns directly to /checkout at the top, with the basket drawer closed. Guest choice stays on checkout and remembers the choice. The drawer cannot reopen on a checkout return, even when an older URL contains a basket flag. Ordinary routing closes the drawer.
 
-The same-origin CustomerAuth scope includes these endpoints:
+Checkout uses these endpoints under `/api`:
 
-- POST `Checkout/SendOtp`: guest email + phone; returns the server expiry deadline (60 seconds).
-- POST `Checkout/Verify`: email + phone + six-digit code. Returns a protected, purpose-specific guest checkout token valid for 30 minutes. A guest contact has no login and cannot access registered account history. Changing email/phone requires verification again. Guest OTPs are isolated from signup OTPs.
-- POST `Checkout/Review`: authenticated customer token or verified guest token, delivery contact, product IDs + quantities. Server validates active inventory, stock, the Rs. 3,000 minimum, current promotions and configured delivery/bag fees. No prices from the client are used.
-- POST `Checkout/Place`: same contact/items, stable UUID checkout key and reviewed expected total. Revalidates availability and prices; creates the order using the existing idempotent OrderService. Only a successful server receipt clears the basket. Cash on delivery only.
-- GET `Checkout/Orders`: authenticated customer history, scoped to the JWT owner; no browser demo receipts. Reorder reloads current prices/availability before adding products.
+- POST `checkout/send-otp`: guest email + phone; returns the server expiry deadline (60 seconds).
+- POST `checkout/verify`: email + phone + six-digit code. Returns a protected, purpose-specific guest checkout token valid for 30 minutes. A guest contact has no login and cannot access registered account history. Changing email/phone requires verification again. Guest OTPs are isolated from signup OTPs.
+- POST `checkout/review`: authenticated customer token or verified guest token, delivery contact, product IDs + quantities. Server validates active inventory, stock, the Rs. 3,000 minimum, current promotions and configured delivery/bag fees. No prices from the client are used.
+- POST `checkout/place`: same contact/items, stable UUID checkout key and reviewed expected total. Revalidates availability and prices; creates the order using the existing idempotent OrderService. Only a successful server receipt clears the basket. Cash on delivery only.
+- GET `customers/me/orders`: authenticated customer history, scoped to the JWT owner; no browser demo receipts. Reorder reloads current prices/availability before adding products.
 
 No migrations are needed: guest contacts use the existing Customer table with null UserId. Order creation uses the existing Order, OrderLine and DeliveryConfirmation tables. Deploy the backend before the frontend. Guest grants require a consistent ASP.NET Data Protection key ring across API instances; OTP cache limitations above still apply.
 
@@ -77,4 +77,4 @@ Checkout uses a single delivery/payment page with a Place order action; there is
 
 New orders receive a public OrderNo in AL-yyMMdd-NNNN format, allocated in the checkout transaction under a SQL application lock. Receipt/history return orderNo (reference remains a compatibility alias). Customer pages and portal notifications never fall back to displaying internal IDs. Previously saved order numbers are retained.
 
-Product imagery: storefront, checkout quotes, placed receipts, order history and portal order lines share ProductImageResolver. Primary media/CDN paths are preferred when enabled, followed by the stored product URL and legacy code-based files. Customer product cards, details, basket, checkout, alternatives and history share a one-time broken-image fallback. Saved basket image URLs refresh in one batched Storefront/ProductImages request; quantities and pricing remain unchanged.
+Product imagery: storefront, checkout quotes, placed receipts, order history and portal order lines share ProductImageResolver. Primary media/CDN paths are preferred when enabled, followed by the stored product URL and legacy code-based files. Customer product cards, details, basket, checkout, alternatives and history share a one-time broken-image fallback. Saved basket image URLs refresh in one batched `POST /api/products/images` request; quantities and pricing remain unchanged.

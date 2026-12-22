@@ -29,7 +29,7 @@ export class LandingPageService {
  async loadSections():Promise<void> {
   if(this.sectionsLoading())return;this.sectionsLoading.set(true);this.sectionsError.set('');
   try {
-   const rows=await this.api.request<LandingSectionDto[]>('sections?productsPerSection=10',undefined,undefined,'GET','landing-page');
+   const rows=await this.api.request<LandingSectionDto[]>('landing-page/sections?productsPerSection=10',undefined,undefined,'GET');
    this.sections.set(rows.map((section,index)=>({key:section.categoryId+':'+(section.subcategoryId ?? '')+':'+index,title:section.title,categoryId:section.categoryId,subcategoryId:section.subcategoryId ?? undefined,query:{category:section.categoryId,...(section.subcategoryId?{subcategory:section.subcategoryId}:{})},products:section.products.filter(p=>p.isActive && Number(p.price)>0).slice(0,10).map(p=>this.mapProduct(p))})));
    registerLiveProducts(this.sections().flatMap(s=>s.products));
   }catch(e){this.sectionsError.set(this.message(e));}finally{this.sectionsLoading.set(false);}

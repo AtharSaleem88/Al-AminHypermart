@@ -10,14 +10,14 @@ export class CustomerApiError extends Error {
 export class CustomerApiService {
   private readonly baseUrl = inject(CUSTOMER_API_BASE_URL);
   private readonly loading = inject(RequestLoadingService);
-  async request<T>(action: string, body?: object, token?: string, method = 'POST', scope: 'CustomerAuth' | 'Storefront' | 'landing-page' = 'CustomerAuth', signal?: AbortSignal): Promise<T> {
+  async request<T>(path: string, body?: object, token?: string, method = 'POST', signal?: AbortSignal): Promise<T> {
     const finish=this.loading.begin();
     try {
     let response: Response;
     try {
-      response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/${scope}/${action}`, {
+      response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/${path}`, {
         method, headers: { 'Content-Type': 'application/json', 'X-Client-Db': 'ALAmin', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        ...(body ? { body: JSON.stringify(body) } : {}), credentials: 'omit', cache: 'no-store', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(action==='Checkout/Place'?60000:20000)]) : AbortSignal.timeout(action==='Checkout/Place'?60000:20000),
+        ...(body ? { body: JSON.stringify(body) } : {}), credentials: 'omit', cache: 'no-store', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(path==='checkout/place'?60000:20000)]) : AbortSignal.timeout(path==='checkout/place'?60000:20000),
       });
     } catch { throw new CustomerApiError('Could not connect to Al-Amin. Please check your connection and try again.', 0); }
     const data = await response.json().catch(() => null);

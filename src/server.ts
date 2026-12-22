@@ -19,7 +19,12 @@ const customerApiOrigin = new URL(process.env['CUSTOMER_API_ORIGIN'] || 'https:/
 if (customerApiOrigin.protocol !== 'https:' && !(customerApiOrigin.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(customerApiOrigin.hostname))) {
   throw new Error('CUSTOMER_API_ORIGIN must be HTTPS or a loopback development API.');
 }
-app.use(['/api/CustomerAuth', '/api/Storefront', '/api/landing-page/sections'], express.json({ limit: '32kb' }), async (req, res) => {
+app.use([
+  '/api/customers/auth', '/api/customers/me', '/api/checkout',
+  '/api/categories/tree', '/api/categories/:categoryId/details',
+  '/api/products/search', '/api/products/images', '/api/products/:productId/details',
+  '/api/landing-page/sections',
+], express.json({ limit: '32kb' }), async (req, res) => {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Client-Db': 'ALAmin' };
     if (req.headers.authorization) headers['Authorization'] = req.headers.authorization;

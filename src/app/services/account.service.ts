@@ -30,30 +30,30 @@ export class AccountService {
       if (typeof saved.accessToken !== 'string' || !Number.isFinite(Date.parse(saved.expires)) || Date.parse(saved.expires) <= Date.now()) {
         this.logout(); return;
       }
-      const profile = await this.api.request<AccountProfile>('Me', undefined, saved.accessToken, 'GET');
+      const profile = await this.api.request<AccountProfile>('customers/me', undefined, saved.accessToken, 'GET');
       if (revision === this.revision) this.accept({ ...saved, user: profile });
     } catch { if (revision === this.revision) this.logout(); }
     finally { this.ready.set(true); }
   }
-  async authenticatedRequest<T>(action:string, body?:object, method='POST'): Promise<T> {
-    try { return await this.api.request<T>(action,body,this.token || undefined,method); }
+  async authenticatedRequest<T>(path:string, body?:object, method='POST'): Promise<T> {
+    try { return await this.api.request<T>(path,body,this.token || undefined,method); }
     catch(error) { if(this.token && error instanceof CustomerApiError && error.status===401)this.logout();throw error; }
   }
-  sendOtp(email: string, name: string, password: string, phone=''): Promise<OtpChallenge> { return this.api.request('SendOtp', { email: this.email(email), name: name.trim(), password,phone }); }
+  sendOtp(email: string, name: string, password: string, phone=''): Promise<OtpChallenge> { return this.api.request('customers/auth/send-otp', { email: this.email(email), name: name.trim(), password,phone }); }
   async register(name: string, email: string, password: string, otp: string, phone=''): Promise<void> {
     if (!name.trim() || password.length < 8 || !/^\d{6}$/.test(otp)) throw new Error('Enter your name, a valid password and the six-digit verification code.');
-    const session = await this.api.request<CustomerSession>('Register', { name: name.trim(), email: this.email(email), password, otp,phone });
+    const session = await this.api.request<CustomerSession>('customers/auth/register', { name: name.trim(), email: this.email(email), password, otp,phone });
     this.accept(session);
   }
   async login(email: string, password: string): Promise<void> {
     if (!password) throw new Error('Enter your password.');
-    const session = await this.api.request<CustomerSession>('Login', { email: this.email(email), password });
+    const session = await this.api.request<CustomerSession>('customers/auth/login', { email: this.email(email), password });
     this.accept(session);
   }
   async update(details: Omit<AccountProfile, 'id'>): Promise<void> {
     if (!this.user() || !this.token) throw new Error('Please sign in to update your details.');
     try {
-      const user = await this.api.request<AccountProfile>('Me', { ...details, name: details.name.trim(), email: this.email(details.email) }, this.token, 'PUT');
+      const user = await this.api.request<AccountProfile>('customers/me', { ...details, name: details.name.trim(), email: this.email(details.email) }, this.token, 'PUT');
       this.user.set(user);
     } catch (error) {
       if (error instanceof CustomerApiError && error.status === 401) this.logout();
