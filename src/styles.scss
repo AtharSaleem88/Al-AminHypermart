@@ -1370,7 +1370,7 @@ a[href="#featureSection"],
 
 /* Promotional Social Showcase (Instagram Poster Cards on Brand Palette) */
 .promotional-social-showcase {
-    background-color: #9F85BD;
+    background-color: #D2D2D2;
     border-radius: 24px;
     padding: 28px;
     box-shadow: 0 14px 34px rgba(41, 14, 40, 0.08);
@@ -1447,6 +1447,7 @@ a[href="#featureSection"],
     }
 
     &__poster {
+        container-type: inline-size;
         border-radius: 16px;
         overflow: hidden;
         background-color: #53174D;
@@ -1474,20 +1475,25 @@ a[href="#featureSection"],
 
     &__banner {
         background-color: #53174D;
-        padding: 8px 12px;
+        padding: 8px 10px 8px 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         flex: 0 0 auto;
         color: #FFFFFF;
     }
 
     &__description {
         margin: 0;
+        min-width: 0;
         font-size: 12px;
+        /* Scales with the card so the description always stays on one line. */
+        font-size: clamp(9.5px, 4.25cqi, 15px);
         font-weight: 600;
         line-height: 1.35;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
     }
     &__cta {
         flex-shrink: 0;
@@ -1498,7 +1504,7 @@ a[href="#featureSection"],
         color: #290E28 !important;
         font-size: 11.5px;
         font-weight: 800;
-        padding: 7px 12px;
+        padding: 7px 10px;
         border-radius: 999px;
         white-space: nowrap;
         flex-shrink: 0;

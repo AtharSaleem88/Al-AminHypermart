@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { CustomerApiService } from './customer-api.service';
+import { CustomerApiService, loadErrorMessage } from './customer-api.service';
 import { CatalogProduct, registerLiveProducts } from '../data/catalog';
+/** The catalogue stores imported goods under two brand names. */
+export const IMPORTED_BRANDS = ['Imported', 'IMPORT'];
 export interface StoreCategory { id: string; name: string; image: string; productCount: number; subcategories: StoreCategory[]; }
 export function departmentImageUrl(department:{name:string;image?:string|null}):string {
  return department.image && !department.image.includes('/no-image.') ? department.image : 'https://images.al-aminhypermart.com/Department/'+encodeURIComponent(department.name.trim())+'.png';
@@ -23,7 +25,7 @@ export class StorefrontService {
   if(this.loaded) return Promise.resolve();
   if(this.pending) return this.pending;
   this.loading.set(true); this.error.set('');
-  this.pending = this.api.request<StoreCategory[]>('categories/tree', undefined, undefined, 'GET').then(rows => { this.categories.set(rows); this.loaded=true; }).catch(e => this.error.set(e.message)).finally(() => {this.loading.set(false);this.pending=undefined;});
+  this.pending = this.api.request<StoreCategory[]>('categories/tree', undefined, undefined, 'GET').then(rows => { this.categories.set(rows); this.loaded=true; }).catch(e => this.error.set(loadErrorMessage(e))).finally(() => {this.loading.set(false);this.pending=undefined;});
   return this.pending;
  }
  categoryId(alias:string): string | null {

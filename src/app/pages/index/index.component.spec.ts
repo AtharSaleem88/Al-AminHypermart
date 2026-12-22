@@ -24,6 +24,7 @@ describe('Home category carousel rendering',()=>{
   const fixture=TestBed.createComponent(IndexComponent);fixture.componentInstance.slideConfig.autoplay=false;fixture.componentInstance.featureSlideConfig.autoplay=false;fixture.detectChanges();
   const appStore=fixture.nativeElement.querySelector('.app-download a[href="https://apps.apple.com/ph/app/al-amin-hyper-mart/id6762094958"]');
   const googlePlay=fixture.nativeElement.querySelector('.app-download a[href="https://play.google.com/store/apps/details?id=com.alaminhypermart"]');
+  const imported=fixture.nativeElement.querySelectorAll('.promo-social-card')[3].querySelector('.promo-social-card__cta').getAttribute('href');expect(decodeURIComponent(imported)).toBe('/shop?brand=Imported,IMPORT');
   expect(appStore).not.toBeNull();expect(googlePlay).not.toBeNull();
   expect(appStore.getAttribute('rel')).toContain('noopener');expect(googlePlay.getAttribute('target')).toBe('_blank');
   expect(fixture.nativeElement.querySelector('.app-download__phones').getAttribute('src')).toBe('assets/images/thumbs/app-ios-android-phones.png');

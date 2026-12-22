@@ -1,8 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { CartItem } from './cart.service';
 import { AccountService, OtpChallenge } from './account.service';
-import { CustomerApiError } from './customer-api.service';
-export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; paymentMethod?:string|number; }
+import { CustomerApiError, loadErrorMessage } from './customer-api.service';
+export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; discountAmount?:number; paymentMethod?:string|number; }
 export function orderPaymentLabel(method:OrderReceipt['paymentMethod']):string {
   switch(String(method ?? '').toLowerCase()) {
     case '1': case 'cashondelivery': return 'Cash on delivery';
@@ -11,9 +11,12 @@ export function orderPaymentLabel(method:OrderReceipt['paymentMethod']):string {
     default: return 'Not specified';
   }
 }
-export interface CheckoutContact { email:string;phone:string;address:string;notes:string; }
+/** Shown before the server quote arrives; the backend sets the amount actually charged (Checkout:BagFee, default 55). */
+export const BAG_FEE=55;
+export interface CheckoutContact { name:string;email:string;phone:string;address:string;notes:string;couponCode?:string; }
 export interface CheckoutDraft extends CheckoutContact {apartment:string;payment:string;}
-export interface CheckoutQuote { items:CartItem[];total:number;subtotal:number;deliveryFee:number;bagFee:number; }
+export interface CheckoutQuote { items:CartItem[];total:number;subtotal:number;deliveryFee:number;bagFee:number;discountAmount?:number; }
+export interface CouponCheck { isValid:boolean;message:string;discountAmount:number;coupanType?:string; }
 @Injectable({providedIn:'root'})
 export class OrderService {
   readonly guestCheckoutChosen=signal(false);
@@ -37,8 +40,9 @@ export class OrderService {
     this.guestToken=result.token; this.guestExpires=Date.parse(result.expiresAt); this.verifiedContact.set(this.contactKey(email,phone));
   }
   private request(details:CheckoutContact,items:CartItem[],key:string,total=0) {
-    return {...details,clientPlatform:'web',email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
+    return {...details,clientPlatform:'web',name:details.name.trim(),email:details.email.trim().toLowerCase(),phone:details.phone.trim(),guestToken:this.account.user()?undefined:this.guestToken,key,expectedTotal:total,items:items.map(i=>({id:i.id,quantity:i.quantity}))};
   }
+  validateCoupon(code:string,orderTotal:number):Promise<CouponCheck> { return this.account.authenticatedRequest('coupons/validate',{code,orderTotal}); }
   review(details:CheckoutContact,items:CartItem[],key:string):Promise<CheckoutQuote> { return this.account.authenticatedRequest('checkout/review',this.request(details,items,key)); }
   async place(details:CheckoutContact,items:CartItem[],key:string,total:number):Promise<OrderReceipt> {
     const request=this.request(details,items,key,total);
@@ -64,7 +68,7 @@ export class OrderService {
     this.historyRequestCustomer=id;this.historyLoading.set(true);this.historyError.set('');
     this.historyRequest=this.account.authenticatedRequest<OrderReceipt[]>('customers/me/orders',undefined,'GET')
       .then(rows=>{if(revision===this.historyRevision && this.account.user()?.id===id){this.history.set(rows);this.historyCustomer.set(id);}})
-      .catch(error=>{if(revision===this.historyRevision && this.account.user()?.id===id)this.historyError.set(error instanceof Error?error.message:'Unable to load orders. Please try again.');})
+      .catch(error=>{if(revision===this.historyRevision && this.account.user()?.id===id)this.historyError.set(loadErrorMessage(error));})
       .finally(()=>{if(revision===this.historyRevision){this.historyLoading.set(false);this.historyRequest=undefined;}});
     return this.historyRequest;
   }

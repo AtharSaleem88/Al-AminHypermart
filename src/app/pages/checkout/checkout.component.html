@@ -18,7 +18,7 @@
             </article>
           }
         </section>
-        <div class="order-confirmation__receipt"><div><span>Order number</span><strong>{{ order.orderNo || order.reference || 'Number unavailable' }}</strong></div><div><span>Items total</span><strong>{{ cartService.formatRs(order.total) }}</strong></div><div><span>Payment preference</span><strong>Cash on delivery</strong></div></div>
+        <div class="order-confirmation__receipt"><div><span>Order number</span><strong>{{ order.orderNo || order.reference || 'Number unavailable' }}</strong></div>@if (order.bagFee) {<div><span>Bag fee</span><strong>{{ cartService.formatRs(order.bagFee) }}</strong></div>}@if (order.discountAmount) {<div><span>Promo discount</span><strong>− {{ cartService.formatRs(order.discountAmount) }}</strong></div>}<div><span>Order total</span><strong>{{ cartService.formatRs(order.total) }}</strong></div><div><span>Payment preference</span><strong>Cash on delivery</strong></div></div>
         <div class="order-confirmation__actions"><a routerLink="/shop" class="checkout-primary">Continue shopping <i class="ph ph-arrow-right" aria-hidden="true"></i></a>@if (account.user()) { <a routerLink="/account/orders" class="checkout-secondary">View my orders</a> } @else { <a routerLink="/" class="checkout-secondary">Back to home</a> }</div>
       </section>
     } @else if (!cartService.items().length) {
@@ -30,7 +30,9 @@
       <div class="checkout-layout">
         <form id="checkout-form" class="delivery-form" [formGroup]="form" (ngSubmit)="submitOrder()" novalidate>
           <section class="checkout-panel" aria-labelledby="contact-title"><div class="panel-heading"><span class="step-number">1</span><div><h2 id="contact-title">Your contact details</h2></div></div>
+            @if (!account.user()) { <p class="guest-sign-in">Already have an account? <a routerLink="/login" [queryParams]="{returnTo:'/checkout'}" (click)="rememberGuestDetails()">Sign in</a> to fill in your saved details.</p> }
             <div class="field-grid">
+              <div class="checkout-field field-full"><label for="full-name">Full name <span aria-hidden="true">*</span></label><input id="full-name" autocomplete="name" placeholder="Your full name" maxlength="100" formControlName="name" [readOnly]="!!account.user()?.name" [attr.aria-invalid]="invalid('name')" aria-required="true" aria-describedby="name-error" />@if (invalid('name')) { <small id="name-error" class="field-error">Enter your full name.</small> }</div>
               <div class="checkout-field"><label for="phone">Mobile number <span aria-hidden="true">*</span></label><input id="phone" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX" formControlName="phone" [attr.aria-invalid]="invalid('phone')" aria-required="true" aria-describedby="phone-error" />@if (invalid('phone')) { <small id="phone-error" class="field-error">Enter a valid mobile number.</small> }</div>
               <div class="checkout-field"><label for="email">Email address <span aria-hidden="true">*</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" formControlName="email" [readOnly]="!!account.user()" [attr.aria-invalid]="invalid('email')" aria-required="true" aria-describedby="email-error" />@if (invalid('email')) { <small id="email-error" class="field-error">Enter a valid email address.</small> }</div>
             </div>
@@ -39,7 +41,6 @@
           <section class="checkout-panel" aria-labelledby="delivery-title"><div class="panel-heading"><span class="step-number">2</span><div><h2 id="delivery-title">Where should we deliver?</h2></div></div>
             <div class="field-grid">
               <div class="checkout-field field-full"><label for="street-address">Street address <span aria-hidden="true">*</span></label><input id="street-address" autocomplete="address-line1" placeholder="House number, street and area" formControlName="address" [attr.aria-invalid]="invalid('address')" aria-required="true" aria-describedby="address-error" />@if (invalid('address')) { <small id="address-error" class="field-error">Enter your delivery address.</small> }</div>
-              <div class="checkout-field field-full"><label for="apartment">Apartment, floor or landmark <small>(optional)</small></label><input id="apartment" autocomplete="address-line2" formControlName="apartment" /></div>
               <div class="checkout-field field-full"><label for="delivery-notes">Delivery notes <small>(optional)</small></label><textarea id="delivery-notes" rows="3" formControlName="notes" placeholder="Anything that will help us find your door?"></textarea></div>
             </div>
           </section>
@@ -49,11 +50,20 @@
         </form>
         <aside class="checkout-summary" aria-labelledby="order-title">
           <div class="summary-heading"><h2 id="order-title">Your basket</h2><button type="button" (click)="cartService.openDrawer()">Edit</button></div><span class="summary-count">{{ cartService.itemCount() }} items, picked by you.</span>
-          <div class="checkout-order-items">@for (item of (reviewReady ? reviewItems : cartService.items()); track item.id) { <article class="checkout-order-item"><img [appProductImage]="item.image" [alt]="item.name" /><div><h3>{{ item.name }}</h3><span>Qty {{ item.quantity }}</span></div><strong>{{ cartService.formatRs(item.unitPrice * item.quantity) }}</strong></article> }</div>
+          <div class="checkout-order-items">@for (item of (quoteCurrent ? reviewItems : cartService.items()); track item.id) { <article class="checkout-order-item"><img [appProductImage]="item.image" [alt]="item.name" /><div><h3>{{ item.name }}</h3><span>Qty {{ item.quantity }}</span></div><strong>{{ cartService.formatRs(item.unitPrice * item.quantity) }}</strong></article> }</div>
           <div class="checkout-progress"><app-min-order-progress [compact]="true" /></div>
-          <div class="summary-line"><span>Subtotal</span><strong>{{ cartService.formatRs(reviewReady ? reviewSubtotal : cartService.subtotal()) }}</strong></div>@if (reviewReady && reviewDelivery) { <div class="summary-line"><span>Delivery fee</span><strong>{{ cartService.formatRs(reviewDelivery) }}</strong></div> }@if (reviewReady && reviewBag) { <div class="summary-line"><span>Bag fee</span><strong>{{ cartService.formatRs(reviewBag) }}</strong></div> }
-          <div class="summary-total"><span>Total</span><strong>{{ cartService.formatRs(reviewReady ? reviewTotal : cartService.subtotal()) }}</strong></div>
-          <button type="submit" form="checkout-form" class="checkout-primary" [disabled]="placingOrder || reviewing || otpBusy() || !cartService.isMinimumMet()">{{ placingOrder ? 'Placing order…' : reviewing ? 'Checking your order…' : requiresGuestVerification ? 'Verify email & continue' : 'Place order · ' + cartService.formatRs(reviewReady ? reviewTotal : cartService.subtotal()) }} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          <div class="promo-code">
+            @if (appliedPromo) {
+              <div class="promo-code__applied"><span> <strong>{{ appliedPromo }}</strong></span><button type="button" (click)="removePromo()" [disabled]="reviewing || placingOrder || promoBusy">Remove</button></div>
+            } @else {
+              <label for="promo-code">Promo code</label>
+              <div class="promo-code__row"><input id="promo-code" [formControl]="promoCode" autocomplete="off" autocapitalize="characters" maxlength="150" placeholder="Enter code" (keydown.enter)="$event.preventDefault(); applyPromo()" [attr.aria-invalid]="!!promoError" aria-describedby="promo-status" /><button type="button" (click)="applyPromo()" [disabled]="promoBusy || reviewing || placingOrder">{{ promoBusy ? 'Checking…' : 'Apply' }}</button></div>
+            }
+            <p id="promo-status" class="promo-code__status" [class.is-error]="promoError" aria-live="polite">{{ promoError || promoMessage }}</p>
+          </div>
+          <div class="summary-line"><span>Subtotal</span><strong>{{ cartService.formatRs(quoteCurrent ? reviewSubtotal : cartService.subtotal()) }}</strong></div>@if (quoteCurrent && reviewDelivery) { <div class="summary-line"><span>Delivery fee</span><strong>{{ cartService.formatRs(reviewDelivery) }}</strong></div> }@if (displayBagFee) { <div class="summary-line"><span>Bag fee</span><strong>{{ cartService.formatRs(displayBagFee) }}</strong></div> }@if (displayDiscount) { <div class="summary-line"><span>Promo discount</span><strong>− {{ cartService.formatRs(displayDiscount) }}</strong></div> }
+          <div class="summary-total"><span>Total</span><strong>{{ cartService.formatRs(displayTotal) }}</strong></div>
+          <button type="submit" form="checkout-form" class="checkout-primary" [disabled]="placingOrder || reviewing || otpBusy() || !cartService.isMinimumMet()">{{ placingOrder ? 'Placing order…' : reviewing ? 'Checking your order…' : requiresGuestVerification ? 'Verify email & place order' : 'Place order · ' + cartService.formatRs(displayTotal) }} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
           @if (!cartService.isMinimumMet()) { <p class="minimum-help" role="status">Add {{ cartService.formatRs(cartService.remainingAmount()) }} more to reach the minimum order.</p> }
           <button type="button" (click)="cartService.openDrawer()" class="checkout-secondary">Return to basket</button>
         </aside>
@@ -63,6 +73,6 @@
 </section>
 <dialog #guestOtpDialog class="checkout-otp" aria-labelledby="guest-otp-title">
  <button type="button" class="otp-close" aria-label="Close verification" (click)="guestOtpDialog.close()">×</button>
- <img src="assets/images/logo/brand-smile-clean.svg" alt="" /><h2 id="guest-otp-title">Verify your email</h2><p>Enter the six-digit code sent to your email. It expires in one minute. Your checkout details will stay filled in.</p>
- <form (submit)="$event.preventDefault(); verifyGuest()"><label for="guest-code">Verification code</label><input id="guest-code" [formControl]="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /><p role="timer">{{ otpSeconds() }} seconds remaining</p>@if (otpError()) { <p class="checkout-error" role="alert">{{ otpError() }}</p> }<button type="submit" class="checkout-primary" [disabled]="otpBusy() || otpCode.invalid || !otpSeconds()">{{ otpBusy() ? 'Verifying…' : 'Verify email' }}</button><button type="button" class="checkout-secondary" [disabled]="otpBusy() || otpSeconds() > 0" (click)="sendGuestOtp()">Resend code</button></form>
+ <img src="assets/images/logo/brand-smile-clean.svg" alt="" /><h2 id="guest-otp-title">Verify your email</h2><p>Enter the six-digit code sent to your email. It expires in one minute. Your order is placed as soon as your email is verified.</p>
+ <form (submit)="$event.preventDefault(); verifyGuest()"><label for="guest-code">Verification code</label><input id="guest-code" [formControl]="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" /><p role="timer">{{ otpSeconds() }} seconds remaining</p>@if (otpError()) { <p class="checkout-error" role="alert">{{ otpError() }}</p> }<button type="submit" class="checkout-primary" [disabled]="otpBusy() || otpCode.invalid || !otpSeconds()">{{ otpBusy() ? 'Verifying…' : 'Verify & place order' }}</button><button type="button" class="checkout-secondary" [disabled]="otpBusy() || otpSeconds() > 0" (click)="sendGuestOtp()">Resend code</button></form>
 </dialog>

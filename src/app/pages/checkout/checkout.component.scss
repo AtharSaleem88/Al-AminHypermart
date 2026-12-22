@@ -85,6 +85,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #F89C24; outline-offs
 .checkout-entry { max-width:720px; margin:24px auto; }
 .checkout-entry h2 { font-size:24px; color:#53174D; }
 .checkout-entry p { margin:12px 0 24px; }
+.guest-sign-in { margin:0 0 18px; font-size:13px; line-height:1.5; color:#7B6A77; }
+.guest-sign-in a { color:#53174D; font-weight:600; text-decoration:underline; }
 .guest-verification { margin-top:16px; }
 .verified-email { color:#53174D; font-weight:600; font-size:13px; }
 .checkout-otp { border:0; border-radius:24px; padding:28px; margin:auto; width:min(440px,calc(100% - 32px)); color:#53174D; }
@@ -97,3 +99,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid #F89C24; outline-offs
 .checkout-otp input:focus { outline:2px solid #53174D; }
 .checkout-otp .otp-close { float:right; border:0; border-radius:50%; background:#F1EBF6; color:#53174D; width:32px; height:32px; font-size:24px; }
 .checkout-otp .checkout-primary,.checkout-otp .checkout-secondary { width:100%; margin-top:10px; }
+.promo-code { margin-bottom:18px; }
+.promo-code label { display:block; font-size:12px; font-weight:600; color:#4E3C4B; margin-bottom:8px; }
+.promo-code__row { display:flex; gap:8px; }
+.promo-code__row input { flex:1; min-width:0; min-height:46px; border:1px solid #E4DAE2; border-radius:8px; padding:12px; background:#fff; color:#290E28; font-size:13px; text-transform:uppercase; }
+.promo-code__row input::placeholder { color:#9A8D96; font-size:12px; text-transform:none; }
+.promo-code__row input:focus { outline:2px solid #EDE1EC; outline-offset:1px; border-color:#53174D; }
+.promo-code__row input[aria-invalid='true'] { border-color:#A13939; }
+.promo-code__row button { border:0; border-radius:8px; padding:0 18px; background:#53174D; color:#fff; font-size:13px; font-weight:600; }
+.promo-code__row button:disabled { opacity:.45; cursor:default; }
+.promo-code__applied { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #B998B5; border-radius:8px; padding:12px; background:#FAF8FA; color:#53174D; font-size:13px; }
+.promo-code__applied span { min-width:0; overflow-wrap:anywhere; }
+.promo-code__applied button { border:0; padding:0; background:transparent; color:#53174D; font-size:12px; text-decoration:underline; }
+.promo-code__status { margin:8px 0 0; font-size:12px; line-height:1.5; color:#53174D; }
+.promo-code__status:empty { display:none; }
+.promo-code__status.is-error { color:#A13939; }

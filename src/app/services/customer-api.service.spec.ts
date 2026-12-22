@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerApiError, CustomerApiService } from './customer-api.service';
+import { CustomerApiError, CustomerApiService, STORE_UNAVAILABLE } from './customer-api.service';
 import { RequestLoadingService } from './request-loading.service';
 
 describe('Customer API requests', () => {
@@ -26,6 +26,13 @@ describe('Customer API requests', () => {
     catch (error) { expect(error instanceof CustomerApiError).toBeTrue(); expect((error as CustomerApiError).code).toBe('otp_invalid'); }
     fetchRequest.and.resolveTo(new Response('', { status: 429 }));
     await expectAsync(api.request('customers/auth/send-otp', {})).toBeRejectedWithError(/wait a minute/);
+  });
+  it('hides technical failures from customers but keeps messages meant for them', async () => {
+    const reply=(body:string,status:number)=>fetchRequest.and.resolveTo(new Response(body,{status}));
+    const failures:[string,number][]=[['{"message":"No API matches this address and method."}',404],['<html>Not found</html>',404],['{"Message":"SqlException: login failed"}',500],['<html>Bad gateway</html>',502],['<html>App</html>',200]];
+    for(const [body,status] of failures){reply(body,status);await expectAsync(api.request('products/search',undefined,undefined,'GET')).toBeRejectedWithError(STORE_UNAVAILABLE);}
+    reply('{"message":"We could not send the verification email."}',503);await expectAsync(api.request('customers/auth/send-otp',{})).toBeRejectedWithError(/verification email/);
+    reply('{"message":"Category not found."}',404);await expectAsync(api.request('categories/x/details',undefined,undefined,'GET')).toBeRejectedWithError('Category not found.');
   });
   it('finishes the loader on network and server errors',async()=>{
     const finish=jasmine.createSpy('finish');spyOn(TestBed.inject(RequestLoadingService),'begin').and.returnValue(finish);

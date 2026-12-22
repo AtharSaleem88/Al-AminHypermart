@@ -1,3 +1,4 @@
+import { LoadErrorComponent } from '../../component/load-error.component';
 import { ProductImageDirective } from '../../component/product-image.directive';
 import { NavigationContextService } from '../../services/navigation-context.service';
 import { Component, computed, effect, untracked, inject, signal, ViewChild, ElementRef, OnDestroy } from '@angular/core';
@@ -11,7 +12,7 @@ import { StorefrontService } from '../../services/storefront.service';
 import { CartService } from '../../services/cart.service';
 import { OrderReceipt, OrderService, orderPaymentLabel } from '../../services/order.service';
 
-@Component({ selector: 'app-account', imports: [ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrls: ['./account.component.scss','./account-dashboard.scss'] })
+@Component({ selector: 'app-account', imports: [LoadErrorComponent, ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrls: ['./account.component.scss','./account-dashboard.scss'] })
 export class AccountComponent implements OnDestroy {
   readonly paymentLabel=orderPaymentLabel;
   readonly account = inject(AccountService);

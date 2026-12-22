@@ -210,13 +210,13 @@
                         <h3 class="promo-social-card__headline">{{ banner.title }}</h3>
 
                         <div class="promo-social-card__poster">
-                            <a [routerLink]="spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="categoryQuery(spotlightCategory(banner))" class="promo-social-card__media">
+                            <a [routerLink]="banner.brand || spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="spotlightQuery(banner)" class="promo-social-card__media">
                                 <img [src]="banner.image" [alt]="banner.title" class="w-100 h-100 object-fit-cover">
                             </a>
 
                             <div class="promo-social-card__banner">
                                 <p class="promo-social-card__description">{{ banner.description }}</p>
-                                <a [routerLink]="spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="categoryQuery(spotlightCategory(banner))" class="promo-social-card__cta">
+                                <a [routerLink]="banner.brand || spotlightCategory(banner) ? '/shop' : '/categories'" [queryParams]="spotlightQuery(banner)" class="promo-social-card__cta">
                                     Shop Now
                                     <i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
                                 </a>
@@ -229,7 +229,7 @@
     </div>
 </section>
 @if (landing.sectionsLoading()) { <div class="container container-lg home-collection" role="status">Loading collections…</div> }
-@if (landing.sectionsError()) { <div class="container container-lg home-collection collection-message" role="alert"><p>{{ landing.sectionsError() }}</p><button type="button" (click)="landing.loadSections()">Try again</button></div> }
+@if (landing.sectionsError()) { <div class="container container-lg home-collection"><app-load-error heading="We couldn't load our collections right now" [message]="landing.sectionsError()" [compact]="true" (retry)="landing.loadSections()" /></div> }
 @for (section of landing.sections().slice(0,2); track section.key; let index=$index) {
  <ng-container *ngTemplateOutlet="apiCollection;context:{$implicit:section,index:index}" />
 }
@@ -325,7 +325,7 @@
 </ng-template>
 <ng-template #collection let-products="products" let-loading="loading" let-error="error" let-kind="kind" let-label="label">
  @if (loading) { <div class="landing-product-rail collection-skeletons" [attr.aria-label]="'Loading '+label" aria-busy="true">@for (placeholder of placeholders; track $index) { <div class="collection-skeleton" aria-hidden="true"><span></span><span></span><span></span></div> }</div> }
- @else if (error) { <div class="collection-message" role="alert"><p>{{ error }}</p><button type="button" (click)="retryCollection(kind)">Try again</button></div> }
+ @else if (error) { <app-load-error heading="We couldn't load these products right now" [message]="error" [compact]="true" (retry)="retryCollection(kind)" /> }
  @else if (products.length) { <div class="landing-product-rail" role="region" [attr.aria-label]="label" tabindex="0">@for(product of products; track product.id) { <div class="landing-product-rail__item"><app-product-card [product]="product" /></div> }</div> }
  @else { <p class="collection-message">New products will appear here soon.</p> }
 </ng-template>

@@ -4,9 +4,9 @@
     <div><h1>Shop by category</h1></div>
     <img src="assets/images/logo/brand-smile-clean.svg" alt="" />
   </header>
-  <div class="categories-toolbar"><h2>Explore Our Categories</h2><span>{{ departments.length }} categories</span></div>
+  <div class="categories-toolbar"><h2>Explore Our Categories</h2>@if (!error()) { <span>{{ departments.length }} categories</span> }</div>
   @if (loading()) { <p role="status">Loading categories…</p> }
-  @if (error()) { <p role="alert">{{ error() }} <button type="button" (click)="retry()">Try again</button></p> }
+  @if (error()) { <app-load-error heading="We couldn't load categories right now" [message]="error()" (retry)="retry()" /> }
   <div class="categories-grid">
     @for (dept of departments; track dept.id; let index = $index) {
       <article class="category-card" [class.category-card--amber]="index % 2 !== 0">

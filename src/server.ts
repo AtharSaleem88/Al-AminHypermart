@@ -20,7 +20,7 @@ if (customerApiOrigin.protocol !== 'https:' && !(customerApiOrigin.protocol === 
   throw new Error('CUSTOMER_API_ORIGIN must be HTTPS or a loopback development API.');
 }
 app.use([
-  '/api/customers/auth', '/api/customers/me', '/api/checkout',
+  '/api/customers/auth', '/api/customers/me', '/api/checkout', '/api/coupons/validate',
   '/api/categories/tree', '/api/categories/:categoryId/details',
   '/api/products/search', '/api/products/images', '/api/products/:productId/details',
   '/api/landing-page/sections',
@@ -37,7 +37,7 @@ app.use([
     if (retryAfter) res.set('Retry-After', retryAfter);
     res.send(await response.text());
   } catch {
-    res.status(503).set('Cache-Control', 'no-store').json({ message: 'The account server is temporarily unavailable. Please try again.' });
+    res.status(503).set('Cache-Control', 'no-store').json({ message: 'Our store is temporarily unavailable. Please try again in a few minutes.' });
   }
 });
 

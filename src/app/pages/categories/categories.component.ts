@@ -2,12 +2,13 @@ import { Component, inject, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { StorefrontService, departmentImageUrl } from '../../services/storefront.service';
+import { LoadErrorComponent } from '../../component/load-error.component';
 import { ProductImageDirective } from '../../component/product-image.directive';
 
 @Component({
   selector: 'app-categories',
   standalone: true,
-  imports: [ProductImageDirective, CommonModule, RouterLink],
+  imports: [LoadErrorComponent, ProductImageDirective, CommonModule, RouterLink],
   templateUrl: './categories.component.html',
   styleUrls: ['./categories.component.scss']
 })

@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { CustomerApiService } from './customer-api.service';
+import { CustomerApiService, loadErrorMessage } from './customer-api.service';
 import { StorefrontService } from './storefront.service';
 import { CatalogProduct, registerLiveProducts } from '../data/catalog';
 interface LandingProductDto {id:string;name:string;imageUrl?:string;price:number|null;categoryId:string;quantity:number;isActive:boolean;brandName?:string;productPromotion?:{discountPrice?:number|null}|null;}
@@ -38,5 +38,5 @@ export class LandingPageService {
   const original=Number(p.price);const discount=Number(p.productPromotion?.discountPrice);
   return {id:p.id,title:p.name,image:p.imageUrl ?? '',price:discount>0 && discount<original?discount:original,oldPrice:original,department:p.categoryId,brand:p.brandName ?? '',inStock:p.quantity>0,rating:0};
  }
- private message(error:unknown):string{return error instanceof Error?error.message:'Could not load this collection. Please try again.';}
+ private message(error:unknown):string{return loadErrorMessage(error);}
 }

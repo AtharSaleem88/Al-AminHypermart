@@ -1,4 +1,6 @@
-import { StorefrontService, StoreCategory, departmentImageUrl } from '../../services/storefront.service';
+import { IMPORTED_BRANDS, StorefrontService, StoreCategory, departmentImageUrl } from '../../services/storefront.service';
+import { loadErrorMessage } from '../../services/customer-api.service';
+import { LoadErrorComponent } from '../../component/load-error.component';
 import { ProductImageDirective } from '../../component/product-image.directive';
 import { Component, ChangeDetectorRef, DestroyRef, inject, ElementRef, ViewChild, HostListener, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -10,7 +12,7 @@ import { ProductCardComponent } from '../../component/product-card/product-card.
 
 @Component({
   selector: 'app-shop', standalone: true,
-  imports: [ProductImageDirective, CommonModule, FormsModule, RouterLink, ProductCardComponent],
+  imports: [LoadErrorComponent, ProductImageDirective, CommonModule, FormsModule, RouterLink, ProductCardComponent],
   templateUrl: './shop.component.html', styleUrl: './shop.component.scss',
 })
 export class ShopComponent {
@@ -110,12 +112,12 @@ export class ShopComponent {
         this.linkedCategory=category;
       } catch(error) {
         if(this.destroyed || request!==this.requestId)return;
-        this.error=error instanceof Error ? error.message : 'This collection is currently unavailable.';
+        this.error=loadErrorMessage(error);
         this.loading=false;this.changeDetector.markForCheck();return;
       }
     }
     const parent=this.selectedCategory ?? (!this.category ? this.storefront.categories()[0] : undefined);
-    if(!parent) {this.error='This collection is currently unavailable. Please explore our other categories.';this.loading=false;this.changeDetector.markForCheck();return;}
+    if(!parent) {this.error=this.storefront.error() || 'This collection is currently unavailable. Please explore our other categories.';this.loading=false;this.changeDetector.markForCheck();return;}
     if(this.categoryOverview){void this.loadProducts();return;}
     const child=parent.subcategories?.find(d=>d.id.toLowerCase()===this.subcategory) ?? parent.subcategories?.[0];
     const childId=child?.id.toLowerCase() ?? '';
@@ -138,7 +140,7 @@ export class ShopComponent {
       const result=await this.storefront.products(query,this.productRequest.signal);if(request!==this.requestId)return;
       this.products=this.uniqueProducts(result.data);this.total=result.total;this.brandCounts=result.brands;
       this.reachedEnd=result.data.length<this.pageSize || this.page*this.pageSize>=this.total;
-    } catch(e) { if(request!==this.requestId)return;this.products=[];this.total=0;this.error=e instanceof Error?e.message:'Unable to load products.'; }
+    } catch(e) { if(request!==this.requestId)return;this.products=[];this.total=0;this.error=loadErrorMessage(e); }
     finally {if(request===this.requestId) { this.loading=false;this.changeDetector.markForCheck();this.observeMore(); }}
   }
   async loadMore(): Promise<void> {
@@ -150,7 +152,7 @@ export class ShopComponent {
       const result=await this.storefront.products(query,this.productRequest.signal);if(request!==this.requestId)return;
       this.products=this.uniqueProducts([...this.products,...result.data]);this.total=result.total;this.page=next;
       this.reachedEnd=result.data.length<this.pageSize || next*this.pageSize>=result.total;
-    } catch(e) { if(request!==this.requestId)return;this.loadMoreError=e instanceof Error?e.message:'Unable to load more products.'; }
+    } catch(e) { if(request!==this.requestId)return;this.loadMoreError=loadErrorMessage(e); }
     finally {if(request===this.requestId) {this.loadingMore=false;this.changeDetector.markForCheck();if(!this.loadMoreError)this.observeMore();}}
   }
   private uniqueProducts(products: typeof this.products): typeof this.products { return [...new Map(products.map(product=>[product.id,product])).values()]; }
@@ -184,7 +186,8 @@ export class ShopComponent {
   get filters(): CatalogFilters { return { category: this.category, brands: this.selectedBrands, min: this.min, max: this.max, q: this.search, sort: this.sort, offers: this.offers }; }
   get filteredProducts() { return this.products; }
   get visibleProducts() { return this.products; }
-  get title() { return this.isSearchPage ? (this.search.trim() ? `Search results for “${this.search.trim()}”` : 'Search results') : this.offers ? 'Price Drops' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.selectedBrands.join(', ') : 'Shop'); }
+  private get brandTitle() { return this.selectedBrands.every(brand => IMPORTED_BRANDS.includes(brand)) ? 'Imported' : this.selectedBrands.join(', '); }
+  get title() { return this.isSearchPage ? (this.search.trim() ? `Search results for “${this.search.trim()}”` : 'Search results') : this.offers ? 'Price Drops' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.brandTitle : 'Shop'); }
   get resultStart() { return this.products.length ? 1 : 0; }
   get resultEnd() { return this.products.length; }
   get hasFilters() { return !!(this.category || this.selectedBrands.length || this.search || this.offers || this.min || this.max !== 3000); }

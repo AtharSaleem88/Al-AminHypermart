@@ -1,4 +1,5 @@
-import { StorefrontService } from '../../services/storefront.service';
+import { LoadErrorComponent } from '../../component/load-error.component';
+import { IMPORTED_BRANDS, StorefrontService } from '../../services/storefront.service';
 import { LandingPageService } from '../../services/landing-page.service';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
 import { Component, OnDestroy, afterNextRender, computed, inject } from '@angular/core';
@@ -7,7 +8,7 @@ import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
 import { RouterLink } from '@angular/router';
 import { BrandCarouselMotion } from './brand-carousel-motion';
-@Component({selector:'app-index',imports:[CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
+@Component({selector:'app-index',imports:[LoadErrorComponent,CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
 export class IndexComponent implements OnDestroy {
  readonly storefront=inject(StorefrontService);
  readonly landing=inject(LandingPageService);
@@ -20,7 +21,10 @@ export class IndexComponent implements OnDestroy {
  spotlightCategory(banner:{category?:string;categoryName?:string}):string|null {
   return banner.category || this.allCategories.find(category=>category.name.trim().toUpperCase()===banner.categoryName)?.id || null;
  }
- categoryQuery(category:string|null){return category?{category:category.toLowerCase(),all:'1'}:{};}
+ spotlightQuery(banner:{category?:string;categoryName?:string;brand?:string}):Record<string,string> {
+  return banner.brand?{brand:banner.brand}:this.categoryQuery(this.spotlightCategory(banner));
+ }
+ categoryQuery(category:string|null):Record<string,string>{return category?{category:category.toLowerCase(),all:'1'}:{};}
  private bannerResizeObserver?:ResizeObserver;
  private brandMotion?:BrandCarouselMotion;
  private brandHovered=false;
@@ -126,15 +130,15 @@ export class IndexComponent implements OnDestroy {
   };
 promotionalBanners = [
     {
-      title: 'ELECTRONICS',
+      title: 'Appliances. Stocked.',
       category: '8a7bf582-3abf-4e87-8aed-38ba858cf267',
       description: 'Make Home Life Easier',
-      image: 'assets/images/thumbs/Electronics.jpg',
+      image: 'assets/images/thumbs/Appliances.jpg',
       link: '/shop',
       animationDelay: 400
     },
     {
-      title: 'FRAGRANCE',
+      title: 'Perfumes. Stocked.',
       categoryName: 'FRAGRANCE',
       description: 'Find Your Signature Scent',
       image: 'assets/images/thumbs/Perfume.jpg',
@@ -142,18 +146,18 @@ promotionalBanners = [
       animationDelay: 600
     },
     {
-      title: 'CROCKERY',
+      title: 'Kitchen. Stocked.',
       category: '027e5222-9ff0-45da-a9d5-032950836fc6',
       description: 'Set a Table You Love',
-      image: 'assets/images/thumbs/Crockery.jpg',
+      image: 'assets/images/thumbs/Crockery-clean.png',
       link: '/shop',
       animationDelay: 800
     },
     {
-      title: 'Bring Home Fresh Fruit',
-      categoryName: 'FRESH PRODUCE',
-      description: 'Seasonal fruit for snacks and smoothies.',
-      image: 'assets/images/thumbs/promotional-banner-img4.jpg',
+      title: 'Imported. Stocked.',
+      brand: IMPORTED_BRANDS.join(','),
+      description: 'Discover Imported Finds',
+      image: 'assets/images/thumbs/Imported.jpg',
       link: '/shop',
       animationDelay: 1000
     }

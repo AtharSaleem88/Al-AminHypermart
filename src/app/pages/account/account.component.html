@@ -103,7 +103,7 @@
             </div>
             @if (message()) { <div class="form-message success" role="status">{{ message() }} <button type="button" (click)="openBasket()" class="basket-drawer-link">View basket →</button></div> }
             @if (error()) { <p class="form-message error" role="alert">{{ error() }}</p> }
-            @if (orders.historyLoading()) { <p role="status" class="account-orders-loading">Loading your orders…</p> } @else if (orders.historyError()) { <div class="form-message error" role="alert">{{ orders.historyError() }} <button type="button" class="text-link" (click)="orders.loadHistory(true)">Try again</button></div> } @else if (!history().length) {
+            @if (orders.historyLoading()) { <p role="status" class="account-orders-loading">Loading your orders…</p> } @else if (orders.historyError()) { <app-load-error heading="We couldn't load your orders right now" [message]="orders.historyError()" (retry)="orders.loadHistory(true)" /> } @else if (!history().length) {
               <div class="empty-state">
                 <i class="ph ph-package" aria-hidden="true"></i>
                 <h2>No orders placed yet.</h2>

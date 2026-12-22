@@ -1,3 +1,5 @@
+import { CustomerApiError, loadErrorMessage } from '../../services/customer-api.service';
+import { LoadErrorComponent } from '../../component/load-error.component';
 import { ProductImageDirective } from '../../component/product-image.directive';
 import { StorefrontService } from '../../services/storefront.service';
 import { Component, ChangeDetectorRef, DestroyRef, inject } from '@angular/core';
@@ -10,7 +12,7 @@ import { CartService } from '../../services/cart.service';
 
 @Component({
   standalone: true,
-  imports: [ProductImageDirective, RouterLink, SmileAddBtnComponent, WishlistButtonComponent],
+  imports: [LoadErrorComponent, ProductImageDirective, RouterLink, SmileAddBtnComponent, WishlistButtonComponent],
   template: `
     <section class="container container-lg product-page">
       @if (product; as p) {
@@ -39,6 +41,8 @@ import { CartService } from '../../services/cart.service';
             <div class="product-links"><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId,all:p.subcategoryId ? null : '1'}">Explore this collection <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button type="button" (click)="cart.openDrawer()" class="basket-drawer-link">View basket</button></div>
           </div>
         </article>
+      } @else if (loadError) {
+        <app-load-error heading="We couldn't load this product right now" [message]="loadError" (retry)="load(productId)" />
       } @else {
         <div class="not-found"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><h1>Product not found</h1><p>Explore the shop to find your everyday favourites.</p><a routerLink="/shop">Back to shop →</a></div>
       }
@@ -52,13 +56,24 @@ export class CatalogProductComponent {
   readonly storefront=inject(StorefrontService);
   private readonly changeDetector=inject(ChangeDetectorRef);
   product?: CatalogProduct;
+  loadError='';
+  productId='';
   private requestId=0;
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(params => {
-      const id=params.get('id') ?? '';const request=++this.requestId;
-      this.product = CATALOG.find(product => product.id === id);
-      if(/^[a-f0-9-]{36}$/i.test(id)) void this.storefront.product(id).then(product=>{if(request===this.requestId) {this.product=product;this.changeDetector.markForCheck();}}).catch(()=>{if(request===this.requestId) {this.product=undefined;this.changeDetector.markForCheck();}});
+      this.load(params.get('id') ?? '');
     });
+  }
+  load(id:string):void {
+    const request=++this.requestId;this.productId=id;this.loadError='';
+    this.product = CATALOG.find(product => product.id === id);
+    if(!/^[a-f0-9-]{36}$/i.test(id))return;
+    void this.storefront.product(id).then(product=>{if(request===this.requestId)this.product=product;}).catch(error=>{
+      if(request!==this.requestId)return;
+      this.product=undefined;
+      const missing=error instanceof CustomerApiError && error.status===404 && error.code!=='service_unavailable';
+      if(!missing)this.loadError=loadErrorMessage(error);
+    }).finally(()=>{if(request===this.requestId)this.changeDetector.markForCheck();});
   }
   get categoryName():string { return this.product?.categoryName || this.storefront.categories().find(c=>c.id===this.product?.department)?.name || ''; }
   get departmentName():string { return this.product?.subcategoryName || this.storefront.categories().find(c=>c.id===this.product?.department)?.subcategories.find(d=>d.id===this.product?.subcategoryId)?.name || ''; }
