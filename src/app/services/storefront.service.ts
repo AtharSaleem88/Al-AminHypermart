@@ -18,6 +18,8 @@ function productSearchParams(query: URLSearchParams): URLSearchParams {
 export class StorefrontService {
  private api = inject(CustomerApiService);
  readonly categories = signal<StoreCategory[]>([]);
+ /** The category open on the mobile categories page, kept so returning from the shop restores it. */
+ readonly selectedCategoryId = signal('');
  readonly loading = signal(false);
  readonly error = signal('');
  private pending?: Promise<void>; private loaded = false;
@@ -29,7 +31,7 @@ export class StorefrontService {
   return this.pending;
  }
  categoryId(alias:string): string | null {
-  const terms:Record<string,string[]>={vegetables:['vegetable','fruit'],drinks:['beverage','drink'],frozen:['frozen'],dairy:['dairy','milk'],pantry:['grocery','pantry']};
+  const terms:Record<string,string[]>={vegetables:['produce','vegetable'],fruits:['produce'],drinks:['beverage','drink'],frozen:['frozen'],dairy:['dairy','milk'],pantry:['grocery','pantry']};
   return this.categories().find(c=> (terms[alias] ?? [alias]).some(term=>c.name.toLowerCase().includes(term)))?.id ?? null;
  }
  category(id:string):Promise<StoreCategory> {

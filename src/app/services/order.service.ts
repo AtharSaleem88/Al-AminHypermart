@@ -2,13 +2,24 @@ import { Injectable, inject, signal } from '@angular/core';
 import { CartItem } from './cart.service';
 import { AccountService, OtpChallenge } from './account.service';
 import { CustomerApiError, loadErrorMessage } from './customer-api.service';
-export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; discountAmount?:number; paymentMethod?:string|number; }
+export interface OrderReceipt { id:string; orderNo?:string; reference?:string; createdAt:string; items:CartItem[]; total:number; subtotal?:number; deliveryFee?:number; bagFee?:number; discountAmount?:number; paymentMethod?:string|number; status?:string; }
 export function orderPaymentLabel(method:OrderReceipt['paymentMethod']):string {
   switch(String(method ?? '').toLowerCase()) {
     case '1': case 'cashondelivery': return 'Cash on delivery';
     case '2': case 'jazzcash': return 'JazzCash';
     case '3': case 'creditcard': return 'Credit card';
     default: return 'Not specified';
+  }
+}
+/** Customer wording for the backend OrderStatus, matching the admin portal. Empty when the server sent no status. */
+export function orderStatusLabel(status:OrderReceipt['status']):string {
+  switch(status) {
+    case 'Received': case 'Modified': return 'Placed';
+    case 'Accepted': return 'Accepted';
+    case 'AssignedToRider': return 'Rider assigned';
+    case 'Completed': return 'Delivered';
+    case 'Cancelled': return 'Cancelled';
+    default: return status ?? '';
   }
 }
 /** Shown before the server quote arrives; the backend sets the amount actually charged (Checkout:BagFee, default 55). */

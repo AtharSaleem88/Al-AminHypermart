@@ -1,7 +1,5 @@
 <div class="about-page about-reference about-texora">
   <section class="about-hero" aria-labelledby="about-title">
-    <img class="about-hero__photo" src="assets/images/bg/about-storefront.jpg" alt="" fetchpriority="high" />
-    <div class="about-hero__shade" aria-hidden="true"></div>
     <div class="about-hero__copy container container-lg">
       <h1 id="about-title" aria-label="About Al-Amin Hypermart">About Al-Amin<span>.</span></h1>
       <nav class="about-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><i class="ph ph-arrow-right" aria-hidden="true"></i><span aria-current="page">About us</span></nav>
@@ -15,8 +13,7 @@
     </section>
 
     <section class="store-showcase" aria-label="Al-Amin Hypermart at a glance">
-      <figure class="storefront-photo" data-reveal="wipe"><img src="assets/images/bg/about-storefront.jpg" alt="The Al-Amin Hyper Mart and Bakers storefront in Gujranwala" loading="lazy" /><figcaption>YOUR EVERYDAY, UNDER ONE ROOF.</figcaption></figure>
-      <div class="store-showcase__badge" data-reveal="scale"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><span>Rooted in Gujranwala.<strong>Since 2023</strong></span></div>
+      <figure class="storefront-photo" data-reveal="wipe"><img src="assets/images/bg/about-al-amin-storefront.jpeg" width="1113" height="896" alt="The Al-Amin Hyper Mart and Bakers storefront in Gujranwala" loading="lazy" /><figcaption><span>YOUR EVERYDAY, UNDER ONE ROOF.</span><div class="store-showcase__badge"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><span>Rooted in Gujranwala.<strong>Since 2023</strong></span></div></figcaption></figure>
       <div class="metrics-grid">@for (metric of metrics; track metric.label; let i = $index) { <div class="metric" data-reveal [style.--reveal-delay]="(i * 65) + 'ms'"><strong class="metric__value" [attr.data-count]="metric.value" [attr.data-suffix]="metric.suffix" aria-hidden="true">{{ metric.display }}</strong><span class="visually-hidden">{{ metric.display }}</span><span class="metric__label">{{ metric.label }}</span></div> }</div>
     </section>
 

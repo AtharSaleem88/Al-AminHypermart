@@ -8,7 +8,7 @@ import { RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CartItem, CartService } from '../../services/cart.service';
 import { MinOrderProgressComponent } from '../../component/min-order-progress/min-order-progress.component';
-import { AccountService } from '../../services/account.service';
+import { AccountService, accountAddress } from '../../services/account.service';
 import { BAG_FEE, CheckoutContact, OrderReceipt, OrderService } from '../../services/order.service';
 function phoneNumber(control:AbstractControl):ValidationErrors|null { const value=String(control.value??'');const digits=value.replace(/\D/g,'');return /^\+?[\d\s()-]+$/.test(value)&&digits.length>=10&&digits.length<=15?null:{phone:true}; }
 @Component({selector:'app-checkout',standalone:true,imports: [ProductImageDirective, CommonModule,RouterLink,ReactiveFormsModule,MinOrderProgressComponent],templateUrl:'./checkout.component.html',styleUrl:'./checkout.component.scss'})
@@ -82,7 +82,7 @@ export class CheckoutComponent implements OnDestroy {
   this.orders.checkoutDraft?.set(null);
   this.form.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(()=>this.reviewReady=false);
   this.form.controls.email.valueChanges.pipe(takeUntilDestroyed(inject(DestroyRef))).subscribe(()=>this.signInRequired.set(false));
-  effect(()=>{const user=this.account.user();if(!user)return;this.form.patchValue({name:user.name||this.details.name,email:user.email,phone:user.phone||this.details.phone,address:this.details.address.trim()||[user.address,user.city].filter(Boolean).join(', ')});});
+  effect(()=>{const user=this.account.user();if(!user)return;this.form.patchValue({name:user.name||this.details.name,email:user.email,phone:user.phone||this.details.phone,address:this.details.address.trim()||accountAddress(user)});});
  }
  get details(){return this.form.getRawValue();}
  private contact():CheckoutContact {const d=this.details;return {name:d.name.trim(),email:d.email.trim().toLowerCase(),phone:d.phone.trim(),address:[d.address,d.apartment].filter(Boolean).join(', '),notes:d.notes,...(this.appliedPromo?{couponCode:this.appliedPromo}:{})};}

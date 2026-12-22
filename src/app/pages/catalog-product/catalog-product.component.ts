@@ -18,7 +18,7 @@ import { CartService } from '../../services/cart.service';
       @if (product; as p) {
         <nav aria-label="Breadcrumb">
           <a routerLink="/">Home</a><span aria-hidden="true">/</span>
-          <a routerLink="/shop" [queryParams]="{category: p.department, all: '1'}">{{ categoryName }}</a>
+          <a routerLink="/shop" [queryParams]="{category: p.department}">{{ categoryName }}</a>
           <span aria-hidden="true">/</span><span class="breadcrumb-product" aria-current="page" [title]="p.title">{{ p.title }}</span>
         </nav>
         <article class="product-detail">
@@ -30,7 +30,7 @@ import { CartService } from '../../services/cart.service';
           <div class="product-detail__copy">
             <h1>{{ p.title }}</h1>
             <dl class="product-labels">
-              @if (categoryName) { <div><dt>Category</dt><dd><a routerLink="/shop" [queryParams]="{category:p.department,all:'1'}">{{ categoryName }}</a></dd></div> }
+              @if (categoryName) { <div><dt>Category</dt><dd><a routerLink="/shop" [queryParams]="{category:p.department}">{{ categoryName }}</a></dd></div> }
               @if (departmentName) { <div><dt>Department</dt><dd><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId}">{{ departmentName }}</a></dd></div> }
               @if (p.brand) { <div><dt>Brand</dt><dd><a routerLink="/shop" [queryParams]="{brand:p.brand}">{{ p.brand }}</a></dd></div> }
             </dl>
@@ -38,7 +38,7 @@ import { CartService } from '../../services/cart.service';
             <div class="purchase-panel">
               <app-smile-add-btn label="Add" [showStockLabel]="false" [itemId]="p.id" [itemName]="p.title" [fullWidth]="true" (add)="add()" />
             </div>
-            <div class="product-links"><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId,all:p.subcategoryId ? null : '1'}">Explore this collection <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button type="button" (click)="cart.openDrawer()" class="basket-drawer-link">View basket</button></div>
+            <div class="product-links"><a routerLink="/shop" [queryParams]="{category:p.department,subcategory:p.subcategoryId}">Explore this collection <i class="ph ph-arrow-right" aria-hidden="true"></i></a><button type="button" (click)="cart.openDrawer()" class="basket-drawer-link">View basket</button></div>
           </div>
         </article>
       } @else if (loadError) {

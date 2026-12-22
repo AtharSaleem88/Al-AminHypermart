@@ -1,3 +1,4 @@
+<h1 class="visually-hidden">Al-Amin Hypermart</h1>
 <div class="banner banner--campaign">
     <div class="container container-lg">
         <div class="banner-item rounded-24 overflow-hidden position-relative arrow-center">
@@ -18,118 +19,13 @@
             <ngx-slick-carousel class="carousel" #slickModal="slick-carousel" [config]="slideConfig"
                 (init)="slickInit($event)">
 
-                <!-- First slide: full-bleed branded fresh produce campaign. -->
-                <div ngxSlickItem class="slide campaign-slide">
-                    <a class="campaign-banner" [routerLink]="['/shop']" [queryParams]="{category: storefront.categoryId('vegetables')}" aria-label="Shop fresh fruits and vegetables — Farm Fresh. Handpicked for You.">
-                                                <img class="campaign-desktop-art" src="assets/images/thumbs/hero-fresh-campaign-full.png" width="2172" height="724" alt="Fresh fruits and vegetables. Farm Fresh. Handpicked for You. Al-Amin Life. Stocked!" fetchpriority="high" decoding="async" />
-                        <div class="campaign-mobile-content" aria-hidden="true"><div class="campaign-mobile-copy"><span class="campaign-mobile-eyebrow">FARM FRESH. HANDPICKED FOR YOU.</span><strong>FRESH FRUITS &amp;<br /><span>VEGETABLES</span></strong><span class="campaign-mobile-cta">Shop fresh <i class="ph ph-arrow-up-right"></i></span></div><div class="campaign-mobile-art"><img src="assets/images/thumbs/hero-fresh-campaign-full.png" alt="" decoding="async" /></div></div>
+                <div ngxSlickItem class="slide campaign-slide" *ngFor="let banner of heroBanners; let first = first; trackBy: trackHeroBanner">
+                    <a class="campaign-banner" [routerLink]="['/shop']" [queryParams]="heroQuery(banner)" [attr.aria-label]="banner.label">
+                        <picture>
+                            <source media="(max-width: 767px)" [attr.srcset]="'assets/images/hero/mobile-' + banner.image + '.jpg'" width="1600" height="900" />
+                            <img [src]="'assets/images/hero/' + banner.image + '.jpg'" width="2065" height="512" [alt]="banner.alt" [attr.fetchpriority]="first ? 'high' : 'low'" decoding="async" />
+                        </picture>
                     </a>
-                </div>
-                <!-- Slide 1: Al-Amin Brand Palette Grocery Showcase (First) -->
-                <div ngxSlickItem class="slide">
-                    <div class="banner-slider">
-                        <div class="banner-slider__item banner-slider__item--brand-palette">
-                            <div class="banner-slider__inner flex-between position-relative">
-                                <div class="banner-item__content">
-
-                                    <h1 class="banner-item__title max-w-700 mb-16 animate-left-right animation-delay-1">
-                                        Signature Grocery Picks, <span class="banner-palette-accent">Curated For Your Home</span>
-                                    </h1>
-                                    <p class="text-md max-w-500 mb-28 animate-left-right animation-delay-1">
-                                        From crisp farm produce and artisan loaves to pure raw honey and pantry staples — vibrant everyday essentials crafted with care.
-                                    </p>
-                                    <div class="d-flex align-items-center gap-16 animate-left-right animation-delay-12 flex-wrap">
-                                        <a [routerLink]="['/shop']"
-                                            class="btn banner-palette-btn d-inline-flex align-items-center rounded-8 px-28 py-12 gap-8 shadow-sm">
-                                            Shop Grocery Edit
-                                            <span class="icon text-xl d-flex">
-                                                <i class="ph-bold ph-basket"></i>
-                                            </span>
-                                        </a>
-                                        <div class="d-flex align-items-center gap-8 banner-palette-chip py-8 px-16 rounded-8">
-                                            <i class="ph-bold ph-sparkle"></i>
-                                            <span class="fw-bold text-sm">Signature Brand Selection</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="banner-item__thumb hero-image-frame animate-scale animation-delay-12">
-                                    <img src="assets/images/thumbs/hero-slide5.jpg" alt="Al-Amin Signature Grocery Showcase" class="banner-hero-img" decoding="async" fetchpriority="high" (load)="onHeroImageLoad($event)" (error)="onHeroImageError($event)" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Slide 2: Secondary Color (#F89C24) Banner -->
-                <div ngxSlickItem class="slide">
-                    <div class="banner-slider">
-                        <div class="banner-slider__item banner-slider__item--secondary-palette">
-                            <div class="banner-slider__inner flex-between position-relative">
-                                <div class="banner-item__content">
-                                    <h2 class="banner-item__title max-w-700 mb-16 animate-left-right animation-delay-1">
-                                        Everyday Value, <span class="banner-secondary-accent">Guaranteed Fresh</span>
-                                    </h2>
-                                    <p class="text-md max-w-500 mb-28 animate-left-right animation-delay-1">
-                                        From bakery mornings to family dinners — get 100% halal butcher cuts and farm-fresh greens guaranteed to make you smile.
-                                    </p>
-                                    <div class="d-flex align-items-center gap-16 animate-left-right animation-delay-12 flex-wrap">
-                                        <a [routerLink]="['/shop']" [queryParams]="{ filter: 'offers' }"
-                                            class="btn banner-secondary-btn d-inline-flex align-items-center rounded-8 px-28 py-12 gap-8 shadow-sm">
-                                            Explore Smile Deals
-                                            <span class="icon text-xl d-flex">
-                                                <i class="ph-bold ph-tag"></i>
-                                            </span>
-                                        </a>
-                                        <div class="d-flex align-items-center gap-8 banner-secondary-chip py-8 px-16 rounded-8">
-                                            <i class="ph-bold ph-seal-check"></i>
-                                            <span class="fw-bold text-sm">100% Quality Guaranteed</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="banner-item__thumb hero-image-frame animate-scale animation-delay-12">
-                                    <img src="assets/images/thumbs/hero-slide2.jpg" alt="Fresh Organic Fruits & Produce" class="banner-hero-img" decoding="async" fetchpriority="high" (load)="onHeroImageLoad($event)" (error)="onHeroImageError($event)" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Slide 3: White Light Banner (Life. Stocked.) -->
-                <div ngxSlickItem class="slide">
-                    <div class="banner-slider">
-                        <div class="banner-slider__item">
-                            <div class="banner-slider__inner flex-between position-relative">
-                                <div class="banner-item__content">
-                                    <div class="d-inline-flex align-items-center gap-8 py-6 px-16 rounded-pill bg-white shadow-sm mb-16 animate-left-right animation-delay-08">
-                                        <img src="assets/images/logo/brand-smile.png" alt="" style="width: 16px; height: 16px; object-fit: contain;">
-                                        <span class="fw-bold text-main-600 text-xs letter-spacing-1">AL-AMIN HYPERMART</span>
-                                    </div>
-                                    <h2 class="banner-item__title max-w-700 mb-16 animate-left-right animation-delay-1 text-heading">
-                                        Life. <span class="text-main-600">Stocked.</span>
-                                    </h2>
-                                    <p class="text-gray-600 text-md max-w-500 mb-28 animate-left-right animation-delay-1">
-                                        Everything for your home and pantry, delivered fresh with a smile. Farm-fresh produce, premium butcher cuts, and hypermart value every single day.
-                                    </p>
-                                    <div class="d-flex align-items-center gap-16 animate-left-right animation-delay-12 flex-wrap">
-                                        <a [routerLink]="['/shop']"
-                                            class="btn btn-main d-inline-flex align-items-center rounded-8 px-28 py-12 gap-8 shadow-sm">
-                                            Stock Your Pantry
-                                            <span class="icon text-xl d-flex">
-                                                <i class="ph-bold ph-shopping-cart-simple"></i>
-                                            </span>
-                                        </a>
-                                        <div class="d-flex align-items-center gap-8 bg-main-two-50 py-8 px-16 rounded-8 border border-main-two-100">
-                                            <img src="assets/images/logo/brand-smile.png" style="width: 14px; height: 14px; object-fit: contain;" alt="">
-                                            <span class="text-main-two-600 fw-bold text-sm">Save up to 40% Today</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="banner-item__thumb hero-image-frame animate-scale animation-delay-12">
-                                    <img src="assets/images/thumbs/hero-slide1.jpg" alt="Fresh Produce & Groceries" class="banner-hero-img" decoding="async" fetchpriority="high" (load)="onHeroImageLoad($event)" (error)="onHeroImageError($event)" />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
             </ngx-slick-carousel>
@@ -164,7 +60,6 @@
                     <div class="feature-item__content mt-16">
                         <h6 class="text-lg mb-8"><a [routerLink]="['/shop']" [queryParams]="{ category: item.id }" class="text-inherit">{{ item.title }}</a>
                         </h6>
-                        <span class="text-sm text-gray-400">{{ departmentCount(item.id) }} Products</span>
                     </div>
                 </div>
             </ngx-slick-carousel> }
@@ -235,11 +130,10 @@
 }
 <section class="flash-sales pt-80 overflow-hidden">
     <div class="container container-lg">
-        <div class="promo-banner-grid mobile-banner-rail" role="region" aria-label="Bakery and restaurant offers" tabindex="0">
-            <div class="promo-banner-grid__item" *ngFor="let sale of flashSales" [attr.data-aos]="'fade-up'"
-                [attr.data-aos-duration]="sale.aosDuration">
+        <ngx-slick-carousel class="offer-carousel" #foodOffers="slick-carousel" [config]="offerSlideConfig" (touchend)="resumeOffers(foodOffers.$instance)" (touchcancel)="resumeOffers(foodOffers.$instance)" role="region" aria-label="Bakery and restaurant offers">
+            <div ngxSlickItem class="offer-carousel__slide" *ngFor="let sale of flashSales">
                 @if (sale.imageOnly) {
-                  <a routerLink="/shop" [queryParams]="categoryQuery(sale.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+sale.title"><img [src]="sale.backgroundImage" [alt]="sale.title" [width]="sale.width" [height]="sale.height" loading="lazy" decoding="async" /></a>
+                  <a routerLink="/shop" [queryParams]="categoryQuery(sale.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+sale.title"><img [src]="sale.backgroundImage" [alt]="sale.title" [width]="sale.width" [height]="sale.height" loading="eager" fetchpriority="low" decoding="async" /></a>
                 } @else {
                 <div
                     class="flash-sales-item rounded-16 overflow-hidden z-1 position-relative flex-align flex-0 justify-content-between gap-8"
@@ -260,8 +154,7 @@
                 </div>
                 }
             </div>
-
-        </div>
+        </ngx-slick-carousel>
     </div>
 </section>
 @for (section of landing.sections().slice(2,4); track section.key; let index=$index) {
@@ -269,11 +162,11 @@
 }
 <section class="offer pt-80" aria-label="Home and lifestyle banners">
     <div class="container container-lg">
-        <div class="row gy-4 mobile-banner-rail" role="region" aria-label="Home and lifestyle offers" tabindex="0">
-            <div class="col-sm-6" *ngFor="let offer of offers" data-aos="fade-up" [attr.data-aos-duration]="offer.aosDuration">
-                <a routerLink="/shop" [queryParams]="categoryQuery(offer.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+offer.title"><img [src]="offer.image" [alt]="offer.title" [width]="offer.width" [height]="offer.height" loading="lazy" decoding="async" /></a>
+        <ngx-slick-carousel class="offer-carousel" #homeOffers="slick-carousel" [config]="offerSlideConfig" (touchend)="resumeOffers(homeOffers.$instance)" (touchcancel)="resumeOffers(homeOffers.$instance)" role="region" aria-label="Home and lifestyle offers">
+            <div ngxSlickItem class="offer-carousel__slide" *ngFor="let offer of offers">
+                <a routerLink="/shop" [queryParams]="categoryQuery(offer.category)" class="home-offer-banner" [attr.aria-label]="'Shop '+offer.title"><img [src]="offer.image" [alt]="offer.title" [width]="offer.width" [height]="offer.height" loading="eager" fetchpriority="low" decoding="async" /></a>
             </div>
-        </div>
+        </ngx-slick-carousel>
     </div>
 </section>
 <div class="brand py-80 overflow-hidden">
@@ -298,7 +191,7 @@
                     </div>
                 </div>
             </div>
-            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two" (init)="brandSlickInit($event)" (mouseenter)="brandHover(true)" (mouseleave)="brandHover(false)" (focusin)="brandFocus($event,true)" (focusout)="brandFocus($event,false)">
+            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two" (init)="brandSlickInit($event)" (pointerenter)="brandHover($event,true)" (pointerleave)="brandHover($event,false)" (focusin)="brandFocus($event,true)" (focusout)="brandFocus($event,false)">
                 <div ngxSlickItem *ngFor="let slide of brandSlides" class="brand-item">
                     <a class="brand-artwork" routerLink="/shop" [queryParams]="{ brand: slide.brand }" [style.background-color]="slide.background" [attr.aria-label]="'Shop ' + slide.name">
                         <img [src]="slide.src" [alt]="slide.name" loading="lazy" decoding="async">

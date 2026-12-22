@@ -51,7 +51,7 @@
 .summary-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 1px solid #EDE1EC; padding-top: 18px; margin-bottom: 24px; font-size: 14px; }
 .summary-total strong { font-size: 23px; color: #53174D; white-space: nowrap; }
 .checkout-primary, .checkout-secondary { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px 12px; border-radius: 8px; border: 0; font-size: 13px; font-weight: 600; text-align: center; }
-.checkout-primary { background: var(--brand-action,#6B2563); color: #fff; }
+.checkout-primary { background: #53174D; color: #fff; }
 .checkout-primary:hover { background: #42123D; color: #fff; }
 .checkout-primary:disabled { opacity: .45; cursor: default; }
 .checkout-secondary { background: #F89C24; color: #290E28; margin-top: 10px; }
@@ -106,7 +106,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #F89C24; outline-offs
 .promo-code__row input::placeholder { color:#9A8D96; font-size:12px; text-transform:none; }
 .promo-code__row input:focus { outline:2px solid #EDE1EC; outline-offset:1px; border-color:#53174D; }
 .promo-code__row input[aria-invalid='true'] { border-color:#A13939; }
-.promo-code__row button { border:0; border-radius:8px; padding:0 18px; background:var(--brand-action,#6B2563); color:#fff; font-size:13px; font-weight:600; }
+.promo-code__row button { border:0; border-radius:8px; padding:0 18px; background:#53174D; color:#fff; font-size:13px; font-weight:600; }
 .promo-code__row button:disabled { opacity:.45; cursor:default; }
 .promo-code__applied { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid #B998B5; border-radius:8px; padding:12px; background:#FAF8FA; color:#53174D; font-size:13px; }
 .promo-code__applied span { min-width:0; overflow-wrap:anywhere; }

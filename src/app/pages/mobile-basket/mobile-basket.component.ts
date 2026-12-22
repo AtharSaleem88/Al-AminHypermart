@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart.service';
-import { NavigationContextService } from '../../services/navigation-context.service';
 import { ProductImageDirective } from '../../component/product-image.directive';
 import { MinOrderProgressComponent } from '../../component/min-order-progress/min-order-progress.component';
 
@@ -26,15 +25,11 @@ import { MinOrderProgressComponent } from '../../component/min-order-progress/mi
     </div>
     <footer><div class="basket-screen__total"><span>Subtotal · {{ cart.itemCount() }} items</span><strong>{{ cart.formatRs(cart.subtotal()) }}</strong></div>
       @if (cart.items().length) {<button type="button" class="basket-checkout" (click)="checkout()" [disabled]="cart.checkoutInProgress()">Checkout <i class="ph ph-arrow-right" aria-hidden="true"></i></button>}
-      <button type="button" class="basket-continue" (click)="back()">Continue shopping</button>
     </footer>
   </section>`})
 export class MobileBasketComponent {
   readonly cart=inject(CartService);
   private readonly router=inject(Router);
-  private readonly navigation=inject(NavigationContextService);
-  private readonly returnTo=this.navigation.safeDestination(this.router.getCurrentNavigation()?.extras.state?.['basketReturnTo'])??this.navigation.shoppingPage();
   constructor(){this.cart.closeDrawer();void this.cart.refreshImages();}
-  back():void {void this.router.navigateByUrl(this.returnTo.split('?')[0]==='/basket'?'/shop':this.returnTo);}
   async checkout():Promise<void> {if(!this.cart.beginCheckout())return;try{await this.router.navigateByUrl('/checkout');}finally{this.cart.endCheckout();}}
 }

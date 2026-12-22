@@ -146,6 +146,22 @@ describe('Customer API authentication', () => {
       expect(calls('customers/auth/logout').map(args => args[1])).toEqual([{ refreshToken: 'refresh-1' }, { refreshToken: 'refresh-2' }]);
       expect(account.user()).toBeNull(); expect(stored()).toBeNull();
     });
+    it('replaces the session after a password or email change', async () => {
+      const account = await signedIn();
+      answer({ 'customers/me/password': () => renewable(2), 'customers/me/email': () => ({ ...renewable(3), user: { ...user, email: 'new@example.test' } }) });
+      await account.changePassword('Password-456!', '123456');
+      expect(api.request).toHaveBeenCalledWith('customers/me/password', { newPassword: 'Password-456!', otp: '123456' }, 'access-1', 'PUT');
+      expect(stored().refreshToken).toBe('refresh-2');
+      await account.changeEmail(' New@example.test ', '654321');
+      expect(api.request).toHaveBeenCalledWith('customers/me/email', { email: 'new@example.test', otp: '654321' }, 'access-2', 'PUT');
+      expect(stored().refreshToken).toBe('refresh-3'); expect(account.user()?.email).toBe('new@example.test');
+    });
+    it('shows the new email after another tab changed it', async () => {
+      const account = await signedIn(); save(2);
+      answer({ 'customers/me': () => ({ ...user, email: 'new@example.test' }) });
+      window.dispatchEvent(new StorageEvent('storage', { key })); await new Promise(done => setTimeout(done, 10));
+      expect(account.user()?.email).toBe('new@example.test'); expect(calls('customers/auth/refresh').length).toBe(0);
+    });
     it('signs out when another tab signs out', async () => {
       save(1); answer({ 'customers/me': () => user }); const account = await open(); expect(account.user()).toEqual(user);
       localStorage.removeItem(key); window.dispatchEvent(new StorageEvent('storage', { key }));

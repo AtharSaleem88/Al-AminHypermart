@@ -24,7 +24,7 @@
     .about-page {
         .metric:hover { transform: translateY(-6px); border-color: #F89C24; }
         .metric:hover > i { transform: rotate(-8deg); }
-        .operation-card:not(:first-child):hover { transform: translateY(-6px); background-color: var(--brand-action,#6B2563); border-color: #AC879F; }
+        .operation-card:not(:first-child):hover { transform: translateY(-6px); background-color: #53174D; border-color: #AC879F; }
         .operation-card:not(:first-child):hover .operation-card__arrow { transform: rotate(45deg); color: #fff; }
         .leadership:hover .quote-mark { transform: translateY(-5px) rotate(-5deg); }
         .about-button:hover { transform: translateY(-3px); }

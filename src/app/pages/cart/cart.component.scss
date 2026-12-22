@@ -34,7 +34,7 @@
 .summary-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid #EDE1EC; padding-top: 20px; margin-bottom: 24px; font-size: 14px; }
 .summary-total strong { font-size: 22px; color: #53174D; }
 .basket-checkout, .basket-continue { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; border: 0; }
-.basket-checkout { background: var(--brand-action,#6B2563); color: #fff; }
+.basket-checkout { background: #53174D; color: #fff; }
 .basket-checkout:hover { background: #42123D; color: #fff; }
 .basket-checkout:disabled { opacity: .45; cursor: default; }
 .basket-continue { background: #F89C24; color: #290E28; margin-top: 10px; }

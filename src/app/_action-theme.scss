@@ -1,8 +1,14 @@
 @mixin controls {
-  :root { --brand-action:#6B2563; --brand-action-hover:#5C1F55; }
+  :root { --brand-action:#6B2563; --brand-action-hover:#5C1F55; --brand-surface:#53174D; }
 
-  .footer-alamin,.bottom-footer-alamin,.bottom-nav {
-    background:var(--brand-action) !important;
+  .brand-page-title,.top-announcement-bar,.footer-alamin,.bottom-footer-alamin,
+  .mobile-brand.is-scrolled,.header.is-pinned,.header.is-pinned .header-main-row,
+  .about-page,.auth-story {
+    background:var(--brand-surface) !important;
+  }
+
+  .bottom-nav {
+    background:var(--brand-surface) !important;
   }
 
   :is(button,a,summary,[role="button"],input[type="submit"]) {
@@ -32,6 +38,16 @@
     color:var(--brand-action) !important;
   }
   app-wishlist-button button.saved { background-color:var(--brand-action) !important; border-color:var(--brand-action) !important; }
+  .about-page :is(a,button).text-link {
+    color:#D2D2D2 !important;
+    border-bottom-color:#D2D2D280 !important;
+    &:is(:hover,:focus-visible) { color:#fff !important; border-bottom-color:#fff !important; }
+  }
+  .about-page :is(.info-note,.advantages,.leadership) :is(a,button).text-link {
+    color:#595959 !important;
+    border-bottom-color:#999 !important;
+    &:is(:hover,:focus-visible) { color:#292929 !important; border-bottom-color:#595959 !important; }
+  }
   .department.is-active .department__image { border-color:var(--brand-action); }
   input:is([type="checkbox"],[type="radio"]) { accent-color:var(--brand-action); }
 }

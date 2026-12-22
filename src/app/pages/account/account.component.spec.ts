@@ -91,12 +91,66 @@ describe('Email verification popup', () => {
     expect((fixture.nativeElement.querySelector('.email-otp-dialog') as HTMLDialogElement).open).toBeTrue();
     expect(component.otpSeconds()).toBe(60);
     component.otpForm.setValue({ code: '123456' });
-    tick(60000); component.verifyRegistration(); flushMicrotasks();
+    tick(60000); component.verifyOtp(); flushMicrotasks();
     expect(component.otpSeconds()).toBe(0); expect(register).not.toHaveBeenCalled();
     expect(component.otpError()).toContain('expired');
     component.resendOtp(); flushMicrotasks(); expect(send).toHaveBeenCalledTimes(2); expect(component.otpSeconds()).toBe(60);
     component.closeOtp(); fixture.destroy();
   }));
+  describe('from account settings', () => {
+    const user = { id: 'customer', name: 'Shopper', email: 'shopper@example.test', phone: '03001234567', address: 'Garden Road', city: 'Gujranwala' };
+    function settings() {
+      TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { data: { view: 'details' }, queryParamMap: convertToParamMap({}) }, data: of({ view: 'details' }), queryParamMap: of(convertToParamMap({})) } });
+      const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
+      const account = TestBed.inject(AccountService); account.ready.set(true); account.user.set(user); fixture.detectChanges();
+      return { fixture, account, component: fixture.componentInstance, page: fixture.nativeElement as HTMLElement };
+    }
+    it('has no city field and keeps a saved city as part of the address', async () => {
+      const { fixture, account, component, page } = settings();
+      const update = spyOn(account, 'update').and.resolveTo();
+      expect(page.querySelector('#profile-city')).toBeNull(); expect(page.querySelector('#profile-email')).toBeNull();
+      expect(component.profileForm.controls.address.value).toBe('Garden Road, Gujranwala');
+      await component.saveDetails();
+      expect(update).toHaveBeenCalledOnceWith({ name: 'Shopper', email: user.email, phone: user.phone, address: 'Garden Road, Gujranwala', city: '' });
+      fixture.destroy();
+    });
+    it('changes the password only after the emailed code', fakeAsync(() => {
+      const { fixture, account, component, page } = settings();
+      const send = spyOn(account, 'sendPasswordOtp').and.callFake(async () => challenge());
+      const change = spyOn(account, 'changePassword').and.resolveTo();
+      component.startChange('password'); fixture.detectChanges();
+      component.passwordForm.setValue({ password: 'Password-456!', confirm: 'Different-456!' }); component.changePassword(); flushMicrotasks();
+      expect(component.securityError()).toContain('do not match'); expect(send).not.toHaveBeenCalled();
+      component.passwordForm.setValue({ password: 'Password-456!', confirm: 'Password-456!' }); component.changePassword(); flushMicrotasks(); fixture.detectChanges();
+      expect(send).toHaveBeenCalledTimes(1); expect(change).not.toHaveBeenCalled(); expect(component.otpEmail()).toBe(user.email);
+      expect(page.querySelector('.email-otp-dialog .primary-button')!.textContent).toContain('change password');
+      component.otpForm.setValue({ code: '123456' }); component.verifyOtp(); flushMicrotasks(); fixture.detectChanges();
+      expect(change).toHaveBeenCalledOnceWith('Password-456!', '123456');
+      expect(component.otpOpen()).toBeFalse(); expect(component.changing()).toBeNull(); expect(page.querySelector('.account-security')!.textContent).toContain('password has been changed');
+      fixture.destroy();
+    }));
+    it('sends the email change code to the new address and keeps the old email until it is confirmed', fakeAsync(() => {
+      const { fixture, account, component } = settings();
+      const send = spyOn(account, 'sendEmailOtp').and.callFake(async () => challenge());
+      const change = spyOn(account, 'changeEmail').and.rejectWith(new Error('The code is incorrect or expired.'));
+      component.startChange('email');
+      component.emailForm.setValue({ email: user.email, password: 'Password-123!' }); component.changeEmail(); flushMicrotasks();
+      expect(component.securityError()).toContain('already'); expect(send).not.toHaveBeenCalled();
+      component.emailForm.setValue({ email: 'New@example.test', password: 'Password-123!' }); component.changeEmail(); flushMicrotasks();
+      expect(send).toHaveBeenCalledOnceWith('new@example.test', 'Password-123!'); expect(component.otpEmail()).toBe('new@example.test');
+      component.otpForm.setValue({ code: '123456' }); component.verifyOtp(); flushMicrotasks();
+      expect(change).toHaveBeenCalledOnceWith('new@example.test', '123456');
+      expect(component.otpError()).toContain('incorrect'); expect(component.otpOpen()).toBeTrue(); expect(account.user()?.email).toBe(user.email);
+      fixture.destroy();
+    }));
+    it('keeps unsaved details when the session changes', () => {
+      const { fixture, account, component } = settings();
+      component.profileForm.controls.address.setValue('New Road'); component.profileForm.markAsDirty();
+      account.user.set({ ...user, email: 'new@example.test' }); fixture.detectChanges();
+      expect(component.profileForm.controls.address.value).toBe('New Road');
+      fixture.destroy();
+    });
+  });
   it('submits the verified code once and clears the pending registration after success', fakeAsync(() => {
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
     const account = TestBed.inject(AccountService); account.ready.set(true); fixture.detectChanges();
@@ -106,10 +160,10 @@ describe('Email verification popup', () => {
     const component = fixture.componentInstance;
     component.authForm.setValue({ name: 'Shopper', phone:'03001234567', email: 'shopper@example.test', password: 'Password-123!', confirm: 'Password-123!' });
     component.authenticate(); flushMicrotasks(); fixture.detectChanges();
-    component.otpForm.setValue({ code: '123456' }); component.verifyRegistration(); component.verifyRegistration(); flushMicrotasks();
+    component.otpForm.setValue({ code: '123456' }); component.verifyOtp(); component.verifyOtp(); flushMicrotasks();
     expect(register).toHaveBeenCalledOnceWith('Shopper', 'shopper@example.test', 'Password-123!', '123456','03001234567');
     expect(navigate).toHaveBeenCalledWith('/'); expect(component.otpOpen()).toBeFalse();
-    component.verifyRegistration(); flushMicrotasks(); expect(register).toHaveBeenCalledTimes(1);
+    component.verifyOtp(); flushMicrotasks(); expect(register).toHaveBeenCalledTimes(1);
     fixture.destroy();
   }));
 });

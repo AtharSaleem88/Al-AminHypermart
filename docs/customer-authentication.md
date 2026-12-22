@@ -23,6 +23,10 @@ All routes below are relative to `/api`, use JSON, and select the Al-Amin store 
 | POST | customers/auth/logout | refreshToken | ends this device's session |
 | GET | customers/me | Bearer token | current customer profile |
 | PUT | customers/me | Bearer token; name, email, phone, address, city | saved customer profile |
+| POST | customers/me/password/send-otp | Bearer token; no body | code to the account email; expiresAt, serverTime, expiresInSeconds |
+| PUT | customers/me/password | Bearer token; newPassword, otp | same as login: a new session for this device |
+| POST | customers/me/email/send-otp | Bearer token; email (the new one), currentPassword | code to the new email; expiresAt, serverTime, expiresInSeconds |
+| PUT | customers/me/email | Bearer token; email (the new one), otp | same as login: a new session for this device |
 | POST | customers/auth/forgot-password | email | generic reset-email confirmation |
 | POST | customers/auth/reset-password | email, token, newPassword | reset confirmation |
 
@@ -30,7 +34,7 @@ SendOtp validates the registration details against the backend password policy b
 
 The popup uses the returned server deadline, so an email taking time to send does not gain another minute in the browser. Canceling or leaving the page clears the pending registration password from component memory. Passwords/codes are never persisted. The access token, refresh token, their expiry times and the customer ID are kept in local storage, so the customer stays signed in after closing the browser. The account service renews the session when a request needs it, one tab at a time, and signs out in every tab together. If the backend returns no refresh token, the session stays in session storage and ends after an hour, as before. A page load checks the session with the server before displaying account content. See the backend's `docs/customer-refresh-tokens.md`.
 
-Profile updates derive ownership from the JWT. Address and city use the existing Identity claims table, so no database migration is required. Email changes are blocked pending a separate email-change verification flow. The legacy UpdateUser endpoint is admin-only because its DTO can change passwords and activation flags. Account deletion is restricted to the owner or an admin.
+Profile updates derive ownership from the JWT. Address and city use the existing Identity claims table, so no database migration is required. This call cannot change the email. A password change needs a code sent to the account email. An email change needs the current password and a code sent to the new address. Codes belong to one customer and one purpose. Both changes end the customer's other sessions and return a new one for the current device. The website has no city field: a city saved earlier is shown as part of the address and saved there. The legacy UpdateUser endpoint is admin-only because its DTO can change passwords and activation flags. Account deletion is restricted to the owner or an admin.
 
 ## Deployment
 

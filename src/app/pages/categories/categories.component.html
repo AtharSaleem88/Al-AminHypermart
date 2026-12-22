@@ -23,3 +23,37 @@
     }
   </div>
 </section>
+
+<section class="categories-mobile" aria-label="Categories">
+  <header class="categories-mobile__bar">
+    <button type="button" class="categories-mobile__back" (click)="goBack()" aria-label="Go back"><i class="ph-bold ph-caret-left" aria-hidden="true"></i></button>
+    <h1>CATEGORIES</h1>
+  </header>
+  @if (loading()) { <p class="categories-mobile__status" role="status">Loading categories…</p> }
+  @if (error()) { <app-load-error class="categories-mobile__status" heading="We couldn't load categories right now" [message]="error()" (retry)="retry()" /> }
+  @if (selected; as current) {
+    <div class="categories-mobile__body">
+      <nav class="categories-rail" aria-label="Main categories">
+        @for (category of departments; track category.id; let i = $index) {
+          <button type="button" class="categories-rail__item" [class.is-selected]="category.id === current.id" [attr.aria-current]="category.id === current.id ? 'true' : null" (click)="select(category.id, panel)">
+            <span class="categories-rail__image" [style.background-color]="tint(i)"><img [appProductImage]="category.image" alt="" loading="lazy" decoding="async" /></span>
+            <span class="categories-rail__name">{{ category.name }}</span>
+          </button>
+        }
+      </nav>
+      <div class="categories-panel" #panel>
+        <div class="categories-panel__heading">
+          <h2>{{ current.name }}</h2>
+          <a routerLink="/shop" [queryParams]="{ category: current.id }" [attr.aria-label]="'View all ' + current.name">View All <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <ul class="categories-panel__items">
+          @for (item of current.subcategories; track item.id; let i = $index) {
+            <li><a class="categories-tile" routerLink="/shop" [queryParams]="{ category: current.id, subcategory: item.id }"><span class="categories-tile__image" [style.background-color]="tint(i + departments.indexOf(current) + 1)"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ item.name }}</span></a></li>
+          } @empty {
+            <li><a class="categories-tile" routerLink="/shop" [queryParams]="{ category: current.id }"><span class="categories-tile__image" [style.background-color]="tint(departments.indexOf(current) + 1)"><img [appProductImage]="current.image" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ current.name }}</span></a></li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</section>

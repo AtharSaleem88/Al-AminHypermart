@@ -16,7 +16,7 @@ export class BottomNavComponent {
   private suppressClickUntil=0;
   get indicatorTab():number { return this.dragTab ?? this.activeTab; }
   startTabSwipe(event:PointerEvent):void {
-    if(event.pointerType==='mouse'||!event.isPrimary)return;
+    if(!event.isPrimary||(event.pointerType==='mouse'&&event.button!==0))return;
     const width=(event.currentTarget as HTMLElement).getBoundingClientRect().width;
     this.gesture={id:event.pointerId,x:event.clientX,y:event.clientY,start:Math.max(0,this.activeTab),step:width/5,dragging:false};
   }

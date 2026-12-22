@@ -3,6 +3,10 @@ import { CustomerApiError, CustomerApiService } from './customer-api.service';
 
 export interface AccountProfile { id: string; name: string; email: string; phone: string; address: string; city: string; }
 export interface OtpChallenge { expiresAt: string; serverTime: string; expiresInSeconds: number; }
+/** The saved address in one line. The mobile app can still save the city separately. */
+export function accountAddress({ address, city }: Pick<AccountProfile, 'address' | 'city'>): string {
+  return city && !address.toLowerCase().includes(city.toLowerCase()) ? [address, city].filter(Boolean).join(', ') : address;
+}
 interface SessionTokens { accessToken: string; expires: string; refreshToken?: string | null; refreshTokenExpires?: string | null; }
 interface CustomerSession extends SessionTokens { user: AccountProfile; }
 interface SavedSession extends SessionTokens { customerId?: string; }
@@ -68,7 +72,15 @@ export class AccountService {
     const saved = this.read();
     if (!saved) { if (this.session?.refreshToken) this.clear(); return; }
     const user = this.user();
-    if (user && saved.customerId === user.id) { this.session = saved; return; }
+    if (user && saved.customerId === user.id) {
+      this.session = saved;
+      try {
+        // The other tab may have changed the account email, which checkout has to match.
+        const profile = await this.api.request<AccountProfile>('customers/me', undefined, saved.accessToken, 'GET');
+        if (this.session === saved && profile.email !== user.email) this.user.set(profile);
+      } catch { /* The profile shown stays as it was. */ }
+      return;
+    }
     try { await this.open(saved, this.revision); } catch { /* The next page load tries again. */ }
   }
   async authenticatedRequest<T>(path:string, body?:object, method='POST'): Promise<T> {
@@ -123,6 +135,17 @@ export class AccountService {
   async update(details: Omit<AccountProfile, 'id'>): Promise<void> {
     if (!this.user() || !this.session) throw new Error('Please sign in to update your details.');
     this.user.set(await this.authenticatedRequest<AccountProfile>('customers/me', { ...details, name: details.name.trim(), email: this.email(details.email) }, 'PUT'));
+  }
+  sendPasswordOtp(): Promise<OtpChallenge> { return this.authenticatedRequest('customers/me/password/send-otp'); }
+  /** The server ends every other session and returns a new one for this device. */
+  async changePassword(newPassword: string, otp: string): Promise<void> {
+    this.accept(await this.authenticatedRequest<CustomerSession>('customers/me/password', { newPassword, otp }, 'PUT'));
+  }
+  async sendEmailOtp(email: string, currentPassword: string): Promise<OtpChallenge> {
+    return this.authenticatedRequest('customers/me/email/send-otp', { email: this.email(email), currentPassword });
+  }
+  async changeEmail(email: string, otp: string): Promise<void> {
+    this.accept(await this.authenticatedRequest<CustomerSession>('customers/me/email', { email: this.email(email), otp }, 'PUT'));
   }
   logout(): void { this.revoke(this.session?.refreshToken); this.clear(); }
   /** Best effort: signing out on this device must work without a connection. */

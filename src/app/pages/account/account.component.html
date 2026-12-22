@@ -111,6 +111,7 @@
                     <span class="eyebrow">ORDER NUMBER</span>
                     <h3>{{ order.orderNo || order.reference || 'Number unavailable' }}</h3>
                     <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'mediumDate' }} · {{ order.createdAt | date:'shortTime' }}</time>
+                    @if (statusLabel(order.status); as status) { <span class="order-status" [attr.data-status]="order.status"><span class="visually-hidden">Order status: </span>{{ status }}</span> }
                   </div>
                   <div class="order-card__actions">
                     <dl class="order-card__totals">
@@ -135,9 +136,9 @@
                     }
                   </div>
                 </details>
-                <div class="order-card__footer"><button type="button" class="reorder-button" (click)="reorder(order)" [disabled]="reordered() === order.id">
+                @if (order.status === 'Completed') { <div class="order-card__footer"><button type="button" class="reorder-button" (click)="reorder(order)" [disabled]="reordered() === order.id">
                       {{ reordered() === order.id ? 'Added to basket' : 'Reorder' }} <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
-                    </button></div>
+                    </button></div> }
               </article>
             }
           } @else {
@@ -153,26 +154,58 @@
                   <input id="profile-name" formControlName="name" autocomplete="name" required />
                 </div>
                 <div>
-                  <label for="profile-email">Email address</label>
-                  <input id="profile-email" type="email" readonly formControlName="email" autocomplete="email" required />
-                </div>
-                <div>
                   <label for="profile-phone">Phone number</label>
                   <input id="profile-phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="03XX XXXXXXX" />
                 </div>
-                <div>
-                  <label for="profile-city">City</label>
-                  <input id="profile-city" formControlName="city" autocomplete="address-level2" placeholder="Your city" />
-                </div>
                 <div class="full-width">
-                  <label for="profile-address">Street address</label>
-                  <textarea id="profile-address" formControlName="address" autocomplete="street-address" rows="2" placeholder="House number, street and area"></textarea>
+                  <label for="profile-address">Address</label>
+                  <textarea id="profile-address" formControlName="address" autocomplete="street-address" rows="2" placeholder="House number, street, area and city"></textarea>
                 </div>
               </div>
               @if (error()) { <p class="form-message error" role="alert">{{ error() }}</p> }
               @if (message()) { <p class="form-message success" role="status">{{ message() }}</p> }
               <button class="primary-button" type="submit" [disabled]="busy()">Save my details <i class="ph ph-check" aria-hidden="true"></i></button>
             </form>
+            <section class="account-security" aria-labelledby="account-security-title">
+              <h2 id="account-security-title">Email &amp; password</h2>
+              @if (securityMessage()) { <p class="form-message success" role="status">{{ securityMessage() }}</p> }
+              <div class="account-security__row">
+                <div><strong>Email address</strong><span>{{ account.user()!.email }}</span></div>
+                @if (changing() !== 'email') { <button type="button" (click)="startChange('email')" [disabled]="busy()">Change email</button> }
+              </div>
+              @if (changing() === 'email') {
+                <form class="account-security__form" [formGroup]="emailForm" (ngSubmit)="changeEmail()" novalidate>
+                  <label for="change-email">New email address</label>
+                  <input id="change-email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" required />
+                  <label for="change-email-password">Current password</label>
+                  <input id="change-email-password" type="password" formControlName="password" autocomplete="current-password" required />
+                  <p>We will send a six-digit code to your new email address.</p>
+                  <ng-container *ngTemplateOutlet="securityActions" />
+                </form>
+              }
+              <div class="account-security__row">
+                <div><strong>Password</strong><span aria-hidden="true">••••••••</span></div>
+                @if (changing() !== 'password') { <button type="button" (click)="startChange('password')" [disabled]="busy()">Change password</button> }
+              </div>
+              @if (changing() === 'password') {
+                <form class="account-security__form" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+                  <input type="text" autocomplete="username" [value]="account.user()!.email" readonly hidden />
+                  <label for="change-password">New password</label>
+                  <input id="change-password" type="password" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters" required />
+                  <label for="change-password-confirm">Confirm new password</label>
+                  <input id="change-password-confirm" type="password" formControlName="confirm" autocomplete="new-password" required />
+                  <p>We will send a six-digit code to {{ account.user()!.email }}.</p>
+                  <ng-container *ngTemplateOutlet="securityActions" />
+                </form>
+              }
+            </section>
+            <ng-template #securityActions>
+              @if (securityError()) { <p class="form-message error" role="alert">{{ securityError() }}</p> }
+              <div class="account-security__actions">
+                <button type="submit" class="primary-button" [disabled]="busy()">{{ busy() ? 'Please wait…' : 'Send code' }}</button>
+                <button type="button" class="account-security__cancel" (click)="startChange(null)" [disabled]="busy()">Cancel</button>
+              </div>
+            </ng-template>
           }
         </main>
       </div>
@@ -184,12 +217,12 @@
   <div class="email-otp-dialog__top"><img src="assets/images/logo/brand-smile-clean.svg" alt="" /><button type="button" (click)="closeOtp()" [disabled]="busy()" aria-label="Close email verification"><i class="ph ph-x" aria-hidden="true"></i></button></div>
   <h2 id="email-otp-title">Verify your email</h2>
   <p id="email-otp-description">Enter the six-digit code sent to <strong>{{ otpEmail() }}</strong></p>
-  <form [formGroup]="otpForm" (ngSubmit)="verifyRegistration()" novalidate>
+  <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()" novalidate>
     <label for="email-otp-code">Verification code</label>
     <input #otpInput id="email-otp-code" type="text" formControlName="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" [readOnly]="busy() || !otpSeconds()" [attr.aria-invalid]="otpForm.invalid && otpForm.touched" required />
     <div class="email-otp-dialog__expiry" [class.is-expired]="!otpSeconds()"><i class="ph ph-clock" aria-hidden="true"></i><span>{{ otpSeconds() ? 'Code expires in ' + otpTime() : 'Code expired. Request a new one.' }}</span></div>
     @if (otpError()) { <p class="form-message error" role="alert">{{ otpError() }}</p> }
-    <button type="submit" class="primary-button" [disabled]="busy() || !otpSeconds()">{{ busy() ? 'Please wait…' : 'Verify & create account' }}<i class="ph ph-check" aria-hidden="true"></i></button>
+    <button type="submit" class="primary-button" [disabled]="busy() || !otpSeconds()">{{ busy() ? 'Please wait…' : otpAction() }}<i class="ph ph-check" aria-hidden="true"></i></button>
   </form>
   <button type="button" class="email-otp-dialog__resend" (click)="resendOtp()" [disabled]="busy() || otpSeconds() > 0">Resend code</button>
 </dialog>

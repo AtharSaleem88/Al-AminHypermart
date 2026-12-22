@@ -110,6 +110,9 @@ export class ShopComponent {
   private async resolveDepartment(): Promise<void> {
     if(this.offers || this.isSearchPage || (!this.category && this.selectedBrands.length)) { void this.loadProducts();return; }
     if(this.category && !this.selectedCategory) {
+      // Some links name a category in words ("dairy") instead of using its ID.
+      const named=this.storefront.categoryId(this.category);
+      if(named) { void this.router.navigate(['/shop'],{queryParams:{category:named},queryParamsHandling:'merge',replaceUrl:true});return; }
       const requestedCategory=this.category;
       const request=this.requestId;
       try {
@@ -203,7 +206,6 @@ export class ShopComponent {
     const amount = Math.round(product.oldPrice - product.price);
     return this.offers && amount > 0 ? `Save Rs. ${amount.toLocaleString('en-US')}` : '';
   }
-  countDepartment(id: string) { return this.departments.find(d=>d.id===id)?.productCount ?? 0; }
   countBrand(name: string) { return this.brandCounts.find(b=>b.name===name)?.count ?? 0; }
   update(params: Record<string, string | number | null>): void {
     void this.router.navigate(['/shop'], { queryParams: { ...params, page: null }, queryParamsHandling: 'merge' });

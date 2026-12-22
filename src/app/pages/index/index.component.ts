@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
 import { RouterLink } from '@angular/router';
 import { BrandCarouselMotion } from './brand-carousel-motion';
+interface HeroBanner {image:string;category:string;subcategory?:string;label:string;alt:string;}
 @Component({selector:'app-index',imports:[LoadErrorComponent,CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
 export class IndexComponent implements OnDestroy {
  readonly storefront=inject(StorefrontService);
@@ -17,14 +18,29 @@ export class IndexComponent implements OnDestroy {
  private readonly categorySlides=computed(()=>this.storefront.categories().map(d=>({id:d.id,title:d.name,img:d.image})));
  get featureItems(){return this.categorySlides();}
  trackCategory(_index:number,item:{id:string}):string{return item.id;}
- departmentCount(id:string){return this.allCategories.find(d=>d.id===id)?.productCount ?? 0;}
  spotlightCategory(banner:{category?:string;categoryName?:string}):string|null {
   return banner.category || this.allCategories.find(category=>category.name.trim().toUpperCase()===banner.categoryName)?.id || null;
  }
  spotlightQuery(banner:{category?:string;categoryName?:string;brand?:string}):Record<string,string> {
   return banner.brand?{brand:banner.brand}:this.categoryQuery(this.spotlightCategory(banner));
  }
- categoryQuery(category:string|null):Record<string,string>{return category?{category:category.toLowerCase(),all:'1'}:{};}
+ /** Hero artwork lives in assets/images/hero; phones use the matching mobile- file. */
+ readonly heroBanners:HeroBanner[]=[
+  {image:'farmfresh',category:'FRESH PRODUCE',label:'Shop fresh fruits and vegetables',alt:'Fresh Fruits & Vegetables. Farm Fresh. Handpicked for You.'},
+  {image:'grocery',category:'GROCERY',label:'Shop everyday essentials',alt:'Everyday Essentials for every family. Trusted Brands. Great Quality. Best Prices.'},
+  {image:'meat',category:'FRESH PRODUCE',subcategory:'MEAT',label:'Shop fresh meat',alt:'Chef’s Special Fresh Meat. Meat you can Trust, Values you Share. Chicken, Mutton, Beef.'},
+  {image:'frozen',category:'FROZEN FOOD',label:'Shop frozen food',alt:'Frozen Goodness. Quality You Can Taste, Convenience You’ll Love.'},
+  {image:'beauty',category:'COSMETICS',label:'Shop beauty essentials',alt:'Beauty Essentials. Your Daily Dose of Confidence. Top Brands, 100% Authentic, Best Prices.'},
+ ];
+ trackHeroBanner(_index:number,banner:HeroBanner):string{return banner.image;}
+ heroQuery(banner:HeroBanner):Record<string,string> {
+  const category=this.allCategories.find(item=>item.name.trim().toUpperCase()===banner.category);
+  const subcategory=banner.subcategory&&category?.subcategories?.find(item=>item.name.trim().toUpperCase()===banner.subcategory);
+  return category&&subcategory?{category:category.id.toLowerCase(),subcategory:subcategory.id.toLowerCase()}:this.categoryQuery(category?.id ?? null);
+ }
+ categoryQuery(category:string|null):Record<string,string>{return category?{category:category.toLowerCase()}:{};}
+ /** Slick leaves autoplay interrupted when a touch on a slide scrolls the page vertically. */
+ resumeOffers(carousel:any):void{const slick=carousel?.slick('getSlick');if(slick)slick.interrupted=false;}
  private bannerResizeObserver?:ResizeObserver;
  private brandMotion?:BrandCarouselMotion;
  private brandHovered=false;
@@ -36,16 +52,19 @@ export class IndexComponent implements OnDestroy {
   this.brandMotion=new BrandCarouselMotion(event.slick,track);
   this.brandMotion.setPaused(this.brandHovered||this.brandFocused);
  }
- brandHover(paused:boolean):void {this.brandHovered=paused;this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);}
+ brandHover(event:PointerEvent,paused:boolean):void {if(event.pointerType==='touch')return;this.brandHovered=paused;this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);}
  brandFocus(event:FocusEvent,focused:boolean):void {
   if(!focused&&(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node|null))return;
-  this.brandFocused=focused;this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);
+  // Only keyboard focus pauses the row; a tap also leaves focus behind on a card.
+  this.brandFocused=focused&&(event.target as HTMLElement).matches(':focus-visible');this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);
  }
  constructor(){afterNextRender(()=>{void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
  retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
- onHeroImageLoad(event:Event):void{(event.target as HTMLImageElement).parentElement?.classList.add('is-loaded');}
- onHeroImageError(event:Event):void{const image=event.target as HTMLImageElement;image.parentElement?.classList.add('is-loaded');image.hidden=true;}
- slickInit(event:any):void{const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
+ slickInit(event:any):void{
+  // Slick stays interrupted when a touch turns into a page scroll, which would stop autoplay for good.
+  const slider=event?.slick?.$slider?.[0] as HTMLElement|undefined;
+  for(const type of ['touchend','touchcancel'])slider?.addEventListener(type,()=>{event.slick.interrupted=false;},{passive:true});
+  const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
  ngOnDestroy():void{this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
   slideConfig = {
     adaptiveHeight: true,
@@ -63,6 +82,22 @@ export class IndexComponent implements OnDestroy {
     touchMove: true,
     prevArrow: '#banner-prev',
     nextArrow: '#banner-next',
+  };
+  /** Two banners side by side on desktop, one full-width banner at a time below 992px. */
+  offerSlideConfig = {
+    slidesToShow: 2,
+    slidesToScroll: 1,
+    arrows: false,
+    infinite: true,
+    autoplay: typeof window==='undefined'||!window.matchMedia('(prefers-reduced-motion:reduce)').matches,
+    autoplaySpeed: 4500,
+    speed: 700,
+    dots: false,
+    pauseOnHover: true,
+    draggable: true,
+    swipe: true,
+    touchMove: true,
+    responsive: [{ breakpoint: 992, settings: { slidesToShow: 1 } }],
   };
   featureSlideConfig = {
     slidesToShow: 8,
@@ -157,7 +192,7 @@ promotionalBanners = [
       title: 'Imported. Stocked.',
       brand: IMPORTED_BRANDS.join(','),
       description: 'Discover Imported Finds',
-      image: 'assets/images/thumbs/Imported.jpg',
+      image: 'assets/images/thumbs/Imported.jpeg',
       link: '/shop',
       animationDelay: 1000
     }
@@ -229,7 +264,10 @@ BrandSlideConfig = {
     speed: 1800,
     cssEase: 'linear',
     dots: false,
-    pauseOnHover: true,
+    // BrandCarouselMotion does the pausing; Slick's own flags stay stuck after a touch.
+    pauseOnHover: false,
+    pauseOnFocus: false,
+    swipeToSlide: true,
     arrows: true,
     draggable: true,
     infinite: true,

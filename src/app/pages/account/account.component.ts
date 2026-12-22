@@ -6,15 +6,19 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AccountService } from '../../services/account.service';
+import { AccountService, OtpChallenge, accountAddress } from '../../services/account.service';
 import { PasswordRecoveryService } from '../../services/password-recovery.service';
 import { StorefrontService } from '../../services/storefront.service';
 import { CartService } from '../../services/cart.service';
-import { OrderReceipt, OrderService, orderPaymentLabel } from '../../services/order.service';
+import { OrderReceipt, OrderService, orderPaymentLabel, orderStatusLabel } from '../../services/order.service';
+
+/** One emailed code: how to send it, and what a correct code does. */
+interface OtpRequest { email: string; action: string; send: () => Promise<OtpChallenge>; verify: (code: string) => Promise<void>; done: () => unknown; }
 
 @Component({ selector: 'app-account', imports: [LoadErrorComponent, ProductImageDirective, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './account.component.html', styleUrls: ['./account.component.scss','./account-dashboard.scss'] })
 export class AccountComponent implements OnDestroy {
   readonly paymentLabel=orderPaymentLabel;
+  readonly statusLabel=orderStatusLabel;
   get accountTabFragment(): string | undefined { return typeof window !== 'undefined' && window.matchMedia('(max-width: 991px)').matches ? 'account-content' : undefined; }
   readonly account = inject(AccountService);
   readonly orders = inject(OrderService);
@@ -46,17 +50,25 @@ export class AccountComponent implements OnDestroy {
   readonly otpTime = computed(() => `${Math.floor(this.otpSeconds() / 60)}:${String(this.otpSeconds() % 60).padStart(2, '0')}`);
   readonly otpError = signal('');
   readonly otpOpen = signal(false);
-  private pendingRegistration: { name: string; email: string; password: string; phone:string } | null = null;
+  readonly otpAction = signal('');
+  private otpRequest: OtpRequest | null = null;
   private otpDeadline = 0;
   private otpTimer?: ReturnType<typeof setInterval>;
   showPassword = false;
   readonly authForm = this.fb.group({ name: [''], phone:[''], email: ['', [Validators.required, Validators.email]], password: ['', [Validators.required, Validators.minLength(8)]], confirm: [''] });
-  readonly profileForm = this.fb.group({ name: ['', [Validators.required, Validators.pattern(/\S/)]], email: ['', [Validators.required, Validators.email]], phone: ['', Validators.pattern(/^$|^\+?[\d\s()-]{10,20}$/)], address: [''], city: [''] });
+  readonly profileForm = this.fb.group({ name: ['', [Validators.required, Validators.pattern(/\S/)]], phone: ['', Validators.pattern(/^$|^\+?[\d\s()-]{10,20}$/)], address: [''] });
+  readonly changing = signal<'email' | 'password' | null>(null);
+  readonly securityError = signal('');
+  readonly securityMessage = signal('');
+  readonly emailForm = this.fb.group({ email: ['', [Validators.required, Validators.email]], password: ['', [Validators.required, Validators.maxLength(128)]] });
+  readonly passwordForm = this.fb.group({ password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]], confirm: [''] });
   constructor() {
     effect(() => { if (this.account.ready() && this.account.user() && this.routeData()['auth'] && !this.busy()) untracked(()=>void this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket)); });
     effect(() => {
       const user = this.account.user();
-      if (user) this.profileForm.patchValue(user);
+      if (!user) this.profileForm.reset();
+      // A session renewal or email change must not discard details the customer is still typing.
+      else if (this.profileForm.pristine) this.profileForm.patchValue({ ...user, address: accountAddress(user) });
     });
     effect(()=>{ if(this.account.user() && this.view()==='orders') untracked(()=>void this.orders.loadHistory(true)); });
     effect(() => {
@@ -65,7 +77,7 @@ export class AccountComponent implements OnDestroy {
       this.authForm.controls.phone.setValidators(this.registering() ? [Validators.required, Validators.pattern(/^\+?[\d\s()-]{10,20}$/)] : []);
       this.authForm.controls.phone.updateValueAndValidity();
       this.authForm.reset();
-      this.closeOtp();
+      this.closeOtp(); this.startChange(null);
     });
     effect(() => {
       this.routeData(); const params = this.queryParams();
@@ -106,13 +118,14 @@ export class AccountComponent implements OnDestroy {
     this.busy.set(true);
     try {
       if (this.registering()) {
-        const challenge = await this.account.sendOtp(values.email, values.name, values.password,values.phone);
-        this.pendingRegistration = { name: values.name.trim(), email: values.email.trim().toLowerCase(), password: values.password,phone:values.phone };
-        this.otpEmail.set(this.pendingRegistration.email);
-        this.startOtpCountdown(challenge);
+        const name = values.name.trim(), email = values.email.trim().toLowerCase();
+        await this.openOtp({
+          email, action: 'Verify & create account',
+          send: () => this.account.sendOtp(email, name, values.password, values.phone),
+          verify: code => this.account.register(name, email, values.password, code, values.phone),
+          done: () => { this.authForm.reset(); return this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket); },
+        });
         this.authForm.patchValue({ password: '', confirm: '' });
-        this.otpOpen.set(true); this.otpDialog.nativeElement.showModal();
-        this.otpInput.nativeElement.focus();
         return;
       }
       await this.account.login(values.email, values.password);
@@ -122,6 +135,49 @@ export class AccountComponent implements OnDestroy {
       await this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket);
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'We could not sign you in. Please try again.'); }
     finally { this.busy.set(false); }
+  }
+  startChange(change: 'email' | 'password' | null): void {
+    this.changing.set(change); this.securityError.set(''); this.securityMessage.set('');
+    this.emailForm.reset(); this.passwordForm.reset();
+  }
+  async changeEmail(): Promise<void> {
+    this.emailForm.markAllAsTouched();
+    const values = this.emailForm.getRawValue(), email = values.email.trim().toLowerCase();
+    const problem = this.emailForm.controls.email.invalid ? 'Enter a valid new email address.'
+      : email === this.account.user()?.email.toLowerCase() ? 'This is already your account email.'
+      : this.emailForm.invalid ? 'Enter your current password.' : '';
+    await this.requestChange(problem, {
+      email, action: 'Verify & change email',
+      send: () => this.account.sendEmailOtp(email, values.password),
+      verify: code => this.account.changeEmail(email, code),
+      done: () => { this.startChange(null); this.securityMessage.set('Your email has been changed. Use it the next time you sign in.'); },
+    });
+  }
+  async changePassword(): Promise<void> {
+    this.passwordForm.markAllAsTouched();
+    const { password, confirm } = this.passwordForm.getRawValue();
+    const problem = this.passwordForm.invalid ? 'Use a password of 8 to 128 characters.' : password !== confirm ? 'Your passwords do not match.' : '';
+    await this.requestChange(problem, {
+      email: this.account.user()?.email ?? '', action: 'Verify & change password',
+      send: () => this.account.sendPasswordOtp(),
+      verify: code => this.account.changePassword(password, code),
+      done: () => { this.startChange(null); this.securityMessage.set('Your password has been changed. Other devices will need to sign in again.'); },
+    });
+  }
+  private async requestChange(problem: string, request: OtpRequest): Promise<void> {
+    if (this.busy()) return;
+    this.securityError.set(problem);
+    if (problem) return;
+    this.busy.set(true);
+    try { await this.openOtp(request); }
+    catch (error) { this.securityError.set(error instanceof Error ? error.message : 'The code could not be sent. Please try again.'); }
+    finally { this.busy.set(false); }
+  }
+  private async openOtp(request: OtpRequest): Promise<void> {
+    this.startOtpCountdown(await request.send());
+    this.otpRequest = request; this.otpEmail.set(request.email); this.otpAction.set(request.action);
+    this.otpOpen.set(true); this.otpDialog.nativeElement.showModal();
+    this.otpInput.nativeElement.focus();
   }
   private startOtpCountdown(challenge: { expiresAt: string; serverTime: string }): void {
     const remaining = Date.parse(challenge.expiresAt) - Date.parse(challenge.serverTime);
@@ -134,31 +190,31 @@ export class AccountComponent implements OnDestroy {
     };
     tick(); this.otpTimer = setInterval(tick, 250);
   }
-  async verifyRegistration(): Promise<void> {
-    if (this.busy() || !this.pendingRegistration) return;
+  async verifyOtp(): Promise<void> {
+    const request = this.otpRequest;
+    if (this.busy() || !request) return;
     this.otpForm.markAllAsTouched(); this.otpError.set('');
     if (Date.now() >= this.otpDeadline) { this.otpSeconds.set(0); this.otpError.set('Your code has expired. Request a new code.'); return; }
     if (this.otpForm.invalid) { this.otpError.set('Enter the six-digit code from your email.'); return; }
     this.busy.set(true);
     try {
-      const pending = this.pendingRegistration;
-      await this.account.register(pending.name, pending.email, pending.password, this.otpForm.controls.code.value,pending.phone);
-      this.closeOtp(); this.authForm.reset();
-      await this.navigation.returnAfterLogin(this.returnPath,this.resumeBasket);
+      await request.verify(this.otpForm.controls.code.value);
+      this.closeOtp(); await request.done();
     } catch (error) { this.otpError.set(error instanceof Error ? error.message : 'Verification could not be completed. Please try again.'); }
     finally { this.busy.set(false); }
   }
   async resendOtp(): Promise<void> {
-    if (this.busy() || this.otpSeconds() > 0 || !this.pendingRegistration) return;
+    const request = this.otpRequest;
+    if (this.busy() || this.otpSeconds() > 0 || !request) return;
     this.busy.set(true); this.otpError.set('');
-    try { this.startOtpCountdown(await this.account.sendOtp(this.pendingRegistration.email, this.pendingRegistration.name, this.pendingRegistration.password,this.pendingRegistration.phone)); this.otpInput.nativeElement.focus(); }
+    try { this.startOtpCountdown(await request.send()); this.otpInput.nativeElement.focus(); }
     catch (error) { this.otpError.set(error instanceof Error ? error.message : 'The code could not be sent. Please try again.'); }
     finally { this.busy.set(false); }
   }
   onOtpCancel(event: Event): void { event.preventDefault(); if (!this.busy()) this.closeOtp(); }
   closeOtp(): void {
     if (this.otpDialog?.nativeElement.open) this.otpDialog.nativeElement.close();
-    clearInterval(this.otpTimer); this.pendingRegistration = null; this.otpForm.reset();
+    clearInterval(this.otpTimer); this.otpRequest = null; this.otpForm.reset();
     this.otpOpen.set(false); this.otpSeconds.set(0); this.otpError.set('');
   }
   ngOnDestroy(): void { this.closeOtp(); }
@@ -178,9 +234,9 @@ export class AccountComponent implements OnDestroy {
   }  async saveDetails(): Promise<void> {
     if (this.busy()) return;
     this.profileForm.markAllAsTouched(); this.message.set(''); this.error.set('');
-    if (this.profileForm.invalid) { this.error.set('Please check your name, email and phone number.'); return; }
+    if (this.profileForm.invalid) { this.error.set('Please check your name and phone number.'); return; }
     this.busy.set(true);
-    try { await this.account.update(this.profileForm.getRawValue()); this.message.set('Your account details have been saved.'); }
+    try { await this.account.update({ ...this.profileForm.getRawValue(), email: this.account.user()?.email ?? '', city: '' }); this.profileForm.markAsPristine(); this.message.set('Your account details have been saved.'); }
     catch (error) { this.error.set(error instanceof Error ? error.message : 'Your changes could not be saved.'); }
     finally { this.busy.set(false); }
   }

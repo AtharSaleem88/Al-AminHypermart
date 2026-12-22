@@ -6,7 +6,7 @@
       @if (departments.length > 8) { <button type="button" class="rail-arrow" aria-label="Previous departments" (click)="departmentRail.scrollBy({left: -420, behavior: 'smooth'})"><i class="ph ph-caret-left"></i></button> }
       <div class="department-rail" #departmentRail role="region" aria-label="Category departments" tabindex="0">
         @for (dept of departments; track dept.id; let i = $index) {
-          <button class="department" type="button" [class.is-active]="subcategory === dept.id" [class.is-amber]="i % 2 === 0" (click)="chooseDepartment(dept.id)" [attr.aria-pressed]="subcategory === dept.id"><span class="department__image"><img [appProductImage]="departmentImage(dept)" alt="" loading="lazy" decoding="async" /></span><strong>{{ dept.name }}</strong><small>{{ countDepartment(dept.id) }} products</small></button>
+          <button class="department" type="button" [class.is-active]="subcategory === dept.id" [class.is-amber]="i % 2 === 0" (click)="chooseDepartment(dept.id)" [attr.aria-pressed]="subcategory === dept.id"><span class="department__image"><img [appProductImage]="departmentImage(dept)" alt="" loading="lazy" decoding="async" /></span><strong>{{ dept.name }}</strong></button>
         }
       </div>
       @if (departments.length > 8) { <button type="button" class="rail-arrow" aria-label="Next departments" (click)="departmentRail.scrollBy({left: 420, behavior: 'smooth'})"><i class="ph ph-caret-right"></i></button> }
@@ -30,7 +30,7 @@
           <section class="search-suggestions" aria-label="Suggested categories">
             <h3><i class="ph ph-trend-up" aria-hidden="true"></i> Explore categories</h3>
             @for (category of storefront.categories().slice(0,6); track category.id) {
-              <a routerLink="/shop" [queryParams]="{category:category.id,all:'1'}"><span class="search-suggestions__image"><img [appProductImage]="category.image" alt="" loading="lazy" /></span><span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+              <a routerLink="/shop" [queryParams]="{category:category.id}"><span class="search-suggestions__image"><img [appProductImage]="category.image" alt="" loading="lazy" /></span><span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
             }
           </section>
         } @else {

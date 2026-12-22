@@ -1,0 +1,44 @@
+
+> marketpro@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/pages/about/about.component.spec.ts --include=src/app/pages/help-center/help-center.component.spec.ts --include=src/app/pages/customer-info/customer-info.component.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+23 12 2026 02:39:37.496:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+23 12 2026 02:39:37.500:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+23 12 2026 02:39:37.515:INFO [launcher]: Starting browser ChromeHeadless
+23 12 2026 02:39:38.226:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket n-JTFkraMYm-z-uvAAAB with id 4406787
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 12[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 12[32m SUCCESS[39m (0 secs / 0.145 secs)
+23 12 2026 02:39:40.289:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+23 12 2026 02:39:40.291:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+23 12 2026 02:39:40.292:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/cat-vegetables.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 12[32m SUCCESS[39m (0 secs / 0.166 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 12[32m SUCCESS[39m (0 secs / 0.2 secs)
+23 12 2026 02:39:40.351:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+23 12 2026 02:39:40.352:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/logo.png
+23 12 2026 02:39:40.354:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/cat-vegetables.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 12[32m SUCCESS[39m (0 secs / 0.211 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 12[32m SUCCESS[39m (0 secs / 0.273 secs)
+23 12 2026 02:39:40.430:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+23 12 2026 02:39:40.440:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide2.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 6 of 12[32m SUCCESS[39m (0 secs / 0.291 secs)
+23 12 2026 02:39:40.454:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 7 of 12[32m SUCCESS[39m (0 secs / 0.303 secs)
+23 12 2026 02:39:40.499:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide2.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 8 of 12[32m SUCCESS[39m (0 secs / 0.346 secs)
+23 12 2026 02:39:40.513:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+23 12 2026 02:39:40.520:WARN [web-server]: 404: /_karma_webpack_/assets/images/bg/about-al-amin-storefront.jpeg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 9 of 12[32m SUCCESS[39m (0 secs / 0.358 secs)
+23 12 2026 02:39:40.532:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide2.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 10 of 12[32m SUCCESS[39m (0 secs / 0.371 secs)
+23 12 2026 02:39:40.542:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+23 12 2026 02:39:40.548:WARN [web-server]: 404: /_karma_webpack_/assets/images/bg/about-al-amin-storefront.jpeg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 11 of 12[32m SUCCESS[39m (0 secs / 0.386 secs)
+23 12 2026 02:39:40.564:WARN [web-server]: 404: /_karma_webpack_/assets/images/thumbs/hero-slide2.jpg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 12 of 12[32m SUCCESS[39m (0 secs / 0.39 secs)
+23 12 2026 02:39:40.567:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 12 of 12[32m SUCCESS[39m (0.431 secs / 0.39 secs)
+[32mTOTAL: 12 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

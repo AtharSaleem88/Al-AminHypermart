@@ -18,7 +18,7 @@ export class HelpCenterComponent extends BrandPageMotion {
       { question: 'What payment methods are accepted?', answer: 'Cash on delivery and cards on delivery.' },
       { question: 'Will I get an invoice?', answer: 'Yes, you will receive an invoice verified through our IPOS.' },
     ] },
-    { id: 'accounts', image: 'assets/images/bg/about-storefront.jpg', title: 'Accounts & Profile', icon: 'ph-user-circle', questions: [
+    { id: 'accounts', image: 'assets/images/logo/brand-smile-clean.svg', title: 'Accounts & Profile', icon: 'ph-user-circle', questions: [
       { question: 'Do I need an account?', answer: 'No, you can shop as a guest. Accounts help save locations and track orders.' },
       { question: 'I forgot my password?', answer: 'Click “Forgot Password” on login for steps to reset.' },
     ] },

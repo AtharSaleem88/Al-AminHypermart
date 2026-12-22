@@ -59,10 +59,11 @@ describe('About Us content and routing', () => {
     expect(page.querySelectorAll('.metric').length).toBe(4);
     expect(page.querySelectorAll('.operation-card').length).toBe(2);
     expect(page.querySelector('h1')).toBeTruthy();
-    expect(page.querySelector('.storefront-photo img')!.getAttribute('src')).toBe('assets/images/bg/about-storefront.jpg');
+    expect(page.querySelector('.storefront-photo img')!.getAttribute('src')).toBe('assets/images/bg/about-al-amin-storefront.jpeg');
     expect(page.querySelector('.about-button')!.getAttribute('href')).toBe('/shop');
     expect(page.querySelectorAll('.advantage-card').length).toBe(4);
-    expect(page.querySelector('.about-hero__photo')).toBeTruthy();
+    expect(page.querySelector('.about-hero__photo')).toBeNull();
+    expect(page.querySelectorAll('.storefront-photo > img').length).toBe(1);
   });
   it('keeps the original AboutUs URL working and supports the short alias', async () => {
     const harness = await RouterTestingHarness.create();

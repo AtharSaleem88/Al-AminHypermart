@@ -31,4 +31,22 @@ describe('Brand carousel hover motion',()=>{
   motion.destroy();expect(animation.playState).toBe('idle');expect(complete).not.toHaveBeenCalled();
   expect(carousel.animateSlide).toBe(original);track.remove();
  });
+
+ it('stops under the finger and moves on again after a touch that only scrolled the page',()=>{
+  const root=document.createElement('div');root.className='slick-slider';const track=document.createElement('div');
+  track.style.transform='translate3d(-100px,0,0)';root.appendChild(track);document.body.appendChild(root);
+  const getLeft=()=>-200;const slideHandler=jasmine.createSpy('slideHandler');
+  const carousel:BrandCarouselApi={options:{speed:1800},animateSlide:()=>{},getLeft,slideHandler,currentSlide:2,animating:true,interrupted:false};
+  const motion=new BrandCarouselMotion(carousel,track);
+  try {
+   carousel.animateSlide(-200);const animation=track.getAnimations()[0];animation.pause();animation.currentTime=900;
+   track.dispatchEvent(new Event('touchstart',{bubbles:true}));
+   expect(track.getAnimations().length).toBe(0);expect(carousel.animating).toBeFalse();
+   expect(carousel.getLeft!(2)).toBeCloseTo(-150,0);
+   carousel.interrupted=true; // Slick sets this on touch and never clears it when the page scrolls instead.
+   track.dispatchEvent(new Event('touchcancel',{bubbles:true}));
+   expect(carousel.interrupted).toBeFalse();expect(carousel.getLeft).toBe(getLeft);
+   expect(slideHandler).toHaveBeenCalledOnceWith(2);
+  } finally {motion.destroy();root.remove();}
+ });
 });

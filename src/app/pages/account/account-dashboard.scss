@@ -63,6 +63,38 @@
   .profile-form { padding:22px; border-radius:18px; background:#fff; }
   .profile-form input,.profile-form textarea { min-height:46px; border-radius:12px; padding:11px 13px; font-size:14px; background:#FCFAFC; }
   .profile-form .primary-button { min-height:44px; border-radius:12px; }
+  .account-security {
+    margin-top:20px;
+    padding:22px;
+    border:1px solid #EEE7F0;
+    border-radius:18px;
+    background:#fff;
+    h2 { font-size:16px; font-weight:600; margin-bottom:6px; }
+    input { min-height:46px; border-radius:12px; padding:11px 13px; font-size:14px; background:#FCFAFC; margin-bottom:14px; }
+    .primary-button { min-height:44px; border-radius:12px; }
+  }
+  .account-security__row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding:14px 0;
+    &:not(:last-child) { border-bottom:1px solid #F0E8F1; }
+    >div { min-width:0; }
+    strong,span { display:block; }
+    strong { font-size:12px; font-weight:600; color:#53174D; }
+    span { margin-top:3px; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+    button { flex-shrink:0; min-height:44px; padding:8px 16px; border:1px solid #DED2DF; border-radius:12px; background:#fff; color:#6B2563; font-size:13px; font-weight:600; }
+    button:hover { background:#F5EDF7; }
+  }
+  .account-security__form {
+    max-width:440px;
+    padding:16px 0;
+    >p:not(.form-message) { font-size:12px; line-height:1.6; color:#796C79; overflow-wrap:anywhere; }
+  }
+  .account-security__actions { display:flex; gap:10px; margin-top:14px; }
+  .account-security__cancel { min-height:44px; padding:8px 16px; border:0; background:transparent; color:#775A76; font-size:13px; font-weight:600; }
+  .account-security button:focus-visible { outline:2px solid #F89C24; outline-offset:3px; }
 }
 
 @media(max-width:991px) {

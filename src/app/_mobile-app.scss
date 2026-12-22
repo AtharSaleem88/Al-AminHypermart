@@ -78,7 +78,7 @@
 
 @media(max-width: 991px) {
   .mobile-brand { position: sticky; top: 0; z-index: 1039; transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease; }
-  .mobile-brand.is-scrolled { background-color: var(--brand-action,#6B2563); border-color: #784370; box-shadow: 0 3px 14px #290E2820; }
+  .mobile-brand.is-scrolled { background-color: #53174D; border-color: #784370; box-shadow: 0 3px 14px #290E2820; }
   .mobile-brand.is-scrolled span { color: #F89C24; }
 }
 @media(prefers-reduced-motion: reduce) { .mobile-brand { transition: none !important; } }
@@ -92,7 +92,7 @@
     overflow:hidden !important; clip-path:inset(50%) !important; white-space:nowrap !important;
   }
   .account-page--signed-in .account-heading {
-    background:var(--brand-action,#6B2563) !important; border:1px solid var(--brand-action,#6B2563) !important;
+    background:var(--brand-surface,#53174D) !important; border:1px solid var(--brand-surface,#53174D) !important;
     border-radius:16px !important; padding:14px 16px !important;
     min-height:62px; box-sizing:border-box;
   }
@@ -143,4 +143,10 @@
 @media(max-width:991px) {
   body:has(app-mobile-basket) { padding-bottom:0 !important; overflow:hidden; }
   html:has(app-mobile-basket) { scroll-padding-bottom:0; }
+}
+
+/* The mobile categories page has its own title bar and scrolling columns. */
+@media(max-width:991px) {
+  body:has(app-categories) { padding-bottom:0 !important; overflow:hidden; }
+  app-layout:has(app-categories) :is(.mobile-brand-slot, app-shipping, app-footer) { display:none; }
 }

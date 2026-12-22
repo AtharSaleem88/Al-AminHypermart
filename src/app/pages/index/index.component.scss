@@ -1,7 +1,7 @@
 /* Hero Banner Slider Custom Controls */
 :host {
     display: block;
-    --landing-section-gap:48px;
+    --landing-section-gap:36px;
 }
 
 :host > .feature, :host > .product, :host > .promotional-banner,
@@ -9,11 +9,12 @@
 :host > .offer, :host > .hot-deals, :host > .frozen-section,
 :host > .brand { padding-top:var(--landing-section-gap)!important; }
 :host > .promotional-banner { padding-bottom:0!important; }
-:host > .brand { padding-bottom:var(--landing-section-gap)!important; }
+:host > .brand { padding-bottom:0!important; }
+:host > section, :host > .brand { margin-block:0!important; }
 :host > .feature#featureSection { margin-top:0!important; }
 .categories-heading-divider { margin-bottom:20px!important; }
 .section-heading { margin-bottom:16px!important; }
-@media(max-width:991px) { :host { --landing-section-gap:32px; }.categories-heading-divider { margin-bottom:16px!important; } }
+@media(max-width:991px) { :host { --landing-section-gap:24px; }.categories-heading-divider { margin-bottom:16px!important; } }
 
 
 .app-download__banner {
@@ -35,7 +36,7 @@
 .app-download__stores { grid-area:stores; display:flex; align-self:start; flex-wrap:wrap; gap:12px; }
 .app-store-badge {
     display:flex; align-items:center; gap:10px; min-height:58px; padding:10px 15px; border:1px solid #FFFFFF44;
-    border-radius:14px; background:var(--brand-action,#6B2563); color:#fff; text-decoration:none;
+    border-radius:14px; background:#53174D; color:#fff; text-decoration:none;
     transition:background-color 180ms ease,transform 180ms ease,box-shadow 180ms ease;
     >i { flex-shrink:0; font-size:27px; }
     >img { flex-shrink:0; width:25px; height:28px; object-fit:contain; }
@@ -226,7 +227,7 @@
         }
 
         &:hover {
-            background-color: var(--brand-action,#6B2563) !important;
+            background-color: #53174D !important;
             border-color: #53174D !important;
             box-shadow: 0 6px 20px rgba(83, 23, 77, 0.32) !important;
             transform: translateY(-50%) scale(1.08) !important;
@@ -469,7 +470,7 @@
   &:first-child { transform:translate3d(0,0,0); }
   &:nth-child(2) { background:#F89C24; }
   &:nth-child(3) { background:#E8E3EB; }
-  &:nth-child(4) { background:var(--brand-action,#6B2563); }
+  &:nth-child(4) { background:#53174D; }
   .promo-social-card { min-height:0; width:100%; box-sizing:border-box; box-shadow:none; border-radius:20px; transform:none; transition:none; &:hover { transform:none; box-shadow:none; } }
   .promo-social-card__headline { min-height:0; flex-shrink:0; font-size:22px; margin:0 0 8px; }
   .promo-social-card__poster { min-height:0; }
@@ -503,12 +504,12 @@
 
 }
 
-.home-collection { padding-top:var(--landing-section-gap); }
+.home-collection { padding-top:var(--landing-section-gap); padding-bottom:0!important; }
 .home-collection + .app-download { padding-top:var(--landing-section-gap); }
 .home-collection .landing-product-rail { content-visibility:auto; contain-intrinsic-size:auto var(--product-card-height,285px); }
 .collection-message { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; padding:24px; margin:0; border:1px solid #EEE5EE; border-radius:16px; color:#53174D; font-size:14px; background:#FBF8FC; text-align:center; }
 .collection-message p { margin:0; }
-.collection-message button { border:0; border-radius:24px; background:var(--brand-action,#6B2563); color:#fff; padding:9px 20px; font:inherit; }
+.collection-message button { border:0; border-radius:24px; background:#53174D; color:#fff; padding:9px 20px; font:inherit; }
 .collection-skeleton { height:var(--product-card-height,285px); border:1px solid #EEE5EE; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:14px; }
 .collection-skeleton span { display:block; height:16px; border-radius:8px; background:#F2EBF4; }
 .collection-skeleton span:first-child { flex:1; }
@@ -532,28 +533,21 @@
   }
   #feature-item-wrapper-prev { inset-inline-start:0; }
   #feature-item-wrapper-next { inset-inline-start:auto; inset-inline-end:0; }
-  #feature-item-wrapper-prev:hover,#feature-item-wrapper-next:hover { background:var(--brand-action,#6B2563); color:#fff; }
+  #feature-item-wrapper-prev:hover,#feature-item-wrapper-next:hover { background:#53174D; color:#fff; }
 }
 @media(max-width:991px) { .category-tile__image { width:124px; padding:6px; } }
 @media(max-width:575px) { .category-tile__image { width:112px; padding:6px; } }
 @media(prefers-reduced-motion:reduce) { .category-scroll-arrow { transition:none!important; } }
 
-.home-offer-banner { display:flex;align-items:center;justify-content:center;width:100%;height:300px;margin:0;overflow:hidden;border-radius:24px;background:#F7F3F5; }
-.home-offer-banner img { display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit; }
-@media(max-width:767px) {
-  .mobile-banner-rail {
-    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:92%;
-    gap:12px; margin:0; padding:0; overflow-x:auto; overflow-y:hidden;
-    scroll-snap-type:x mandatory; scroll-behavior:smooth; overscroll-behavior-x:contain;
-    scrollbar-width:none; -webkit-overflow-scrolling:touch;
-  }
-  .mobile-banner-rail::-webkit-scrollbar { display:none; }
-  .mobile-banner-rail>div { width:100%; max-width:none; min-width:0; margin:0; padding:0; scroll-snap-align:start; scroll-snap-stop:always; }
-  .home-offer-banner { position:relative; height:auto; aspect-ratio:2 / 1; border-radius:20px; }
-  .home-offer-banner img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .home-offer-banner:focus-visible { outline-offset:-3px; }
+/* Offer banners share the hero's carousel behaviour and show the artwork at 2:1. */
+.home-offer-banner { display:block; width:100%; aspect-ratio:2 / 1; margin:0; overflow:hidden; border-radius:24px; background:#F7F3F5; }
+.home-offer-banner img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; border-radius:inherit; }
+.offer-carousel { display:block; }
+.offer-carousel__slide { min-width:0; padding:0 12px; }
+.offer-carousel ::ng-deep {
+  .slick-list { margin:0 -12px; }
+  .slick-slide { margin:0; }
 }
-.mobile-banner-rail:focus-visible { outline:2px solid #53174D; outline-offset:4px; border-radius:20px; }
-@media(prefers-reduced-motion:reduce) { .mobile-banner-rail { scroll-behavior:auto; } }
+@media(max-width:767px) { .home-offer-banner { border-radius:20px; } }
 
-.home-offer-banner:focus-visible { outline:3px solid #F89C24;outline-offset:4px; }
+.home-offer-banner:focus-visible { outline:3px solid #F89C24; outline-offset:-3px; }

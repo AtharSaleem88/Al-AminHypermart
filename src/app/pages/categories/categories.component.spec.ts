@@ -12,7 +12,7 @@ describe('Categories page', () => {
     TestBed.configureTestingModule({
       imports: [CategoriesComponent],
       providers: [provideRouter([]), { provide: StorefrontService, useValue: {
-        categories: signal(categories), loading: signal(false), error: signal(''), loadCategories: () => Promise.resolve(),
+        categories: signal(categories), loading: signal(false), error: signal(''), selectedCategoryId: signal(''), loadCategories: () => Promise.resolve(),
       } }],
     });
     const fixture = TestBed.createComponent(CategoriesComponent);
@@ -27,6 +27,31 @@ describe('Categories page', () => {
     expect(groups[0].querySelector('.category-round')!.getAttribute('href')).toBe('/shop?category=bakery&subcategory=sub-0');
     expect(groups[1].querySelector('.category-round')!.getAttribute('href')).toBe('/shop?category=pets');
     expect(page.querySelector('.category-group button')).toBeNull();
+  });
+
+  it('shows the chosen category and its subcategories in the mobile layout', () => {
+    const fixture = render([item('bakery', items(2)), item('pets', items(4)), item('dairy')]);
+    const mobile: HTMLElement = fixture.nativeElement.querySelector('.categories-mobile');
+    const rail = mobile.querySelectorAll<HTMLButtonElement>('.categories-rail__item');
+    const tiles = () => mobile.querySelectorAll('.categories-tile');
+    expect(rail.length).toBe(3);
+    expect(rail[0].getAttribute('aria-current')).toBe('true');
+    expect(tiles().length).toBe(2);
+    rail[1].click(); fixture.detectChanges();
+    expect(rail[0].getAttribute('aria-current')).toBeNull();
+    expect(rail[1].getAttribute('aria-current')).toBe('true');
+    expect(mobile.querySelector('h2')!.textContent).toBe('pets');
+    expect(mobile.querySelector('.categories-panel__heading a')!.getAttribute('href')).toBe('/shop?category=pets');
+    expect(tiles().length).toBe(4);
+    expect(tiles()[3].getAttribute('href')).toBe('/shop?category=pets&subcategory=sub-3');
+    rail[2].click(); fixture.detectChanges();
+    expect(tiles().length).toBe(1);
+    expect(tiles()[0].getAttribute('href')).toBe('/shop?category=dairy');
+  });
+
+  it('gives neighbouring images different background colours', () => {
+    const page = render([item('one')]).componentInstance;
+    for (let i = 0; i < 20; i++) for (const step of [1, 2, 3, 4, 5, 6]) expect(page.tint(i)).not.toBe(page.tint(i + step));
   });
 
   it('displays every department without expansion controls or category counts', () => {

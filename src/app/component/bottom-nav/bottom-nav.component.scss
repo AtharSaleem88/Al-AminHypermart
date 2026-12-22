@@ -2,7 +2,7 @@
   position: fixed;
   inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 1030;
-  background: var(--brand-action,#6B2563);
+  background: #53174D;
   width: calc(100% - 24px);
   max-width: 500px;
   margin-inline: auto;
@@ -107,7 +107,7 @@
   }
 
   &__item.is-active &__badge {
-    background: var(--brand-action,#6B2563);
+    background: #53174D;
     color: #FFFFFF;
     border-color: #F89C24;
   }
@@ -137,7 +137,7 @@
   }
 
   &__item.is-active &__profile.has-user {
-    background: var(--brand-action,#6B2563);
+    background: #53174D;
     border-color: #53174D;
     color: #FFFFFF;
   }
@@ -164,10 +164,20 @@
 /* The liquid capsule tracks the finger, then settles into its destination. */
 .bottom-nav { background:linear-gradient(150deg,#713668 0%,#492044 58%,#351531 100%); border:1px solid #BE91BC66; box-shadow:inset 0 1px 0 #FFFFFF33,0 8px 28px #35153140; backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); }
 .bottom-nav__container { touch-action:pan-y; user-select:none; -webkit-user-select:none; }
-.bottom-nav__liquid { background:linear-gradient(145deg,#FFE2A0 0%,#FFBA50 45%,#F89C24 100%); border-color:#FFF0C299; box-shadow:inset 0 2px 4px #FFFFFF88,inset 0 -2px 5px #BA651F25,0 3px 12px #18071730; transition:transform 600ms cubic-bezier(.2,.85,.2,1),opacity 180ms ease; }
-.bottom-nav__liquid::after { inset:4px 14% auto; height:2px; background:linear-gradient(90deg,transparent,#FFFFFFBB,transparent); }
+.bottom-nav__liquid { background:#F89C24; border-color:#F89C24; box-shadow:0 3px 12px #18071720; backdrop-filter:none; -webkit-backdrop-filter:none; transition:transform 600ms cubic-bezier(.2,.85,.2,1),opacity 180ms ease; }
+.bottom-nav__liquid::after { display:none; }
 .bottom-nav__container.is-dragging .bottom-nav__liquid { transition:none; transform:translateX(calc(var(--active-tab,0) * (100% + 4px))) scaleX(1.06) scaleY(.96); }
 .bottom-nav__container.is-dragging .bottom-nav__item:active { transform:none; }
 .bottom-nav__item { transition:color 200ms ease,transform 250ms ease; }
+.bottom-nav .bottom-nav__item { color:#E8DCE8; gap:0; }
+.bottom-nav .bottom-nav__item.is-active { color:#53174D; background:transparent; }
+.bottom-nav .bottom-nav__item.is-active > i,
+.bottom-nav .bottom-nav__item.is-active .bottom-nav__cart > i { color:#53174D; }
+.bottom-nav .bottom-nav__item > i,.bottom-nav .bottom-nav__cart > i { font-size:24px; }
+.bottom-nav .bottom-nav__cart { height:24px; }
+.bottom-nav .bottom-nav__profile.has-user { background:#DCD1EB; border-color:#DCD1EB; }
+.bottom-nav .bottom-nav__item.is-active .bottom-nav__profile.has-user { background:#53174D; border-color:#53174D; color:#F89C24; }
+.bottom-nav .bottom-nav__badge { background:#F89C24; color:#53174D; border-color:#53174D; }
+.bottom-nav .bottom-nav__item.is-active .bottom-nav__badge { background:#53174D; color:#F89C24; border-color:#F89C24; }
 .bottom-nav__item.is-active>i,.bottom-nav__item.is-active .bottom-nav__cart>i { transform:translateY(-1px); }
 @media(prefers-reduced-motion:reduce) { .bottom-nav__liquid,.bottom-nav__item { transition:none; }.bottom-nav__container.is-dragging .bottom-nav__liquid { transform:translateX(calc(var(--active-tab,0) * (100% + 4px))); } }

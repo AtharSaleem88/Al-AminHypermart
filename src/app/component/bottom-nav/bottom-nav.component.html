@@ -3,15 +3,12 @@
     <span class="bottom-nav__liquid" [class.is-visible]="indicatorTab >= 0" aria-hidden="true"></span>
     <a href="/" (click)="selectTab(0,$event)" class="bottom-nav__item" [class.is-active]="activeTab === 0" aria-label="Home" [attr.aria-current]="isRouteActive('/') ? 'page' : null">
       <i [class]="isRouteActive('/') ? 'ph-fill ph-house' : 'ph ph-house'" aria-hidden="true"></i>
-      <span class="bottom-nav__label">Home</span>
     </a>
     <button type="button" class="bottom-nav__item" [class.is-active]="activeTab === 1" (click)="selectTab(1,$event)" aria-label="Search products" [attr.aria-current]="activeTab === 1 ? 'page' : null">
       <i [class]="activeTab === 1 ? 'ph-bold ph-magnifying-glass' : 'ph ph-magnifying-glass'" aria-hidden="true"></i>
-      <span class="bottom-nav__label">Search</span>
     </button>
     <a href="/categories" (click)="selectTab(2,$event)" class="bottom-nav__item" [class.is-active]="activeTab === 2" aria-label="All Categories" [attr.aria-current]="isRouteActive('/categories') ? 'page' : null">
       <i [class]="isRouteActive('/categories') ? 'ph-fill ph-squares-four' : 'ph ph-squares-four'" aria-hidden="true"></i>
-      <span class="bottom-nav__label">Categories</span>
     </a>
     <button type="button" data-cart-animation-target (click)="selectTab(3,$event)" class="bottom-nav__item" [class.is-active]="activeTab === 3" [attr.aria-label]="'Cart, ' + cartService.itemCount() + ' items'" [attr.aria-expanded]="cartService.isDrawerOpen()">
       <span class="bottom-nav__cart">
@@ -20,13 +17,11 @@
           <span class="bottom-nav__badge" aria-hidden="true">{{ cartService.itemCount() > 99 ? '99+' : cartService.itemCount() }}</span>
         }
       </span>
-      <span class="bottom-nav__label">Cart</span>
     </button>
     <a href="/account" (click)="selectTab(4,$event)" class="bottom-nav__item" [class.is-active]="activeTab === 4" aria-label="Your account" [attr.aria-current]="isRouteActive('/account') ? 'page' : null">
       <span class="bottom-nav__profile" [class.has-user]="!!account.user()">
         @if (account.user(); as user) { {{ user.name.charAt(0).toUpperCase() }} } @else { <i [class]="isRouteActive('/account') ? 'ph-fill ph-user' : 'ph ph-user'" aria-hidden="true"></i> }
       </span>
-      <span class="bottom-nav__label">Account</span>
     </a>
   </div>
 </nav>
