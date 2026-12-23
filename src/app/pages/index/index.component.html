@@ -83,7 +83,7 @@
   <ng-container *ngTemplateOutlet="collection; context:{products:landing.priceDrops(),loading:landing.dropsLoading(),error:landing.dropsError(),kind:'drops',label:'Flash Smile Discounts'}" />
  </div>
 </section>
-<section id="al-amin-finds" class="hot-deals home-collection home-collection--own" aria-labelledby="own-products-title">
+<section #ownProductsSection id="al-amin-finds" class="hot-deals home-collection home-collection--own" aria-labelledby="own-products-title">
  <div class="container container-lg">
   <div class="categories-heading-divider has-view-all"><h2 id="own-products-title" class="categories-heading-divider__title">Al-Amin Own Products</h2><a routerLink="/shop" [queryParams]="{brand:'AL AMIN'}" class="section-view-all">View All <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
   <div class="deals-layout">

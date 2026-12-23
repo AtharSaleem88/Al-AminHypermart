@@ -2687,6 +2687,13 @@ a[href="#featureSection"],
     transform: translateY(-3px);
 }
 
+/* Phones show three brands, so the cards take the space of the gaps and side margins. */
+@media (max-width: 575.98px) {
+    .brand-slider .slick-list { margin-inline: -9px; }
+    .brand-slider.slick-initialized .brand-item.slick-slide { margin-inline: 3px; padding: 4px 0; }
+    .brand-slider .brand-artwork { aspect-ratio: 1.25; }
+}
+
 /* ==================== Bakery (Grey) & Baby Care (Secondary) Promo Banners ==================== */
 .flash-sales-item {
     isolation: isolate;

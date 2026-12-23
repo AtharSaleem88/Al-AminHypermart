@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
 import { RouterLink } from '@angular/router';
 import { BrandCarouselMotion } from './brand-carousel-motion';
+import { RailAutoScroll } from './rail-auto-scroll';
 interface HeroBanner {image:string;category:string;subcategory?:string;label:string;alt:string;}
 @Component({selector:'app-index',imports:[LoadErrorComponent,CommonModule,SlickCarouselModule,RouterLink,ProductCardComponent],templateUrl:'./index.component.html',styleUrl:'./index.component.scss'})
 export class IndexComponent implements OnDestroy {
@@ -61,6 +62,8 @@ export class IndexComponent implements OnDestroy {
  readonly showBackToTop=signal(false);
  private readonly zone=inject(NgZone);
  private readonly floatingActions=viewChild<ElementRef<HTMLElement>>('floatingActions');
+ private readonly ownProductsSection=viewChild<ElementRef<HTMLElement>>('ownProductsSection');
+ private ownProductsMotion?:RailAutoScroll;
  private progressFrame=0;
  private pageResize?:ResizeObserver;
  private readonly updateBackToTop=()=>{
@@ -75,14 +78,14 @@ export class IndexComponent implements OnDestroy {
   this.floatingActions()?.nativeElement.style.setProperty('--scrolled',scrolled.toFixed(1));
  };
  backToTop():void{window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}
- constructor(){afterNextRender(()=>{this.zone.runOutsideAngular(()=>{window.addEventListener('scroll',this.updateBackToTop,{passive:true});this.pageResize=new ResizeObserver(this.updateBackToTop);this.pageResize.observe(document.body);});this.updateBackToTop();void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
+ constructor(){afterNextRender(()=>{this.zone.runOutsideAngular(()=>{window.addEventListener('scroll',this.updateBackToTop,{passive:true});this.pageResize=new ResizeObserver(this.updateBackToTop);this.pageResize.observe(document.body);const own=this.ownProductsSection();if(own)this.ownProductsMotion=new RailAutoScroll(own.nativeElement);});this.updateBackToTop();void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
  retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
  slickInit(event:any):void{
   // Slick stays interrupted when a touch turns into a page scroll, which would stop autoplay for good.
   const slider=event?.slick?.$slider?.[0] as HTMLElement|undefined;
   for(const type of ['touchend','touchcancel'])slider?.addEventListener(type,()=>{event.slick.interrupted=false;},{passive:true});
   const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
- ngOnDestroy():void{if(typeof window!=='undefined'){window.removeEventListener('scroll',this.updateBackToTop);cancelAnimationFrame(this.progressFrame);}this.pageResize?.disconnect();this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
+ ngOnDestroy():void{if(typeof window!=='undefined'){window.removeEventListener('scroll',this.updateBackToTop);cancelAnimationFrame(this.progressFrame);}this.pageResize?.disconnect();this.ownProductsMotion?.destroy();this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
   slideConfig = {
     adaptiveHeight: true,
     slidesToShow: 1,
@@ -304,25 +307,13 @@ BrandSlideConfig = {
       {
         breakpoint: 992,
         settings: {
-          slidesToShow: 5,
-        }
-      },
-      {
-        breakpoint: 575,
-        settings: {
           slidesToShow: 4,
         }
       },
       {
-        breakpoint: 424,
+        breakpoint: 576,
         settings: {
           slidesToShow: 3,
-        }
-      },
-      {
-        breakpoint: 359,
-        settings: {
-          slidesToShow: 2,
         }
       },
     ]
