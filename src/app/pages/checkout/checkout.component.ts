@@ -23,6 +23,7 @@ export class CheckoutComponent implements OnDestroy {
  private snapshot(){return JSON.stringify({contact:this.contact(),items:this.cartService.items().map(i=>({id:i.id,quantity:i.quantity}))});}
  private showError(message:string,kind:'error'|'warning'|'info'='error'){this.orderError=message;this.alerts.show(message,kind);this.changes.markForCheck();}
  @ViewChild('confirmationTitle') set confirmationTitle(element:ElementRef<HTMLElement>|undefined) { element?.nativeElement.focus(); }
+ @ViewChild('signInNotice') set signInNotice(element:ElementRef<HTMLElement>|undefined) { element?.nativeElement.scrollIntoView({block:'center'}); }
  @ViewChild('guestOtpDialog') guestOtpDialog!:ElementRef<HTMLDialogElement>;
  private fb=inject(NonNullableFormBuilder);
  readonly paymentLabel=orderPaymentLabel;
@@ -31,16 +32,16 @@ export class CheckoutComponent implements OnDestroy {
  readonly otpSeconds=signal(0);readonly otpBusy=signal(false);readonly otpError=signal('');
  readonly signInRequired=signal(false);
  private guestError(error:unknown,fallback:string):void {
+  if(this.accountExists(error))return;
   const message=error instanceof Error?error.message:fallback;
-  this.otpError.set(message);
-  if(!this.accountExists(error))this.showError(message);
+  this.otpError.set(message);this.showError(message);
  }
- /** The server says so only after the email is verified, or when the customer registered during checkout. */
+ /** The email has an account, so the page asks for sign-in instead of a code. */
  private accountExists(error:unknown):boolean {
   if(!(error instanceof CustomerApiError)||error.code!=='signin_required')return false;
   this.signInRequired.set(true);this.guestMode=true;this.reviewReady=false;this.pendingPlacement='';
   this.guestOtpDialog?.nativeElement.close();clearInterval(this.otpTimer);
-  this.showError(error.message,'warning');return true;
+  this.orderError='';this.promoMessage='';this.changes.markForCheck();return true;
  }
  get guestMode(){return this.orders.guestCheckoutChosen();}
  set guestMode(value:boolean){this.orders.guestCheckoutChosen.set(value);}

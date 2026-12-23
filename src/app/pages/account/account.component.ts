@@ -76,7 +76,8 @@ export class AccountComponent implements OnDestroy {
       this.authForm.controls.password.setValidators(this.registering() ? [Validators.required, Validators.minLength(8), Validators.maxLength(128)] : [Validators.required, Validators.maxLength(128)]);
       this.authForm.controls.phone.setValidators(this.registering() ? [Validators.required, Validators.pattern(/^\+?[\d\s()-]{10,20}$/)] : []);
       this.authForm.controls.phone.updateValueAndValidity();
-      this.authForm.reset();
+      // Coming from checkout, the email typed there is filled in.
+      this.authForm.reset({ email: untracked(() => this.orders.checkoutDraft?.()?.email) ?? '' });
       this.closeOtp(); this.startChange(null);
     });
     effect(() => {

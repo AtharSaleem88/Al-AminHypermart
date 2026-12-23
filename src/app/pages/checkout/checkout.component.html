@@ -34,7 +34,7 @@
             <div class="field-grid">
               <div class="checkout-field field-full"><label for="full-name">Full name <span aria-hidden="true">*</span></label><input id="full-name" autocomplete="name" placeholder="Your full name" maxlength="100" formControlName="name" [readOnly]="!!account.user()?.name" [attr.aria-invalid]="invalid('name')" aria-required="true" aria-describedby="name-error" />@if (invalid('name')) { <small id="name-error" class="field-error">Enter your full name.</small> }</div>
               <div class="checkout-field"><label for="phone">Mobile number <span aria-hidden="true">*</span></label><input id="phone" type="tel" autocomplete="tel" placeholder="03XX XXXXXXX" formControlName="phone" [attr.aria-invalid]="invalid('phone')" aria-required="true" aria-describedby="phone-error" />@if (invalid('phone')) { <small id="phone-error" class="field-error">Enter a valid mobile number.</small> }</div>
-              <div class="checkout-field"><label for="email">Email address <span aria-hidden="true">*</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" formControlName="email" [readOnly]="!!account.user()" [attr.aria-invalid]="invalid('email')" aria-required="true" aria-describedby="email-error" />@if (invalid('email')) { <small id="email-error" class="field-error">Enter a valid email address.</small> }</div>
+              <div class="checkout-field"><label for="email">Email address <span aria-hidden="true">*</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" formControlName="email" [readOnly]="!!account.user()" [attr.aria-invalid]="invalid('email') || signInRequired()" aria-required="true" [attr.aria-describedby]="signInRequired() ? 'sign-in-required' : 'email-error'" />@if (invalid('email')) { <small id="email-error" class="field-error">Enter a valid email address.</small> }</div>
             </div>
             @if (!account.user() && guestVerified) { <div class="guest-verification" role="status"><span class="verified-email"><i class="ph ph-check-circle" aria-hidden="true"></i> Email verified. You can now place your order.</span></div> }
           </section>
@@ -45,7 +45,7 @@
             </div>
           </section>
           <section class="checkout-panel" aria-labelledby="payment-title"><div class="panel-heading"><span class="step-number">3</span><div><h2 id="payment-title">Payment preference</h2></div></div><div class="payment-options" role="radiogroup" aria-labelledby="payment-title"><label class="payment-option"><input type="radio" formControlName="payment" value="cod" /><i class="ph ph-money" aria-hidden="true"></i><span><strong>Cash on delivery</strong></span><i class="ph-fill ph-check-circle payment-check" aria-hidden="true"></i></label><label class="payment-option"><input type="radio" formControlName="payment" value="card" /><i class="ph ph-credit-card" aria-hidden="true"></i><span><strong>Card on delivery</strong></span><i class="ph-fill ph-check-circle payment-check" aria-hidden="true"></i></label></div></section>
-          @if (orderError) { <p class="checkout-error" role="alert">{{ orderError }} @if (signInRequired()) { <a routerLink="/login" [queryParams]="{returnTo:'/checkout'}" (click)="rememberGuestDetails()">Sign in to continue →</a> }</p> }
+          @if (orderError) { <p class="checkout-error" role="alert">{{ orderError }}</p> }
           @if (attempted && form.invalid) { <p class="checkout-error" role="alert">Please complete the highlighted fields to continue.</p> }
         </form>
         <aside class="checkout-summary" aria-labelledby="order-title">
@@ -63,7 +63,11 @@
           </div>
           <div class="summary-line"><span>Subtotal</span><strong>{{ cartService.formatRs(quoteCurrent ? reviewSubtotal : cartService.subtotal()) }}</strong></div>@if (quoteCurrent && reviewDelivery) { <div class="summary-line"><span>Delivery fee</span><strong>{{ cartService.formatRs(reviewDelivery) }}</strong></div> }@if (displayBagFee) { <div class="summary-line"><span>Bag fee</span><strong>{{ cartService.formatRs(displayBagFee) }}</strong></div> }@if (displayDiscount) { <div class="summary-line"><span>Promo discount</span><strong>− {{ cartService.formatRs(displayDiscount) }}</strong></div> }
           <div class="summary-total"><span>Total</span><strong>{{ cartService.formatRs(displayTotal) }}</strong></div>
+          @if (signInRequired()) {
+            <div #signInNotice class="sign-in-required"><p id="sign-in-required" role="alert">This email is already registered. Please sign in to continue.</p><a routerLink="/login" [queryParams]="{returnTo:'/checkout'}" (click)="rememberGuestDetails()" class="checkout-primary">Sign in <i class="ph ph-arrow-right" aria-hidden="true"></i></a></div>
+          } @else {
           <button type="submit" form="checkout-form" class="checkout-primary" [disabled]="placingOrder || reviewing || otpBusy() || !cartService.isMinimumMet()">{{ placingOrder ? 'Placing order…' : reviewing ? 'Checking your order…' : requiresGuestVerification ? 'Verify email & place order' : 'Place order · ' + cartService.formatRs(displayTotal) }} <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+          }
           @if (!cartService.isMinimumMet()) { <p class="minimum-help" role="status">Add {{ cartService.formatRs(cartService.remainingAmount()) }} more to reach the minimum order.</p> }
         </aside>
       </div>

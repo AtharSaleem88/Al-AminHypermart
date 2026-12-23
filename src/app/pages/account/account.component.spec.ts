@@ -40,6 +40,12 @@ describe('Branded account area', () => {
     expect(fixture.componentInstance.error()).toContain('valid email');
     fixture.destroy();
   });
+  it('fills in the email typed at checkout', () => {
+    TestBed.inject(OrderService).checkoutDraft.set({ name: '', email: 'shopper@example.test', phone: '', address: '', apartment: '', notes: '', payment: 'cod' });
+    const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
+    expect(fixture.componentInstance.authForm.controls.email.value).toBe('shopper@example.test');
+    expect(TestBed.inject(OrderService).checkoutDraft()).not.toBeNull();
+  });
   it('returns to the landing page after a successful sign in', async () => {
     const fixture = TestBed.createComponent(AccountComponent); fixture.detectChanges();
     spyOn(TestBed.inject(AccountService), 'login').and.resolveTo();

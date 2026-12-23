@@ -70,16 +70,17 @@ describe('Live customer checkout',()=>{
  });
  it('prompts registered guests to sign in and keeps their form and basket intact',async()=>{
   const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();
-  const message='You already have an account with this email. Please sign in to place your order.';
-  orders.sendGuestOtp.and.resolveTo({expiresAt:new Date(Date.now()+60000).toISOString(),serverTime:new Date().toISOString()});
-  orders.verifyGuest.and.rejectWith(new CustomerApiError(message,409,'signin_required'));
-  await c.submitOrder();expect(c.signInRequired()).toBeFalse();c.otpCode.setValue('123456');await c.verifyGuest();f.detectChanges();
-  expect(c.guestOtpDialog.nativeElement.open).toBeFalse();
-  expect(alerts.show).toHaveBeenCalledWith(message,'warning');expect(c.signInRequired()).toBeTrue();
-  expect(f.nativeElement.querySelector('.checkout-error a').getAttribute('href')).toContain('/login?returnTo=');
+  const message='This email is already registered. Please sign in to continue.';const popup=spyOn(c.guestOtpDialog.nativeElement,'showModal');
+  orders.sendGuestOtp.and.rejectWith(new CustomerApiError(message,409,'signin_required'));
+  await c.submitOrder();f.detectChanges();
+  expect(popup).not.toHaveBeenCalled();expect(alerts.show).not.toHaveBeenCalled();expect(c.signInRequired()).toBeTrue();
+  expect(f.nativeElement.textContent.split(message).length).toBe(2);expect(f.nativeElement.querySelector('.checkout-error')).toBeNull();
+  expect(f.nativeElement.querySelector('.sign-in-required a').getAttribute('href')).toContain('/login?returnTo=');
+  expect(f.nativeElement.querySelector('button[form="checkout-form"]')).toBeNull();expect(f.nativeElement.querySelector('#email').getAttribute('aria-invalid')).toBe('true');
   expect(c.details).toEqual(details);expect(cart.itemCount()).toBe(1);expect(orders.place).not.toHaveBeenCalled();
   c.rememberGuestDetails();expect(orders.checkoutDraft()).toEqual(details);
-  c.form.controls.email.setValue('another@example.test');expect(c.signInRequired()).toBeFalse();f.destroy();
+  c.form.controls.email.setValue('another@example.test');f.detectChanges();expect(c.signInRequired()).toBeFalse();
+  expect(f.nativeElement.querySelector('.sign-in-required')).toBeNull();expect(f.nativeElement.querySelector('button[form="checkout-form"]')).not.toBeNull();f.destroy();
   account.user.set({...user,phone:'03007654321'});const resumed=TestBed.createComponent(CheckoutComponent);resumed.detectChanges();
   expect(resumed.componentInstance.details.address).toBe(details.address);expect(resumed.componentInstance.details.phone).toBe('03007654321');expect(orders.checkoutDraft()).toBeNull();resumed.destroy();
  });
@@ -91,7 +92,7 @@ describe('Live customer checkout',()=>{
    const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();
    await c.submitOrder();f.detectChanges();
    expect(c.signInRequired()).withContext(call).toBeTrue();expect(c.placedOrder).toBeNull();expect(cart.itemCount()).toBe(1);
-   expect(f.nativeElement.querySelector('.checkout-error a').getAttribute('href')).toContain('/login?returnTo=');f.destroy();
+   expect(f.nativeElement.querySelector('.sign-in-required a').getAttribute('href')).toContain('/login?returnTo=');f.destroy();
   }
  });
  it('preserves the completed form when OTP verification fails',async()=>{

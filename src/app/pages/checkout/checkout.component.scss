@@ -59,6 +59,8 @@
 .checkout-secondary { background: #F89C24; color: #290E28; margin-top: 10px; }
 .checkout-secondary:hover { background: #F9B655; color: #290E28; }
 .checkout-note { color: #8B7D88; font-size: 11px; line-height: 1.6; text-align: center; margin: 16px 0 0; }
+.sign-in-required { border: 1px solid #B998B5; border-radius: 10px; padding: 16px; background: #FAF8FA; }
+.sign-in-required p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; font-weight: 600; color: #A13939; }
 .minimum-help, .checkout-error { font-size: 12px; color: #A13939; line-height: 1.5; margin: 12px 0; }
 .checkout-empty, .checkout-review { border: 1px solid #EDE1EC; border-radius: 20px; padding: 40px; background: #FAF8FA; max-width: 960px; margin: 28px auto 0; }
 .checkout-empty { text-align: center; }
