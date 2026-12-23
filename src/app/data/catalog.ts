@@ -8,14 +8,14 @@ export interface CatalogProduct {
 export const DEPARTMENTS: {id:string;name:string;image:string}[] = [];
 export const CATALOG: CatalogProduct[] = [];
 export interface CatalogFilters {
-  category: string; brands: string[]; min: number; max: number; q: string; sort: string; offers: boolean;
+  category: string; brands: string[]; min: number; max: number | null; q: string; sort: string; offers: boolean;
 }
 export function filterCatalog(products: CatalogProduct[], filters: CatalogFilters): CatalogProduct[] {
   const words = filters.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const result = products.filter(p =>
     (!filters.category || p.department === filters.category) &&
     (!filters.brands.length || filters.brands.includes(p.brand)) &&
-    p.price >= filters.min && p.price <= filters.max &&
+    p.price >= filters.min && p.price <= (filters.max ?? Infinity) &&
     (!filters.offers || p.oldPrice > p.price) &&
     words.every(word => `${p.title} ${p.brand} ${p.department}`.toLowerCase().includes(word))
   );

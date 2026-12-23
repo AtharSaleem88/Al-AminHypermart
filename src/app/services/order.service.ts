@@ -8,6 +8,7 @@ export function orderPaymentLabel(method:OrderReceipt['paymentMethod']):string {
     case '1': case 'cashondelivery': return 'Cash on delivery';
     case '2': case 'jazzcash': return 'JazzCash';
     case '3': case 'creditcard': return 'Credit card';
+    case '4': case 'cardondelivery': return 'Card on delivery';
     default: return 'Not specified';
   }
 }
@@ -24,7 +25,7 @@ export function orderStatusLabel(status:OrderReceipt['status']):string {
 }
 /** Shown before the server quote arrives; the backend sets the amount actually charged (Checkout:BagFee, default 55). */
 export const BAG_FEE=55;
-export interface CheckoutContact { name:string;email:string;phone:string;address:string;notes:string;couponCode?:string; }
+export interface CheckoutContact { name:string;email:string;phone:string;address:string;notes:string;couponCode?:string;paymentMethod?:'CashOnDelivery'|'CardOnDelivery'; }
 export interface CheckoutDraft extends CheckoutContact {apartment:string;payment:string;}
 export interface CheckoutQuote { items:CartItem[];total:number;subtotal:number;deliveryFee:number;bagFee:number;discountAmount?:number; }
 export interface CouponCheck { isValid:boolean;message:string;discountAmount:number;coupanType?:string; }

@@ -24,6 +24,7 @@ describe('Real checkout requests',()=>{
  it('displays stored payment methods without assuming a method when missing',()=>{
   expect(orderPaymentLabel('CashOnDelivery')).toBe('Cash on delivery');expect(orderPaymentLabel(1)).toBe('Cash on delivery');
   expect(orderPaymentLabel('JazzCash')).toBe('JazzCash');expect(orderPaymentLabel('CreditCard')).toBe('Credit card');
+  expect(orderPaymentLabel('CardOnDelivery')).toBe('Card on delivery');expect(orderPaymentLabel(4)).toBe('Card on delivery');
   expect(orderPaymentLabel(undefined)).toBe('Not specified');
  });
  it('binds a guest grant to verified email and phone and sends only IDs and quantities',async()=>{

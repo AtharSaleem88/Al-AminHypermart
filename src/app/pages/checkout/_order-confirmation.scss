@@ -33,8 +33,6 @@
 .order-confirmation__receipt > div:first-child { flex-direction: column; gap: 6px; border-bottom: 1px solid #F0E8EF; }
 .order-confirmation__receipt strong { color: #53174D; font-size: 13px; overflow-wrap: anywhere; }
 .order-confirmation__demo { color: #7B6A77; font-size: 12px; line-height: 1.6; max-width: 520px; margin: 0 auto 24px; }
-.order-confirmation__actions { display: flex; gap: 12px; }
-.order-confirmation__actions .checkout-secondary { margin: 0; }
 @keyframes smile-arrival { 0% { opacity: 0; transform: translateY(18px) scale(.65) rotate(-15deg); } 65% { opacity: 1; transform: translateY(-4px) scale(1.06) rotate(5deg); } 100% { transform: translateY(0) scale(1) rotate(0); } }
-@media(max-width: 575px) { .order-confirmation { padding: 32px 18px; } .order-confirmation__actions { flex-direction: column; } }
+@media(max-width: 575px) { .order-confirmation { padding: 32px 18px; } }
 @media(prefers-reduced-motion: reduce) { .order-confirmation__smile { animation: none; } }

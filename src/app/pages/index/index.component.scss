@@ -28,11 +28,9 @@
 .app-download__lettering img { display:block; width:131%; max-width:none; height:auto; }
 .app-download__smile { position:absolute; width:18%; height:auto; right:0; bottom:14%; }
 .app-download__copy p { margin:6px 0 0; color:#53174D; font-size:clamp(14px,1.3vw,18px); font-weight:500; line-height:1.45; letter-spacing:-.02em; }
-.app-download__visual { grid-area:visual; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; gap:8px; }
-.app-download__phones { display:block; width:100%; height:auto; max-height:300px; object-fit:contain; filter:drop-shadow(0 15px 16px #70430B24); }
-.app-download__device-labels { display:flex; gap:20px; color:#53174D; font-size:12px; font-weight:600; }
-.app-download__device-labels span { display:inline-flex; align-items:center; gap:5px; }
-.app-download__device-labels i { font-size:17px; }
+.app-download__visual { grid-area:visual; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:326px; }
+/* The phones reach into the banner's padding, so they are larger without making it taller. */
+.app-download__phones { display:block; width:100%; height:auto; max-height:350px; margin-block:-12px; object-fit:contain; filter:drop-shadow(0 15px 16px #70430B24); }
 .app-download__stores { grid-area:stores; display:flex; align-self:start; flex-wrap:wrap; gap:12px; }
 .app-store-badge {
     display:flex; align-items:center; gap:10px; min-height:58px; padding:10px 15px; border:1px solid #FFFFFF44;
@@ -58,10 +56,9 @@
     .app-download__copy { align-self:center; }
     .app-download__headline { width:100%; }
     .app-download__copy p { margin-top:8px; font-size:12px; line-height:1.45; }
-    .app-download__phones { max-height:140px; }
-    .app-download__device-labels { gap:12px; font-size:9px; }
-    .app-download__device-labels i { font-size:13px; }
-    .app-download__visual { gap:5px; }
+    .app-download__visual { min-height:0; }
+    .app-download__phones { width:calc(100% + 16px); max-width:none; max-height:none; margin:0 -8px; }
+    @media(min-width:480px) { .app-download__phones { width:100%; max-height:200px; margin:0; } }
     .app-download__stores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .app-store-badge { justify-content:center; min-width:0; min-height:48px; padding:8px; }
     .app-store-badge strong { font-size:15px; }
@@ -551,3 +548,27 @@
 @media(max-width:767px) { .home-offer-banner { border-radius:20px; } }
 
 .home-offer-banner:focus-visible { outline:3px solid #F89C24; outline-offset:-3px; }
+
+/* Floating back-to-top and WhatsApp buttons: above page content, below the bottom menu, header and overlays. */
+.floating-actions { position:fixed; right:24px; bottom:68px; z-index:1020; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+/* Each button keeps a 44px tap area around its smaller artwork. */
+.floating-actions > * { position:relative; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:none; pointer-events:auto; transition:transform 180ms ease; }
+.floating-actions > *:hover { transform:translateY(-2px); }
+.floating-actions > *:focus-visible { outline:2px solid #F89C24; outline-offset:2px; }
+.floating-actions .floating-actions__top {
+  visibility:hidden; opacity:0; transform:translateY(8px); transition:opacity 220ms ease,transform 220ms ease,visibility 0s 220ms;
+  &.is-visible { visibility:visible; opacity:1; transform:none; transition-delay:0s; }
+  &::before {
+    content:''; position:absolute; inset:4px; border-radius:50%; background:radial-gradient(circle at 32% 24%,#8E3A84 0%,#6B2563 46%,#3F0F3A 100%);
+    box-shadow:0 0 0 2px #fff,0 10px 22px -6px rgba(41,14,40,.5),0 3px 6px rgba(41,14,40,.22),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .to-top__ring { position:absolute; inset:4px; width:36px; height:36px; fill:none; stroke-width:2.5; transform:rotate(-90deg); }
+  .to-top__track { stroke:rgba(255,255,255,.18); }
+  .to-top__value { stroke:#F89C24; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:calc((100 - var(--scrolled,0)) * 1px); }
+  .to-top__arrow { position:relative; width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2.25; stroke-linecap:round; stroke-linejoin:round; }
+  @media(hover:hover) { &.is-visible:hover { transform:translateY(-2px); } }
+  &.is-visible:active { transform:scale(.94); }
+}
+.floating-actions__whatsapp,.floating-actions__whatsapp:hover { color:#25D366; font-size:44px; line-height:1; }
+@media(max-width:991.98px) { .floating-actions { right:16px; bottom:calc(92px + env(safe-area-inset-bottom,0px)); } }
+@media(prefers-reduced-motion:reduce) { .floating-actions > *, .floating-actions .floating-actions__top { &, &:hover, &:active, &.is-visible:is(:hover,:active) { transform:none; transition:none; } } }

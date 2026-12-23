@@ -45,11 +45,30 @@ describe('Live shop routes',()=>{
   (panel.querySelector('.filter-clear') as HTMLButtonElement).click();await h.fixture.whenStable();h.detectChanges();
   expect(shop.category).toBe('');expect(shop.subcategory).toBe('');expect(shop.selectedBrands).toEqual([]);expect(shop.offers).toBeTrue();shop.closeFilters();
  });
- it('applies desktop price edits after typing while mobile price edits wait for the main Apply action',async()=>{
+ it('starts with empty prices and applies only the limits the customer enters',async()=>{
+  const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?brand=Actual%20brand',ShopComponent);await h.fixture.whenStable();h.detectChanges();
+  const input=(name:string)=>h.routeNativeElement!.querySelector(`.mobile-filter-panel input[name="${name}"]`) as HTMLInputElement;
+  const edit=(name:string,value:string)=>{input(name).value=value;input(name).dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();};
+  const settle=async()=>{await h.fixture.whenStable();h.detectChanges();await h.fixture.whenStable();};
+  const sent=()=>products.calls.mostRecent().args[0] as URLSearchParams;
+  expect(sent().get('min')).toBeNull();expect(sent().get('max')).toBeNull();expect(shop.refinementCount).toBe(1);
+  shop.openFilters();h.detectChanges();await settle();
+  expect(h.routeNativeElement!.textContent).not.toContain('Smile deals only');expect(input('min').value).toBe('');expect(input('max').value).toBe('');expect(input('min').placeholder).toBe('Min');expect(input('max').placeholder).toBe('Max');
+  products.calls.reset();shop.finishFilters();await settle();expect(products).not.toHaveBeenCalled();
+  shop.openFilters();edit('min','500');shop.update({sort:'price-asc'});await settle();expect(input('min').value).toBe('500');
+  shop.finishFilters();await settle();
+  expect(sent().get('min')).toBe('500');expect(sent().get('max')).toBeNull();expect(shop.refinementCount).toBe(2);
+  shop.openFilters();edit('min','');edit('max','4000');shop.finishFilters();await settle();
+  expect(sent().get('min')).toBeNull();expect(sent().get('max')).toBe('4000');
+  shop.clear();await settle();expect(sent().get('max')).toBeNull();
+  shop.openFilters();edit('max','700');shop.clear();h.detectChanges();await settle();expect(input('max').value).toBe('');shop.closeFilters();
+ });
+ it('applies price edits only when Apply is pressed, on desktop and mobile',async()=>{
   const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?offers=1',ShopComponent);await h.fixture.whenStable();h.detectChanges();products.calls.reset();
   const edit=(name:string,value:string)=>{const input=h.routeNativeElement!.querySelector(`input[name="${name}"]`) as HTMLInputElement;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));h.detectChanges();};
-  edit('offerMin','100');edit('offerMax','500');expect(products).not.toHaveBeenCalled();
-  await new Promise(resolve=>setTimeout(resolve,400));await h.fixture.whenStable();h.detectChanges();expect(shop.min).toBe(100);expect(shop.max).toBe(500);expect(products).toHaveBeenCalledTimes(1);
+  edit('offerMin','100');edit('offerMax','500');
+  await new Promise(resolve=>setTimeout(resolve,400));await h.fixture.whenStable();expect(products).not.toHaveBeenCalled();
+  (h.routeNativeElement!.querySelector('.offers-price .price-apply') as HTMLButtonElement).click();await h.fixture.whenStable();h.detectChanges();expect(shop.min).toBe(100);expect(shop.max).toBe(500);expect(products).toHaveBeenCalledTimes(1);
   products.calls.reset();shop.openFilters();h.detectChanges();edit('min','50');edit('max','400');
   await new Promise(resolve=>setTimeout(resolve,400));expect(products).not.toHaveBeenCalled();shop.finishFilters();await h.fixture.whenStable();
   expect(shop.min).toBe(50);expect(shop.max).toBe(400);expect(shop.mobileFiltersOpen).toBeFalse();
@@ -126,6 +145,38 @@ describe('Live shop routes',()=>{
   products.and.resolveTo({data:batch(0,24),total:100,brands:[]});const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&subcategory=actual-child',ShopComponent);await h.fixture.whenStable();
   products.and.resolveTo({data:batch(12,24),total:100,brands:[]});await shop.loadMore();expect(shop.products.length).toBe(36);
   products.and.resolveTo({data:[],total:100,brands:[]});await shop.loadMore();expect(shop.hasMore).toBeFalse();expect(shop.products.length).toBe(36);
+ });
+ describe('changing filters on a loaded page',()=>{
+  const ids=(shop:ShopComponent)=>shop.products.map(p=>p.id);
+  const open=async()=>{products.and.resolveTo({data:batch(0,3),total:3,brands:[{name:'Actual brand',count:3}]});const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&subcategory=actual-child',ShopComponent);await h.fixture.whenStable();h.detectChanges();return {h,shop,page:h.routeNativeElement!};};
+  const hold=()=>{const answers:{resolve:(r:any)=>void;reject:(e:any)=>void;signal:AbortSignal}[]=[];products.and.callFake((_q:any,signal:AbortSignal)=>new Promise((resolve,reject)=>answers.push({resolve,reject,signal})));return answers;};
+  const settle=async(h:RouterTestingHarness)=>{await new Promise(resolve=>setTimeout(resolve,20));h.detectChanges();};
+  it('keeps the current products and brands on screen until the new ones arrive',async()=>{
+   const {h,shop,page}=await open();const answers=hold();
+   const box=page.querySelector('.desktop-brand-filters input') as HTMLInputElement;box.click();await settle(h);
+   expect(page.querySelectorAll('app-product-card').length).toBe(3);expect(page.textContent).not.toContain('Loading products');expect(page.querySelector('.desktop-brand-filters input')).toBe(box);expect(box.checked).toBeTrue();
+   expect(page.querySelector('.shop-results')!.getAttribute('aria-busy')).toBe('true');expect(products.calls.mostRecent().args[2]).toBeTrue();
+   answers[0].resolve({data:batch(10,1),total:1,brands:[{name:'Actual brand',count:1}]});await settle(h);
+   expect(ids(shop)).toEqual(['product-10']);expect(page.querySelector('.shop-results')!.getAttribute('aria-busy')).toBe('false');
+  });
+  it('shows only the answer to the latest change',async()=>{
+   const {h,shop}=await open();const answers=hold();
+   shop.update({sort:'price-asc'});await settle(h);shop.update({sort:'price-desc'});await settle(h);
+   expect(answers[0].signal.aborted).toBeTrue();
+   answers[1].resolve({data:batch(20,1),total:1,brands:[]});await settle(h);answers[0].resolve({data:batch(10,1),total:1,brands:[]});await settle(h);
+   expect(ids(shop)).toEqual(['product-20']);expect(shop.sort).toBe('price-desc');
+  });
+  it('replaces the old products with the error when the change fails',async()=>{
+   const {h,shop,page}=await open();const answers=hold();
+   shop.update({min:100});await settle(h);answers[0].reject(new CustomerApiError('Connection interrupted',0));await settle(h);
+   expect(page.querySelector('app-product-card')).toBeNull();expect(page.textContent).toContain('Connection interrupted');expect(shop.refreshing).toBeFalse();
+  });
+  it('still shows the loading state on the first load and for another department',async()=>{
+   const answers=hold();const h=await RouterTestingHarness.create();const shop=await h.navigateByUrl('/shop?category=actual-category&subcategory=actual-child',ShopComponent);await settle(h);
+   expect(h.routeNativeElement!.textContent).toContain('Loading products');expect(products.calls.mostRecent().args[2]).toBeFalse();
+   answers[0].resolve({data:batch(0,3),total:3,brands:[]});await settle(h);shop.chooseDepartment('second-child');await settle(h);
+   expect(shop.title).toBe('Yogurt');expect(h.routeNativeElement!.querySelector('app-product-card')).toBeNull();expect(h.routeNativeElement!.textContent).toContain('Loading products');
+  });
  });
  it('uses a filter box with twelve brands and expands/collapses longer lists',async()=>{
   products.and.resolveTo({data:[],total:0,brands:Array.from({length:15},(_,i)=>({name:'Brand '+i,count:1}))});

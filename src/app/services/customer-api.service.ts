@@ -13,8 +13,9 @@ export function loadErrorMessage(error: unknown): string { return error instance
 export class CustomerApiService {
   private readonly baseUrl = inject(CUSTOMER_API_BASE_URL);
   private readonly loading = inject(RequestLoadingService);
-  async request<T>(path: string, body?: object, token?: string, method = 'POST', signal?: AbortSignal): Promise<T> {
-    const finish=this.loading.begin();
+  /** A quiet request shows no loading screen; the page gives its own sign. */
+  async request<T>(path: string, body?: object, token?: string, method = 'POST', signal?: AbortSignal, quiet = false): Promise<T> {
+    const finish=quiet?()=>{}:this.loading.begin();
     try {
     let response: Response;
     try {

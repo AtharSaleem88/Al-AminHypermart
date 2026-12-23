@@ -34,20 +34,10 @@
     }
   }
 
-  :is(a,button):is(.text-main-600,.section-view-all,.text-link,.forgot-password-link,.basket-drawer-link):not(.hover-bg-main-600):not(.bg-main-600) {
+  :is(a,button):is(.text-main-600,.section-view-all,.forgot-password-link,.basket-drawer-link):not(.hover-bg-main-600):not(.bg-main-600) {
     color:var(--brand-action) !important;
   }
   app-wishlist-button button.saved { background-color:var(--brand-action) !important; border-color:var(--brand-action) !important; }
-  .about-page :is(a,button).text-link {
-    color:#D2D2D2 !important;
-    border-bottom-color:#D2D2D280 !important;
-    &:is(:hover,:focus-visible) { color:#fff !important; border-bottom-color:#fff !important; }
-  }
-  .about-page :is(.info-note,.advantages,.leadership) :is(a,button).text-link {
-    color:#595959 !important;
-    border-bottom-color:#999 !important;
-    &:is(:hover,:focus-visible) { color:#292929 !important; border-bottom-color:#595959 !important; }
-  }
   .department.is-active .department__image { border-color:var(--brand-action); }
   input:is([type="checkbox"],[type="radio"]) { accent-color:var(--brand-action); }
 }

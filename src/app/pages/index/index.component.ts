@@ -2,7 +2,7 @@ import { LoadErrorComponent } from '../../component/load-error.component';
 import { IMPORTED_BRANDS, StorefrontService } from '../../services/storefront.service';
 import { LandingPageService } from '../../services/landing-page.service';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
-import { Component, OnDestroy, afterNextRender, computed, inject } from '@angular/core';
+import { Component, ElementRef, NgZone, OnDestroy, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import * as AOS from 'aos';
 import { CommonModule } from '@angular/common';
 import { SlickCarouselModule } from 'ngx-slick-carousel';
@@ -58,14 +58,31 @@ export class IndexComponent implements OnDestroy {
   // Only keyboard focus pauses the row; a tap also leaves focus behind on a card.
   this.brandFocused=focused&&(event.target as HTMLElement).matches(':focus-visible');this.brandMotion?.setPaused(this.brandHovered||this.brandFocused);
  }
- constructor(){afterNextRender(()=>{void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
+ readonly showBackToTop=signal(false);
+ private readonly zone=inject(NgZone);
+ private readonly floatingActions=viewChild<ElementRef<HTMLElement>>('floatingActions');
+ private progressFrame=0;
+ private pageResize?:ResizeObserver;
+ private readonly updateBackToTop=()=>{
+  this.showBackToTop.set(window.scrollY>300);
+  this.progressFrame ||= requestAnimationFrame(this.drawProgress);
+ };
+ /** Fills the ring around the button. The value goes straight to CSS, so scrolling runs no change detection. */
+ private readonly drawProgress=()=>{
+  this.progressFrame=0;
+  const length=document.documentElement.scrollHeight-window.innerHeight;
+  const scrolled=length>0?Math.min(100,Math.max(0,window.scrollY/length*100)):0;
+  this.floatingActions()?.nativeElement.style.setProperty('--scrolled',scrolled.toFixed(1));
+ };
+ backToTop():void{window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}
+ constructor(){afterNextRender(()=>{this.zone.runOutsideAngular(()=>{window.addEventListener('scroll',this.updateBackToTop,{passive:true});this.pageResize=new ResizeObserver(this.updateBackToTop);this.pageResize.observe(document.body);});this.updateBackToTop();void this.storefront.loadCategories().then(()=>AOS.refreshHard());void this.landing.load();});}
  retryCollection(kind:string):void{if(kind==='drops')void this.landing.loadPriceDrops();else if(kind==='own')void this.landing.loadOwnProducts();else void this.landing.loadSections();}
  slickInit(event:any):void{
   // Slick stays interrupted when a touch turns into a page scroll, which would stop autoplay for good.
   const slider=event?.slick?.$slider?.[0] as HTMLElement|undefined;
   for(const type of ['touchend','touchcancel'])slider?.addEventListener(type,()=>{event.slick.interrupted=false;},{passive:true});
   const banner=event?.slick?.$slider?.[0]?.closest?.('.banner-item');if(banner && typeof ResizeObserver!=='undefined'){this.bannerResizeObserver?.disconnect();this.bannerResizeObserver=new ResizeObserver(()=>event?.slick?.setPosition?.());this.bannerResizeObserver.observe(banner);}}
- ngOnDestroy():void{this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
+ ngOnDestroy():void{if(typeof window!=='undefined'){window.removeEventListener('scroll',this.updateBackToTop);cancelAnimationFrame(this.progressFrame);}this.pageResize?.disconnect();this.bannerResizeObserver?.disconnect();this.brandMotion?.destroy();}
   slideConfig = {
     adaptiveHeight: true,
     slidesToShow: 1,
@@ -268,52 +285,44 @@ BrandSlideConfig = {
     pauseOnHover: false,
     pauseOnFocus: false,
     swipeToSlide: true,
-    arrows: true,
+    arrows: false,
     draggable: true,
     infinite: true,
-    nextArrow: '#brand-next',
-    prevArrow: '#brand-prev',
     responsive: [
       {
         breakpoint: 1599,
         settings: {
           slidesToShow: 7,
-          arrows: false,
         }
       },
       {
         breakpoint: 1399,
         settings: {
           slidesToShow: 6,
-          arrows: false,
         }
       },
       {
         breakpoint: 992,
         settings: {
           slidesToShow: 5,
-          arrows: false,
         }
       },
       {
         breakpoint: 575,
         settings: {
           slidesToShow: 4,
-          arrows: false,
         }
       },
       {
         breakpoint: 424,
         settings: {
           slidesToShow: 3,
-          arrows: false,
         }
       },
       {
         breakpoint: 359,
         settings: {
           slidesToShow: 2,
-          arrows: false,
         }
       },
     ]

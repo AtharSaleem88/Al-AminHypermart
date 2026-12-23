@@ -173,25 +173,7 @@
     <div class="container container-lg">
         <div class="brand-inner rounded-16">
             <div class="categories-heading-divider has-view-all"><h2 class="categories-heading-divider__title">Shop by Brands</h2></div>
-        <div class="section-heading">
-                <div class="flex-between flex-wrap gap-8">
-
-                    <div class="flex-align gap-16 wow fadeInRight">
-
-                        <div class="flex-align gap-8">
-                            <button type="button" id="brand-prev"
-                                class="slick-prev slick-arrow flex-center rounded-circle border border-gray-100 hover-border-main-600 text-xl hover-bg-main-600 hover-text-white transition-1">
-                                <i class="ph ph-caret-left"></i>
-                            </button>
-                            <button type="button" id="brand-next"
-                                class="slick-next slick-arrow flex-center rounded-circle border border-gray-100 hover-border-main-600 text-xl hover-bg-main-600 hover-text-white transition-1">
-                                <i class="ph ph-caret-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider arrow-style-two" (init)="brandSlickInit($event)" (pointerenter)="brandHover($event,true)" (pointerleave)="brandHover($event,false)" (focusin)="brandFocus($event,true)" (focusout)="brandFocus($event,false)">
+            <ngx-slick-carousel [config]="BrandSlideConfig" class="brand-slider pt-16" (init)="brandSlickInit($event)" (pointerenter)="brandHover($event,true)" (pointerleave)="brandHover($event,false)" (focusin)="brandFocus($event,true)" (focusout)="brandFocus($event,false)">
                 <div ngxSlickItem *ngFor="let slide of brandSlides" class="brand-item">
                     <a class="brand-artwork" routerLink="/shop" [queryParams]="{ brand: slide.brand }" [style.background-color]="slide.background" [attr.aria-label]="'Shop ' + slide.name">
                         <img [src]="slide.src" [alt]="slide.name" loading="lazy" decoding="async">
@@ -232,8 +214,7 @@
                 <p>Your everyday shop.<br />Now in your pocket.</p>
             </div>
             <div class="app-download__visual">
-                <img class="app-download__phones" src="assets/images/thumbs/app-ios-android-phones.png" alt="The Al-Amin shopping app on iPhone and Android" width="1312" height="1199" loading="lazy" decoding="async" />
-                <div class="app-download__device-labels" aria-hidden="true"><span><i class="ph-fill ph-apple-logo"></i> iOS</span><span><i class="ph-fill ph-android-logo"></i> Android</span></div>
+                <img class="app-download__phones" src="assets/images/thumbs/app-phones.webp" alt="The Al-Amin shopping app on iPhone and Android" width="1968" height="1799" loading="lazy" decoding="async" />
             </div>
             <div class="app-download__stores" aria-label="Download the Al-Amin app">
                 <a class="app-store-badge" href="https://apps.apple.com/ph/app/al-amin-hyper-mart/id6762094958" target="_blank" rel="noopener noreferrer" aria-label="Download Al-Amin Hypermart for iOS on the App Store"><i class="ph-fill ph-apple-logo" aria-hidden="true"></i><span><small>Download on the</small><strong>App Store</strong></span><i class="ph ph-arrow-up-right app-store-badge__arrow" aria-hidden="true"></i></a>
@@ -242,3 +223,10 @@
         </div>
     </div>
 </section>
+<div class="floating-actions" #floatingActions>
+    <button type="button" class="floating-actions__top" [class.is-visible]="showBackToTop()" aria-label="Back to top" (click)="backToTop()">
+      <svg class="to-top__ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="to-top__track" cx="22" cy="22" r="19" /><circle class="to-top__value" cx="22" cy="22" r="19" pathLength="100" /></svg>
+      <svg class="to-top__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
+    </button>
+    <a class="floating-actions__whatsapp" href="https://wa.me/923210011142" target="_blank" rel="noopener noreferrer" aria-label="Chat with Al-Amin Hypermart on WhatsApp"><i class="ph-fill ph-whatsapp-logo" aria-hidden="true"></i></a>
+</div>

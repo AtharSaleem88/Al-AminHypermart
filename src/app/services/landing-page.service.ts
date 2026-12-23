@@ -23,7 +23,7 @@ export class LandingPageService {
  }
  async loadOwnProducts():Promise<void> {
   if(this.ownLoading())return;this.ownLoading.set(true);this.ownError.set('');
-  try {const result=await this.storefront.products(new URLSearchParams({brand:'AL AMIN',pageSize:'10',page:'1'}));this.ownProducts.set(result.data.slice(0,10));}
+  try {const row=await this.api.request<{brand:string;products:LandingProductDto[]}>('landing-page/own-products',undefined,undefined,'GET');this.ownProducts.set(row.products.map(p=>this.mapProduct({...p,brandName:row.brand})));registerLiveProducts(this.ownProducts());}
   catch(e){this.ownError.set(this.message(e));}finally{this.ownLoading.set(false);}
  }
  async loadSections():Promise<void> {

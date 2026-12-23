@@ -2873,7 +2873,7 @@ input[type="search"]:focus,input[type="search"]:focus-visible,
 }
 .results-search input:is(:focus,:focus-visible) { border:0!important; }
 
-body:has(.account-page--auth) { padding-bottom:0!important; }
+body:has(.account-page--auth) { padding-bottom:0!important; min-height:100dvh!important; background:#F7F5F7!important; }
 
 .basket-drawer-link { border:0; padding:0; background:transparent; color:#53174D; text-decoration:underline; cursor:pointer; }
 
@@ -2881,6 +2881,8 @@ body:has(.categories-dialog[open]) { overflow:hidden; }
 
 /* Clip horizontal overflow without creating a separate scrolling ancestor for sticky sections. */
 @supports (overflow:clip) { html:root, html:root body { overflow-x:clip !important; } }
+/* A drawer or loader locking the page must not turn body into a scroll container, or the sticky shop bars let go. */
+@supports (overflow:clip) { html:root body:has(.shop-page) { overflow:clip !important; } }
 
 body:has(.email-otp-dialog[open]) { overflow:hidden; }
 /* Larger category artwork without changing carousel timing or slide counts. */
@@ -2910,4 +2912,16 @@ a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summar
     h1 { font-size:18px !important; }
     > img { width:32px !important; height:32px !important; flex-basis:32px !important; }
   }
+}
+
+/* The home page has its own back-to-top button. */
+body:has(app-index) .progress-wrap { display:none !important; }
+@media(max-width:991.98px) { body:has(app-index) .bottom-footer__text { padding-inline:48px; } }
+
+/* Touch screens: no focus borders or tap flash. Mouse and keyboard devices keep their focus outlines. */
+@media(hover:none) and (pointer:coarse) {
+  html { -webkit-tap-highlight-color:transparent; }
+  a,button,summary,label,input,select,textarea,[role="button"] { touch-action:manipulation; }
+  :focus,:focus-visible,:focus-within { outline:none !important; }
+  html body :is(input,select,textarea,.btn):is(:focus,:focus-visible) { outline:none !important; box-shadow:none !important; }
 }

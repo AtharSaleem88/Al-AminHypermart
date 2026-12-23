@@ -12,6 +12,7 @@ describe('Dedicated mobile basket',()=>{
   expect(f.nativeElement.querySelector('.brand-page-title #basket-title').textContent).toBe('YOUR BASKET');
   f.nativeElement.querySelector('button[aria-label="Increase Fresh item"]').click();expect(cart.itemCount()).toBe(2);
   expect(f.nativeElement.querySelector('.basket-continue')).toBeNull();expect(f.nativeElement.querySelectorAll('footer button').length).toBe(1);
+  expect(f.nativeElement.querySelector('.basket-screen__items app-min-order-progress')).toBeNull();expect(f.nativeElement.querySelector('.basket-screen__body--filled > app-min-order-progress')).not.toBeNull();
   await f.componentInstance.checkout();expect(navigate).toHaveBeenCalledWith('/checkout');expect(cart.isDrawerOpen()).toBeFalse();expect(cart.checkoutInProgress()).toBeFalse();
   cart.clearCart();f.destroy();
  });

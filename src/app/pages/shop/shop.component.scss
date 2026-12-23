@@ -5,6 +5,7 @@
 .department-browser { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; gap: 12px; align-items: center; margin-bottom: 40px; }
 .rail-arrow { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #EDE1EC; border-radius: 50%; background: #fff; color: #53174D; }
 .rail-arrow:hover { background: #53174D; color: #fff; }
+.department-browser:not(.has-scroll-controls,.is-stuck) .rail-arrow { display:none; }
 @media(min-width:992px) {
   .department-browser:not(.has-scroll-controls) { grid-template-columns:minmax(0,1fr); }
   .department-browser .rail-arrow { opacity:0; pointer-events:none; transition:opacity 180ms ease; }
@@ -153,6 +154,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .shop-filters legend { margin:0 0 10px; padding:0; font-size:13px; line-height:1.4; color:#53174D; }
 .desktop-brand-filters .filter-option { min-height:30px; margin:0; gap:8px; }
 .desktop-brand-filters .filter-option span { min-width:0; overflow-wrap:anywhere; line-height:1.4; }
+.desktop-brand-filters .filter-option small { flex-shrink:0; }
 .desktop-brand-filters .filter-option input { width:15px; height:15px; }
 .brand-options--scrollable {
   max-height:clamp(180px,36vh,300px);
@@ -161,7 +163,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   scrollbar-width:thin;
   scrollbar-color:#BDA6C7 #F6F0FA;
   scrollbar-gutter:stable;
-  padding-right:8px;
+  /* Room for the checkbox edge and focus ring inside the clipped area, without moving the boxes. */
+  margin-left:-6px;
+  padding:0 8px 0 6px;
 }
 .brand-options--scrollable::-webkit-scrollbar { width:5px; }
 .brand-options--scrollable::-webkit-scrollbar-thumb { background:#BDA6C7; border-radius:8px; }
@@ -235,13 +239,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .offers-panel {
   padding:18px; margin-bottom:22px; border:1px solid #EEE7F0; border-radius:18px; background:#FAF8FB;
   .catalog-search { margin-bottom:14px; background:#fff; }
-  .price-drop-filters { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.35fr) minmax(0,1fr) auto; align-items:end; max-width:none; margin:0; }
-  .price-drop-filters.has-brand-filter { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr) minmax(0,1fr) auto; }
+  .price-drop-filters { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.8fr) minmax(0,1fr) auto; align-items:end; max-width:none; margin:0; }
+  .price-drop-filters.has-brand-filter { grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.8fr) minmax(0,1fr) auto; }
   .price-drop-filters label { margin:0; color:#53174D; font-size:12px; }
   .price-drop-filters select { max-width:none; text-overflow:ellipsis; }
 }
 .offers-price {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; margin:0;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:8px; align-items:end; margin:0;
   input { width:100%; min-width:0; height:42px; padding:8px 12px; border:1px solid #EBDFEC; border-radius:8px; background:#fff; color:#53174D; font-size:13px; }
   .price-apply { width:auto; height:42px; margin:0; padding:0 16px; border-radius:8px; background:#F0E6F2; font-weight:600; white-space:nowrap; }
 }
@@ -275,4 +279,73 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     .price-drop-filters { display:none; }
   }
   .offers-price { display:none; }
+}
+
+/* Shop controls stay in view while products scroll. ShopStickyBars sets .is-stuck and --shop-sticky-top. */
+.shop-page { --department-row:0px; }
+@media(min-width:992px) {
+  .shop-page:has(.department-browser) { --department-row:68px; }
+  .department-browser.is-stuck {
+    position:sticky; top:var(--shop-sticky-top,76px); z-index:1010; height:var(--department-row); box-sizing:border-box; align-items:center;
+    &::before { content:''; position:absolute; z-index:-1; inset:0 calc(50% - 50vw); background:#fff; border-bottom:1px solid #EDE1EC; box-shadow:0 4px 12px #290E280D; }
+    grid-template-columns:minmax(0,1fr);
+    &.is-overflowing { grid-template-columns:34px minmax(0,1fr) 34px; }
+    .rail-arrow { opacity:1; pointer-events:auto; }
+    &:not(.is-overflowing) .rail-arrow { display:none; }
+    &.at-start .rail-arrow--previous, &.at-end .rail-arrow--next { visibility:hidden; }
+    /* Scrolling stops at whole departments. One that continues past an edge fades out there. */
+    .department-rail {
+      --fade-left:28px; --fade-right:44px; gap:8px; padding:4px; scroll-snap-type:x mandatory; scroll-padding-inline:32px 48px;
+      mask-image:linear-gradient(90deg,transparent,#000 var(--fade-left),#000 calc(100% - var(--fade-right)),transparent);
+    }
+    &.at-start .department-rail { --fade-left:0px; }
+    &.at-end .department-rail { --fade-right:0px; }
+    /* Picture and name are one pill: selected, hovered and focused as a whole. */
+    .department { display:flex; flex:0 0 auto; flex-direction:row; align-items:center; gap:8px; width:auto; height:48px; padding:4px 16px 4px 4px; border-radius:999px; transition:background-color 150ms ease,color 150ms ease; }
+    .department:hover { background:#F1E6F0; }
+    .department.is-active { background:#6B2563; color:#fff; }
+    .department:focus-visible { outline:2px solid #6B2563; outline-offset:2px; }
+    .department__image { flex:0 0 40px; width:40px; height:40px; margin:0; }
+    .department.is-active .department__image { border-color:transparent; background:#fff; }
+    .department:hover .department__image { transform:none; }
+    .department strong { width:max-content; max-width:220px; min-height:0; font-size:12px; line-height:1.25; text-align:left; }
+  }
+  .desktop-filter-sidebar .shop-filters {
+    --filters-top:calc(var(--shop-sticky-top,76px) + var(--department-row) + 16px);
+    position:sticky; top:var(--filters-top); max-height:calc(100vh - var(--filters-top) - 16px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#BDA6C7 transparent;
+  }
+  /* A shorter brand list keeps Price and Apply on screen, and lets the page scroll on at its ends. */
+  .desktop-filter-sidebar .brand-options--scrollable { max-height:clamp(120px,calc(100vh - var(--filters-top) - 350px),300px); overscroll-behavior-y:auto; }
+}
+/* Mobile keeps the department row and, right below it, the Filters and search bar, both in their normal look. */
+@media(max-width:991px) {
+  .department-browser, .catalog-toolbar {
+    position:sticky; z-index:1010;
+    &::before { content:''; position:absolute; z-index:-1; inset:0 calc(50% - 50vw); background:#fff; }
+  }
+  /* The larger margin holds the bar's height, so both rows leave together at the end of the list. The spacer takes it back. */
+  .department-browser { top:var(--shop-sticky-top,64px); margin-bottom:62px; }
+  .department-spacer { margin-top:-42px; }
+  .catalog-toolbar { top:calc(var(--shop-sticky-top,64px) + var(--department-height,0px) + 8px); }
+  .catalog-toolbar::before { inset-block:-9px -8px; }
+  .is-low-screen .department-browser { position:relative; top:auto; }
+  /* Without its own box the panel does not end the bar's sticky range. */
+  .offers-panel { display:contents; }
+  .offers-panel .catalog-toolbar { margin-bottom:14px; }
+}
+@media(max-width:575px) { .department-spacer { margin-top:-46px; } }
+
+/* Changing a filter keeps the products on screen. Only a slower answer fades them and shows a thin line. */
+.catalog-grid, .catalog-empty { transition:opacity 150ms ease; }
+.is-refreshing :is(.catalog-grid,.catalog-empty) { opacity:.55; transition-delay:200ms; }
+.catalog-progress {
+  position:sticky; top:calc(var(--shop-sticky-top,76px) + var(--department-row) + 10px); z-index:1009; height:0;
+  &::before { content:''; position:absolute; inset:-9px 0 auto; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,#6B2563,transparent) 0 0/40% 100% no-repeat #EDE1EC; opacity:0; animation:catalog-progress-show 0s 200ms forwards, catalog-progress 1.1s 200ms ease-in-out infinite; }
+}
+@keyframes catalog-progress-show { to { opacity:1; } }
+@keyframes catalog-progress { from { background-position:-70% 0; } to { background-position:170% 0; } }
+@media(max-width:991px) { .catalog-progress { top:calc(var(--shop-sticky-top,64px) + var(--department-height,0px) + 62px); } }
+@media(prefers-reduced-motion:reduce) {
+  .catalog-grid, .catalog-empty { transition-duration:0s; }
+  .catalog-progress::before { background:#6B2563; animation:catalog-progress-show 0s 200ms forwards; }
 }

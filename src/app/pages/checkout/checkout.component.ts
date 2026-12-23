@@ -9,7 +9,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators, AbstractContro
 import { CartItem, CartService } from '../../services/cart.service';
 import { MinOrderProgressComponent } from '../../component/min-order-progress/min-order-progress.component';
 import { AccountService, accountAddress } from '../../services/account.service';
-import { BAG_FEE, CheckoutContact, OrderReceipt, OrderService } from '../../services/order.service';
+import { BAG_FEE, CheckoutContact, OrderReceipt, OrderService, orderPaymentLabel } from '../../services/order.service';
 function phoneNumber(control:AbstractControl):ValidationErrors|null { const value=String(control.value??'');const digits=value.replace(/\D/g,'');return /^\+?[\d\s()-]+$/.test(value)&&digits.length>=10&&digits.length<=15?null:{phone:true}; }
 @Component({selector:'app-checkout',standalone:true,imports: [ProductImageDirective, CommonModule,RouterLink,ReactiveFormsModule,MinOrderProgressComponent],templateUrl:'./checkout.component.html',styleUrl:'./checkout.component.scss'})
 export class CheckoutComponent implements OnDestroy {
@@ -25,6 +25,7 @@ export class CheckoutComponent implements OnDestroy {
  @ViewChild('confirmationTitle') set confirmationTitle(element:ElementRef<HTMLElement>|undefined) { element?.nativeElement.focus(); }
  @ViewChild('guestOtpDialog') guestOtpDialog!:ElementRef<HTMLDialogElement>;
  private fb=inject(NonNullableFormBuilder);
+ readonly paymentLabel=orderPaymentLabel;
  readonly form=this.fb.group({name:['',[Validators.required,Validators.pattern(/\S/),Validators.maxLength(100)]],email:['',[Validators.required,Validators.email]],phone:['',[Validators.required,phoneNumber]],address:['',[Validators.required,Validators.pattern(/\S/),Validators.maxLength(450)]],apartment:['',Validators.maxLength(48)],notes:['',Validators.maxLength(500)],payment:['cod',Validators.required]});
  readonly otpCode=this.fb.control('',[Validators.required,Validators.pattern(/^\d{6}$/)]);
  readonly otpSeconds=signal(0);readonly otpBusy=signal(false);readonly otpError=signal('');
@@ -32,11 +33,14 @@ export class CheckoutComponent implements OnDestroy {
  private guestError(error:unknown,fallback:string):void {
   const message=error instanceof Error?error.message:fallback;
   this.otpError.set(message);
-  if(error instanceof CustomerApiError && error.code==='signin_required') {
-   this.signInRequired.set(true);this.guestMode=true;
-   this.guestOtpDialog?.nativeElement.close();clearInterval(this.otpTimer);
-   this.showError(message,'warning');
-  } else this.showError(message);
+  if(!this.accountExists(error))this.showError(message);
+ }
+ /** The server says so only after the email is verified, or when the customer registered during checkout. */
+ private accountExists(error:unknown):boolean {
+  if(!(error instanceof CustomerApiError)||error.code!=='signin_required')return false;
+  this.signInRequired.set(true);this.guestMode=true;this.reviewReady=false;this.pendingPlacement='';
+  this.guestOtpDialog?.nativeElement.close();clearInterval(this.otpTimer);
+  this.showError(error.message,'warning');return true;
  }
  get guestMode(){return this.orders.guestCheckoutChosen();}
  set guestMode(value:boolean){this.orders.guestCheckoutChosen.set(value);}
@@ -85,7 +89,7 @@ export class CheckoutComponent implements OnDestroy {
   effect(()=>{const user=this.account.user();if(!user)return;this.form.patchValue({name:user.name||this.details.name,email:user.email,phone:user.phone||this.details.phone,address:this.details.address.trim()||accountAddress(user)});});
  }
  get details(){return this.form.getRawValue();}
- private contact():CheckoutContact {const d=this.details;return {name:d.name.trim(),email:d.email.trim().toLowerCase(),phone:d.phone.trim(),address:[d.address,d.apartment].filter(Boolean).join(', '),notes:d.notes,...(this.appliedPromo?{couponCode:this.appliedPromo}:{})};}
+ private contact():CheckoutContact {const d=this.details;return {name:d.name.trim(),email:d.email.trim().toLowerCase(),phone:d.phone.trim(),address:[d.address,d.apartment].filter(Boolean).join(', '),notes:d.notes,paymentMethod:d.payment==='card'?'CardOnDelivery':'CashOnDelivery',...(this.appliedPromo?{couponCode:this.appliedPromo}:{})};}
  get guestVerified(){return this.orders.isGuestVerified(this.details.email,this.details.phone);}
  get requiresGuestVerification(){return !this.account.user()&&!this.guestVerified;}
  invalid(name:keyof typeof this.form.controls){const field=this.form.controls[name];return field.invalid&&(field.touched||this.attempted);}
@@ -116,7 +120,7 @@ export class CheckoutComponent implements OnDestroy {
   if(!this.account.user()&&!this.guestVerified){await this.sendGuestOtp();return;}
   this.reviewing=true;
   try{this.reviewKey ||= crypto.randomUUID();const contact=this.contact();const quote=await this.orders.review(contact,this.cartService.items(),this.reviewKey);this.reviewItems=quote.items;this.reviewTotal=quote.total;this.reviewSubtotal=quote.subtotal;this.reviewDelivery=quote.deliveryFee;this.reviewBag=quote.bagFee;this.reviewDiscount=quote.discountAmount??0;if(this.appliedPromo)this.promoMessage='Promo code applied.';this.reviewedContact=contact;this.reviewReady=true;}
-  catch(e){if(this.promoRejected(e))return;this.showError(e instanceof Error?e.message:'Unable to check your order.');}finally{this.reviewing=false;this.changes.markForCheck();}
+  catch(e){if(this.promoRejected(e)||this.accountExists(e))return;this.showError(e instanceof Error?e.message:'Unable to check your order.');}finally{this.reviewing=false;this.changes.markForCheck();}
  }
  /** After email verification a lower total (the promo saving) needs no second confirmation; a higher one always does. */
  async submitOrder(afterVerification=false):Promise<void>{
@@ -135,7 +139,7 @@ export class CheckoutComponent implements OnDestroy {
   this.placingOrder=true;this.orderError='';
   this.pendingPlacement=this.snapshot();
   try{this.placedOrder=await this.orders.place(this.reviewedContact,this.reviewItems,this.reviewKey,this.reviewTotal);this.cartService.clearCart();this.removePromo();this.form.reset();}
-  catch(e){if(this.promoRejected(e)){this.pendingPlacement='';return;}this.showError(e instanceof Error?e.message:'Unable to place your order. Your basket is safe.');}finally{this.placingOrder=false;if(!this.destroyed)this.changes.markForCheck();}
+  catch(e){if(this.promoRejected(e)){this.pendingPlacement='';return;}if(this.accountExists(e))return;this.showError(e instanceof Error?e.message:'Unable to place your order. Your basket is safe.');}finally{this.placingOrder=false;if(!this.destroyed)this.changes.markForCheck();}
  }
  ngOnDestroy(){this.destroyed=true;clearInterval(this.otpTimer);}
 }

@@ -139,14 +139,17 @@ input, textarea {
 
 /* Auth Screens (Login / Register / Password Recovery) */
 .account-page.account-page--auth {
-  height: 100dvh; min-height: 0; padding: 16px 0; box-sizing: border-box;
-  > .container { height: 100%; }
+  --auth-space: 32px;
+  display: flex; min-height: 100vh; min-height: 100dvh; padding: 16px 0; box-sizing: border-box;
+  > .container { margin-block: auto; }
 }
 @media(max-width:991px) {
-  .account-page.account-page--auth { height:calc(100dvh - 88px - env(safe-area-inset-bottom,0px)); }
+  /* 76px is the floating menu and its gap to the screen edge. */
+  .account-page.account-page--auth { --auth-space:calc(108px + env(safe-area-inset-bottom,0px)); padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)); }
 }
 .auth-shell {
-  display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; height: min(100%, 640px); max-height: 640px;
+  display: grid; grid-template-columns: 1fr 1fr; max-width: 900px;
+  min-height: min(640px, calc(100vh - var(--auth-space))); min-height: min(640px, calc(100dvh - var(--auth-space)));
   margin: 0 auto; border-radius: 24px; overflow: hidden; background: #fff; box-shadow: 0 14px 48px #290E280A; animation: account-enter 600ms ease both;
 }
 .auth-story {
@@ -288,8 +291,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   .order-card__totals { flex:1; gap:16px; min-width:180px; }
   .order-lines { padding: 0 14px; }
   summary { padding: 10px 14px; }
-  .account-page.account-page--auth { padding: 12px 0; }
-  .auth-shell { grid-template-columns: minmax(0, 1fr); max-width: 460px; height: 100%; }
+  .account-page.account-page--auth { --auth-space:calc(100px + env(safe-area-inset-bottom,0px)); padding:12px 0 calc(88px + env(safe-area-inset-bottom,0px)); }
+  .auth-shell { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
   .auth-story { display: none; }
   .auth-content { padding: 16px 22px; }
   .auth-form-logo img { height: 42px; width: 132px; }

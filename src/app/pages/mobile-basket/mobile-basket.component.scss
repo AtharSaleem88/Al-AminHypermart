@@ -6,6 +6,10 @@ header>div { flex:1; min-width:0; }header h1 { margin:0 0 4px; font-size:21px; f
 .basket-back { display:grid; place-items:center; width:42px; height:42px; border:1px solid #EEE5EE; border-radius:50%; background:#FAF8FB; color:#6B2563; font-size:21px; flex-shrink:0; }
 .basket-screen__body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:16px; }
 .basket-screen__items { display:grid; gap:12px; margin-top:18px; }
+/* The minimum order card stays put; only the products scroll under it. */
+.basket-screen__body--filled { display:flex; flex-direction:column; overflow:hidden; padding:16px 0 0; }
+.basket-screen__body--filled > app-min-order-progress { display:block; flex-shrink:0; margin:0 16px; }
+.basket-screen__body--filled > .basket-screen__items { flex:1; min-height:0; align-content:start; overflow-y:auto; overscroll-behavior:contain; margin-top:8px; padding:10px 16px 16px; }
 .basket-line { display:grid; grid-template-columns:56px minmax(0,1fr) 26px; gap:10px; padding:12px; border:1px solid #EEE5EE; border-radius:16px; align-items:start; }
 .basket-line>img { width:56px; height:56px; object-fit:contain; border-radius:10px; background:#FAF8FB; }.basket-line__copy { min-width:0; }.basket-line__copy>a { display:block; font-size:13px; font-weight:500; line-height:1.45; color:#290E28; overflow-wrap:anywhere; }.basket-line__copy>p { margin:5px 0 10px; font-size:11px; color:#796C79; }
 .basket-line__controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }.basket-line__controls>strong { color:#53174D; font-size:13px; }.basket-line .simple-qty-control { min-width:110px; height:36px; }.basket-line .simple-qty-control__btn { width:27px; height:27px; }
@@ -18,3 +22,11 @@ button:focus-visible,a:focus-visible { outline:2px solid #F89C24; outline-offset
 @media(prefers-reduced-motion:no-preference) { .basket-screen { animation:basket-page-enter .2s ease both; }@keyframes basket-page-enter { from {opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;} } }
 
 @media(max-width:991px) { .basket-screen { height:calc(100dvh - 96px); } footer { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); } }
+/* Short phones: tighter spacing leaves room for a full product and part of the next. */
+@media(max-width:991px) and (max-height:700px) {
+  .basket-screen > .brand-page-title { margin-top:calc(8px + env(safe-area-inset-top,0px)) !important; padding-block:7px !important; }
+  .basket-screen__body--filled { padding-top:10px; }
+  .basket-screen__body--filled > .basket-screen__items { margin-top:4px; padding-top:6px; }
+  footer { padding-top:10px; padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+  .basket-screen__total { margin-bottom:8px; }
+}

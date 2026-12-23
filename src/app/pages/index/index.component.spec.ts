@@ -38,7 +38,25 @@ describe('Home category carousel rendering',()=>{
   const imported=fixture.nativeElement.querySelectorAll('.promo-social-card')[3].querySelector('.promo-social-card__cta').getAttribute('href');expect(decodeURIComponent(imported)).toBe('/shop?brand=Imported,IMPORT');
   expect(appStore).not.toBeNull();expect(googlePlay).not.toBeNull();
   expect(appStore.getAttribute('rel')).toContain('noopener');expect(googlePlay.getAttribute('target')).toBe('_blank');
-  expect(fixture.nativeElement.querySelector('.app-download__phones').getAttribute('src')).toBe('assets/images/thumbs/app-ios-android-phones.png');
+  expect(fixture.nativeElement.querySelector('.app-download__phones').getAttribute('src')).toBe('assets/images/thumbs/app-phones.webp');
   const titles=Array.from(fixture.nativeElement.querySelectorAll('.home-collection h2')).map((el:any)=>el.textContent.trim());expect(titles).toEqual(['Flash Smile Discounts','Al-Amin Own Products','OIL & GHEE','BEVERAGES']);expect(fixture.nativeElement.querySelectorAll('app-product-card').length).toBe(2);expect(fixture.nativeElement.querySelectorAll('.promo-social-card').length).toBe(4);expect(fixture.nativeElement.querySelector('.categories-view-all').getAttribute('href')).toBe('/categories');expect(fixture.nativeElement.querySelector('#all-categories-dialog')).toBeNull();expect(fixture.nativeElement.querySelectorAll('.flash-sales .slick-slide:not(.slick-cloned) .home-offer-banner').length).toBe(2);expect(fixture.nativeElement.querySelectorAll('.offer .slick-slide:not(.slick-cloned) .home-offer-banner').length).toBe(2); const categoryIds=Array.from(fixture.nativeElement.querySelectorAll('.slick-slide:not(.slick-cloned) .home-offer-banner')).map((link:any)=>new URL(link.getAttribute('href'),location.origin).searchParams.get('category')); expect(categoryIds).toEqual(['00c2f6ff-727c-40e4-8aba-b079b91240a0','fe3a212a-4c5d-4949-9f8a-42910b6a2d86','fa8b8547-21c9-4db1-89a7-fec3538bb384','386876e9-a671-47a0-a6d5-278f5b7ee4ff']); const spotlights=Array.from(fixture.nativeElement.querySelectorAll('.promo-social-card__media')).map((link:any)=>link.getAttribute('href'));expect(spotlights[0]).toContain('8a7bf582-3abf-4e87-8aed-38ba858cf267');expect(spotlights[2]).toContain('027e5222-9ff0-45da-a9d5-032950836fc6');expect(fixture.nativeElement.querySelector('.home-collection--own .all-in-one-promo__poster')).not.toBeNull();expect(fixture.nativeElement.textContent).not.toContain('Recommended for you');fixture.destroy();
+ });
+ it('offers WhatsApp and shows back to top only after scrolling',async()=>{
+  const none=signal<any[]>([]);const no=signal(false);const text=signal('');
+  await TestBed.configureTestingModule({imports:[IndexComponent],providers:[provideRouter([]),{provide:StorefrontService,useValue:{categories:none,loading:no,error:text,loadCategories:()=>Promise.resolve(),categoryId:()=>null}},{provide:LandingPageService,useValue:{load:()=>Promise.resolve(),priceDrops:none,ownProducts:none,sections:none,dropsLoading:no,ownLoading:no,sectionsLoading:no,dropsError:text,ownError:text,sectionsError:text}}]}).compileComponents();
+  const scrollY=spyOnProperty(window,'scrollY').and.returnValue(0);const scrollTo=spyOn(window,'scrollTo') as jasmine.Spy;
+  const fixture=TestBed.createComponent(IndexComponent);const c=fixture.componentInstance;c.slideConfig.autoplay=false;c.featureSlideConfig.autoplay=false;c.offerSlideConfig.autoplay=false;fixture.detectChanges();await fixture.whenStable();
+  const button=fixture.nativeElement.querySelector('.floating-actions__top') as HTMLButtonElement;const shown=()=>button.classList.contains('is-visible');
+  const ring=async()=>{await new Promise(resolve=>requestAnimationFrame(resolve));return Number(getComputedStyle(button).getPropertyValue('--scrolled'));};
+  const chat=fixture.nativeElement.querySelector('.floating-actions__whatsapp');
+  expect(chat.getAttribute('href')).toBe('https://wa.me/923210011142');expect(chat.getAttribute('target')).toBe('_blank');expect(chat.getAttribute('rel')).toBe('noopener noreferrer');
+  expect(shown()).toBeFalse();expect(getComputedStyle(button).visibility).toBe('hidden');expect(await ring()).toBe(0);
+  const length=spyOnProperty(document.documentElement,'scrollHeight').and.returnValue(window.innerHeight+3200);
+  scrollY.and.returnValue(800);window.dispatchEvent(new Event('scroll'));fixture.detectChanges();expect(shown()).toBeTrue();expect(await ring()).toBe(25);
+  scrollY.and.returnValue(9000);window.dispatchEvent(new Event('scroll'));expect(await ring()).toBe(100);
+  length.and.returnValue(window.innerHeight);window.dispatchEvent(new Event('scroll'));expect(await ring()).toBe(0);
+  scrollTo.calls.reset();button.click();expect(scrollTo).toHaveBeenCalledTimes(1);expect(scrollTo.calls.mostRecent().args[0].top).toBe(0);
+  scrollY.and.returnValue(0);window.dispatchEvent(new Event('scroll'));fixture.detectChanges();expect(shown()).toBeFalse();
+  fixture.destroy();scrollY.and.returnValue(800);window.dispatchEvent(new Event('scroll'));expect(c.showBackToTop()).toBeFalse();
  });
 });

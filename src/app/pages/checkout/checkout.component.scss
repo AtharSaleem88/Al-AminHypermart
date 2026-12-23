@@ -26,6 +26,7 @@
 .checkout-field input[aria-invalid='true'], .checkout-field select[aria-invalid='true'] { border-color: #A13939; }
 .checkout-field input[readonly] { background: #FAF8FA; color: #7B6A77; }
 .field-error { display: block; margin-top: 6px; font-size: 11px; color: #A13939; }
+.payment-options { display: grid; gap: 10px; }
 .payment-option { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid #B998B5; border-radius: 10px; background: #FAF8FA; cursor: pointer; }
 .payment-option input { accent-color: #53174D; }
 .payment-option > i { font-size: 24px; color: #53174D; }
@@ -33,6 +34,7 @@
 .payment-option strong { display: block; font-size: 13px; font-weight: 600; }
 .payment-option small { display: block; font-size: 12px; color: #7B6A77; margin-top: 4px; }
 .payment-option .payment-check { font-size: 18px; }
+.payment-option:not(:has(input:checked)) { border-color: #E5DAE4; background: #fff; .payment-check { visibility: hidden; } }
 .checkout-summary { position: sticky; top: 100px; border: 1px solid #EDE1EC; border-radius: 16px; background: #fff; padding: 24px; min-width: 0; }
 .summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .summary-heading h2 { color: #53174D; font-size: 19px; margin: 0; }

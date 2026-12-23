@@ -37,8 +37,8 @@ export class StorefrontService {
  category(id:string):Promise<StoreCategory> {
   return this.api.request<StoreCategory>('categories/'+encodeURIComponent(id)+'/details',undefined,undefined,'GET');
  }
- async products(query: URLSearchParams, signal?: AbortSignal): Promise<{data: CatalogProduct[]; total: number; brands: {name:string;count:number}[]}> {
-  const response = await this.api.request<any>('products/search?'+productSearchParams(query).toString(),undefined,undefined,'GET',signal);
+ async products(query: URLSearchParams, signal?: AbortSignal, quiet = false): Promise<{data: CatalogProduct[]; total: number; brands: {name:string;count:number}[]}> {
+  const response = await this.api.request<any>('products/search?'+productSearchParams(query).toString(),undefined,undefined,'GET',signal,quiet);
   const data = response.data.map((p:any) => this.mapProduct(p)); registerLiveProducts(data);
   return {...response,data};
  }

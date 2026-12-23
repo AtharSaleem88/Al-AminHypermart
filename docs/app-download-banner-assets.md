@@ -4,12 +4,13 @@ Created with the built-in imagegen tool; the CLI fallback was not used. The bann
 
 Accepted project assets:
 
-- `src/assets/images/thumbs/app-ios-android-phones.png`: transparent paired device mockup based on the supplied Al-Amin iPhone reference.
+- `src/assets/images/thumbs/app-phones.webp`: transparent iPhone and Android pair (1968 x 1799) showing the supplied screenshot of the app home page. Used in the banner.
+- `src/assets/images/thumbs/app-ios-android-phones.png`: the earlier device mockup, no longer used.
 - `src/assets/images/logo/life-stocked-banner-display.png`: chunky two-line brand lettering based on the supplied Life. Stocked. reference. The existing `brand-smile-clean.svg` supplies the crisp smile mark in the rendered lockup.
 
 Discarded lettering variants were not added to the project.
 
-## Final prompt: device artwork
+## Final prompt: earlier device artwork
 
 Create a premium ecommerce app-download website asset, a transparent-background cutout of TWO complete realistic upright smartphones arranged as a tasteful overlapping pair: an iPhone on the left/front, an Android phone on the right/slightly behind. Use the attached Al-Amin Hypermart phone image as the visual reference for its app screen and brand identity. Remove the grey room/background completely. Both phone bodies must be completely inside the image with generous transparent margin; no bottom clipping. Retain crisp metallic dark device frames, subtle realistic highlights, iPhone dynamic-island camera, and Android centered punch-hole camera. Both screens show the same professional Al-Amin grocery app: deep plum #53174D top header with white AL-AMIN HYPERMART logo, mustard gold accents #F89C24, white background, three-column round grocery categories and tidy grocery cards, small plum/gold bottom nav. Phones nearly front-facing, subtly angled toward one another, no extreme perspective or floating rotation. Bright readable app UI matching reference; preserve recognizable groceries and Al-Amin branding. Asset is for the RIGHT side of a mustard-yellow promotional banner. NO background, no external text, no slogan, no badges, no platform logos outside the phones, no scenery, no extra objects. True alpha transparency. Product mockup studio finish, high resolution.
 

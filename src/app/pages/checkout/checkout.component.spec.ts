@@ -70,9 +70,11 @@ describe('Live customer checkout',()=>{
  });
  it('prompts registered guests to sign in and keeps their form and basket intact',async()=>{
   const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();
-  const message='This email is already registered. Please sign in to continue checkout.';
-  orders.sendGuestOtp.and.rejectWith(new CustomerApiError(message,409,'signin_required'));
-  await c.submitOrder();f.detectChanges();
+  const message='You already have an account with this email. Please sign in to place your order.';
+  orders.sendGuestOtp.and.resolveTo({expiresAt:new Date(Date.now()+60000).toISOString(),serverTime:new Date().toISOString()});
+  orders.verifyGuest.and.rejectWith(new CustomerApiError(message,409,'signin_required'));
+  await c.submitOrder();expect(c.signInRequired()).toBeFalse();c.otpCode.setValue('123456');await c.verifyGuest();f.detectChanges();
+  expect(c.guestOtpDialog.nativeElement.open).toBeFalse();
   expect(alerts.show).toHaveBeenCalledWith(message,'warning');expect(c.signInRequired()).toBeTrue();
   expect(f.nativeElement.querySelector('.checkout-error a').getAttribute('href')).toContain('/login?returnTo=');
   expect(c.details).toEqual(details);expect(cart.itemCount()).toBe(1);expect(orders.place).not.toHaveBeenCalled();
@@ -80,6 +82,17 @@ describe('Live customer checkout',()=>{
   c.form.controls.email.setValue('another@example.test');expect(c.signInRequired()).toBeFalse();f.destroy();
   account.user.set({...user,phone:'03007654321'});const resumed=TestBed.createComponent(CheckoutComponent);resumed.detectChanges();
   expect(resumed.componentInstance.details.address).toBe(details.address);expect(resumed.componentInstance.details.phone).toBe('03007654321');expect(orders.checkoutDraft()).toBeNull();resumed.destroy();
+ });
+ it('asks a guest who registered during checkout to sign in, without placing the order',async()=>{
+  const refused=new CustomerApiError('Please sign in.',409,'signin_required');
+  for(const call of ['review','place']){
+   orders.isGuestVerified.and.returnValue(true);orders[call].and.rejectWith(refused);
+   if(call==='place')orders.review.and.callFake(async(_contact:any,items:any)=>({items,total:3755,subtotal:3700,deliveryFee:0,bagFee:55}));
+   const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();
+   await c.submitOrder();f.detectChanges();
+   expect(c.signInRequired()).withContext(call).toBeTrue();expect(c.placedOrder).toBeNull();expect(cart.itemCount()).toBe(1);
+   expect(f.nativeElement.querySelector('.checkout-error a').getAttribute('href')).toContain('/login?returnTo=');f.destroy();
+  }
  });
  it('preserves the completed form when OTP verification fails',async()=>{
   const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=true;c.form.setValue(details);f.detectChanges();
@@ -95,6 +108,22 @@ describe('Live customer checkout',()=>{
   const resumed=TestBed.createComponent(CheckoutComponent);resumed.autoDetectChanges();await resumed.whenStable();const r=resumed.componentInstance;
   expect(r.details).toEqual({...details,address:'Typed Street 5',notes:'Ring twice'});expect(cart.itemCount()).toBe(1);
   expect(r.appliedPromo).toBe('SAVE10');expect(r.displayTotal).toBe(3385);expect(resumed.nativeElement.querySelector('.guest-sign-in')).toBeNull();expect(orders.place).not.toHaveBeenCalled();resumed.destroy();
+ });
+ it('offers cash and card on delivery, sends the choice and shows it on the placed order',async()=>{
+  account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
+  const radios=[...f.nativeElement.querySelectorAll('.payment-option input')] as HTMLInputElement[];
+  expect(radios.map(r=>r.value)).toEqual(['cod','card']);expect(radios[0].checked).toBeTrue();
+  orders.review.and.resolveTo({items:cart.items(),total:3755,subtotal:3700,deliveryFee:0,bagFee:55});
+  await c.reviewOrder();expect(orders.review.calls.mostRecent().args[0].paymentMethod).toBe('CashOnDelivery');
+  radios[1].click();f.detectChanges();
+  orders.place.and.resolveTo({id:'card',items:cart.items(),total:3755,paymentMethod:'CardOnDelivery',createdAt:new Date().toISOString()});await c.submitOrder();f.detectChanges();
+  expect(orders.place.calls.mostRecent().args[0].paymentMethod).toBe('CardOnDelivery');
+  expect(f.nativeElement.querySelector('.order-confirmation__receipt').textContent).toContain('Card on delivery');f.destroy();
+ });
+ it('keeps card on delivery while a guest signs in',()=>{
+  const f=TestBed.createComponent(CheckoutComponent);f.componentInstance.guestMode=true;f.componentInstance.form.patchValue({payment:'card'});f.componentInstance.rememberGuestDetails();f.destroy();
+  account.user.set(user);const resumed=TestBed.createComponent(CheckoutComponent);resumed.detectChanges();
+  expect((resumed.nativeElement.querySelector('.payment-option input[value="card"]') as HTMLInputElement).checked).toBeTrue();resumed.destroy();
  });
  it('fills in the saved address when a guest signs in with an empty form',()=>{
   const f=TestBed.createComponent(CheckoutComponent);f.componentInstance.guestMode=true;f.detectChanges();f.componentInstance.rememberGuestDetails();f.destroy();
@@ -150,6 +179,13 @@ describe('Live customer checkout',()=>{
   account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
   orders.review.and.resolveTo({items:cart.items(),total:3755,subtotal:3700,deliveryFee:0,bagFee:55});orders.place.and.resolveTo({id:'order',items:cart.items(),total:3755,createdAt:new Date().toISOString()});
   await c.submitOrder();f.detectChanges();expect(orders.place).toHaveBeenCalledTimes(1);expect(f.nativeElement.querySelector('.checkout-review')).toBeNull();expect(f.nativeElement.querySelector('.order-confirmation')).not.toBeNull();f.destroy();
+ });
+ for(const customer of [null,user])it(`offers only Home after ${customer?'a signed-in':'a guest'} order and no return button in the summary`,async()=>{
+  account.user.set(customer);orders.isGuestVerified.and.returnValue(true);const f=TestBed.createComponent(CheckoutComponent);const c=f.componentInstance;c.guestMode=!customer;c.form.setValue(details);f.detectChanges();
+  const summary=f.nativeElement.querySelector('.checkout-summary');expect(summary.textContent).toContain('Place order');expect(summary.textContent).not.toContain('Return to basket');
+  orders.review.and.resolveTo({items:cart.items(),total:3755,subtotal:3700,deliveryFee:0,bagFee:55});orders.place.and.resolveTo({id:'order',items:cart.items(),total:3755,createdAt:new Date().toISOString()});
+  await c.submitOrder();f.detectChanges();const actions=f.nativeElement.querySelectorAll('.order-confirmation__actions a,.order-confirmation__actions button');
+  expect(actions.length).toBe(1);expect(actions[0].textContent.trim()).toBe('Home');expect(actions[0].getAttribute('href')).toBe('/');expect(actions[0].classList).toContain('checkout-primary');f.destroy();
  });
  it('shows changed fees inline and asks for confirmation before placing',async()=>{
   account.user.set(user);const f=TestBed.createComponent(CheckoutComponent);f.detectChanges();const c=f.componentInstance;
