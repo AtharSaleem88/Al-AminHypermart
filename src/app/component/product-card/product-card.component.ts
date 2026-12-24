@@ -4,6 +4,7 @@ import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogProduct, DEPARTMENTS } from '../../data/catalog';
 import { CartService } from '../../services/cart.service';
+import { AlternativeSelectionService } from '../../services/alternative-selection.service';
 import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
 
 @Component({
@@ -11,19 +12,20 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
   standalone: true,
   imports: [ProductImageDirective, WishlistButtonComponent, RouterLink, SmileAddBtnComponent],
   template: `
-    <article class="catalog-card" [class.is-unavailable]="product.inStock === false">
-      <a class="catalog-card__link" [routerLink]="['/shop/product', product.id]" tabindex="-1" aria-hidden="true"></a>
-      @if (badge && product.inStock !== false) { <span class="product-badge">{{ badge }}</span> }
-      <app-wishlist-button [itemId]="product.id" [itemName]="product.title" />
-      <a class="catalog-card__image" [routerLink]="['/shop/product', product.id]" [attr.aria-label]="product.title">
-        @if (product.inStock === false) { <span class="stock-badge">Out of stock</span> }
-        <img [appProductImage]="product.image" [alt]="product.title" loading="lazy" />
+    <article class="catalog-card" [class.is-unavailable]="displayProduct.inStock === false">
+      <a class="catalog-card__link" [routerLink]="['/shop/product', displayProduct.id]" tabindex="-1" aria-hidden="true"></a>
+      @if (selectedAlternative) { <span class="product-badge" [title]="'Alternative for ' + product.title">Alternative selected</span> }
+      @else if (badge && displayProduct.inStock !== false) { <span class="product-badge">{{ badge }}</span> }
+      <app-wishlist-button [itemId]="displayProduct.id" [itemName]="displayProduct.title" />
+      <a class="catalog-card__image" [routerLink]="['/shop/product', displayProduct.id]" [attr.aria-label]="displayProduct.title">
+        @if (displayProduct.inStock === false) { <span class="stock-badge">Out of stock</span> }
+        <img [appProductImage]="displayProduct.image" [alt]="displayProduct.title" loading="lazy" />
       </a>
       <div class="catalog-card__body">
-        <div class="catalog-card__prices"><strong>{{ cart.formatRs(product.price) }}</strong>
-          @if (product.oldPrice > product.price) { <del>{{ cart.formatRs(product.oldPrice) }}</del> }
+        <div class="catalog-card__prices"><strong>{{ cart.formatRs(displayProduct.price) }}</strong>
+          @if (displayProduct.oldPrice > displayProduct.price) { <del>{{ cart.formatRs(displayProduct.oldPrice) }}</del> }
         </div>
-        <h3><a [routerLink]="['/shop/product', product.id]" [title]="product.title">{{ product.title }}</a></h3>
+        <h3><a [routerLink]="['/shop/product', displayProduct.id]" [title]="displayProduct.title">{{ displayProduct.title }}</a></h3>
         <app-smile-add-btn [showStockLabel]="false" label="Add" [fullWidth]="true" [itemId]="product.id" [itemName]="product.title" (add)="add()" />
       </div>
     </article>
@@ -34,6 +36,13 @@ export class ProductCardComponent {
   @Input() badge = '';
   @Input({ required: true }) product!: CatalogProduct;
   readonly cart = inject(CartService);
+  private readonly selections=inject(AlternativeSelectionService);
+  get selectedAlternative(): CatalogProduct | undefined {
+    if(this.product.inStock !== false)return undefined;
+    const selected=this.selections.get(this.product.id);
+    return selected && this.cart.getItemQuantity(selected.id)>0 ? selected : undefined;
+  }
+  get displayProduct(): CatalogProduct { return this.selectedAlternative ?? this.product; }
   get departmentName(): string { return DEPARTMENTS.find(d => d.id === this.product.department)?.name ?? 'Al-Amin Finds'; }
   add(): void {
     this.cart.addItem({ id: this.product.id, name: this.product.title, category: this.departmentName,

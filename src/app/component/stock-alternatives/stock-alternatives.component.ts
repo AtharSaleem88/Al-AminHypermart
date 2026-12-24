@@ -9,17 +9,22 @@ import { StorefrontService } from '../../services/storefront.service';
 @Component({ selector: 'app-stock-alternatives', standalone: true, imports: [ProductImageDirective, RouterLink, WishlistButtonComponent], template: `
   <div class="stock-options" (click)="$event.stopPropagation()">
     @if (showStockLabel) { <span class="stock-label">Out of stock</span> }
+    @if (selected; as product) {
+      <div class="selected-alternative" [title]="product.title"><button type="button" class="selected-alternative__edit" (click)="open()" aria-haspopup="dialog" [attr.aria-label]="'Change alternative: ' + product.title">Alternative selected <i class="ph ph-arrows-left-right" aria-hidden="true"></i></button>
+      <div class="alternative-quantity" [attr.aria-label]="'Quantity for ' + product.title"><button type="button" (click)="cart.decreaseQuantity(product.id)" [attr.aria-label]="'Decrease ' + product.title">−</button><span>{{ quantity(product.id) }}</span><button type="button" (click)="cart.increaseQuantity(product.id)" [attr.aria-label]="'Increase ' + product.title">+</button></div></div>
+    } @else {
     <button type="button" class="alternatives-toggle" [class.has-selection]="!!selected" (click)="open()" aria-haspopup="dialog" [attr.aria-label]="selected ? 'Edit alternative: ' + selected.title + ', quantity ' + quantity(selected.id) : 'See alternatives'" [title]="selected?.title || 'See alternatives'">
       <span class="alternatives-toggle__label">{{ selected ? 'Alternative selected' : 'See alternatives' }}</span>
       @if (selected; as product) { <span class="alternatives-toggle__count">{{ quantity(product.id) }}</span> }
       @else { <i class="ph ph-arrows-left-right" aria-hidden="true"></i> }
     </button>
+    }
     <dialog #alternativesDialog class="alternatives" aria-label="In-stock alternatives" (close)="expanded = false" (click)="$event.target === alternativesDialog && alternativesDialog.close()">
       <div class="sheet-content"><div class="sheet-heading"><div><h2>Fresh alternatives.</h2><p>Available picks from the same category.</p></div><button type="button" class="close-sheet" (click)="alternativesDialog.close()" aria-label="Close alternatives"><i class="ph ph-x" aria-hidden="true"></i></button></div>
       @if (expanded) { <div class="alternatives-body" [attr.aria-busy]="loading">
         @if (loading) { <div class="alternative-grid loading-grid" role="status" aria-label="Loading alternatives">@for (slot of [0,1,2]; track slot) { <article class="alternative-placeholder" aria-hidden="true"><div class="placeholder-image"></div><div class="placeholder-copy"><span></span><span></span></div><div class="placeholder-button"></div></article> }</div> }
         @else if (error) { <p role="alert">{{ error }} <button type="button" (click)="loadAlternatives()">Try again</button></p> }
-        @else { <div class="alternative-grid alternatives-ready">@for (alternative of alternatives; track alternative.id) { <article style="position:relative" [class.is-selected]="selected?.id === alternative.id">@if (selected?.id === alternative.id) { <span class="alternative-selected-label">Selected alternative</span> }<app-wishlist-button [itemId]="alternative.id" [itemName]="alternative.title" /><a [routerLink]="['/shop/product', alternative.id]" (click)="alternativesDialog.close()"><img [appProductImage]="alternative.image" [alt]="alternative.title" loading="eager" /><span>{{ alternative.title }}<strong>{{ cart.formatRs(alternative.price) }}</strong></span></a>@if (quantity(alternative.id) > 0) { <div class="alternative-quantity" [attr.aria-label]="'Quantity for ' + alternative.title"><button type="button" (click)="cart.decreaseQuantity(alternative.id)" [attr.aria-label]="'Decrease ' + alternative.title">−</button><span>{{ quantity(alternative.id) }}</span><button type="button" (click)="cart.increaseQuantity(alternative.id)" [attr.aria-label]="'Increase ' + alternative.title">+</button></div> } @else { <button type="button" class="choose-button" (click)="choose(alternative)">Choose alternative</button> }</article> }</div>
+        @else { <div class="alternative-grid alternatives-ready">@for (alternative of alternatives; track alternative.id) { <article style="position:relative" [class.is-selected]="selected?.id === alternative.id">@if (selected?.id === alternative.id) { <span class="alternative-selected-label">Selected alternative</span> }<app-wishlist-button [itemId]="alternative.id" [itemName]="alternative.title" /><a [routerLink]="['/shop/product', alternative.id]" (click)="alternativesDialog.close()"><img [appProductImage]="alternative.image" [alt]="alternative.title" loading="eager" /><span>{{ alternative.title }}<strong>{{ cart.formatRs(alternative.price) }}</strong></span></a>@if (selected?.id === alternative.id) { <div class="alternative-quantity" [attr.aria-label]="'Quantity for ' + alternative.title"><button type="button" (click)="cart.decreaseQuantity(alternative.id)" [attr.aria-label]="'Decrease ' + alternative.title">−</button><span>{{ quantity(alternative.id) }}</span><button type="button" (click)="cart.increaseQuantity(alternative.id)" [attr.aria-label]="'Increase ' + alternative.title">+</button></div> } @else { <button type="button" class="choose-button" (click)="choose(alternative)">Choose alternative</button> }</article> }</div>
         @if (!loading && !error && !alternatives.length) { <p>No in-stock alternatives in this category right now. <a routerLink="/shop" (click)="alternativesDialog.close()">Explore the shop →</a></p> }
         } </div>
       }
@@ -64,6 +69,8 @@ import { StorefrontService } from '../../services/storefront.service';
   .alternative-quantity { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; margin-top:auto; border:1px solid #DCD1EB; border-radius:22px; padding:4px; background:#F7F0FA; color:#53174D; }
   .alternative-quantity button { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border:1px solid #DCD1EB; border-radius:50%; background:#fff; color:#53174D; font-size:18px; }
   .alternative-quantity span { font-size:13px; font-weight:600; }
+  .selected-alternative { display:grid; gap:6px; }
+  .selected-alternative__edit { display:flex; justify-content:center; align-items:center; gap:6px; border:0; background:transparent; color:#53174D; font-size:10px; padding:0; }
 `] })
 export class StockAlternativesComponent {
   @Input() showStockLabel = true;
@@ -102,13 +109,16 @@ export class StockAlternativesComponent {
   open(): void { this.expanded = true; this.added = ''; this.replaced = false; this.dialog.nativeElement.showModal(); void this.loadAlternatives(); }
   choose(product: CatalogProduct): void {
     if (product.inStock === false) return;
-    if (this.quantity(product.id)>0) { this.selections.remember(this.sourceKey,product); return; }
+    const previous=this.selected;
     const source = findCatalogProduct(this.itemId, this.itemName);
-    const existing = this.cart.items().find(item => item.id === source?.id || item.name === source?.title);
-    this.cart.addItem({ id: product.id, name: product.title, price: product.price, image: product.image, category: product.department }, existing?.quantity ?? 1);
-    if (existing) { this.cart.removeItem(existing.id); this.replaced = true; }
+    const existing = this.cart.items().find(item => item.id === String(this.itemId) || item.id === source?.id || item.name === source?.title);
+    if (!this.quantity(product.id)) this.cart.addItem({ id: product.id, name: product.title, price: product.price, image: product.image, category: product.department }, previous ? this.quantity(previous.id) : existing?.quantity ?? 1);
+    if (previous && previous.id !== product.id) this.cart.removeItem(previous.id);
+    if (existing && existing.id !== product.id) { this.cart.removeItem(existing.id); this.replaced = true; }
     this.selections.remember(this.sourceKey,product);
     this.added = product.id;
+    this.expanded=false;
+    this.dialog?.nativeElement.close();
   }
 }
 

@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductCardComponent } from './product-card.component';
 import { CATALOG } from '../../data/catalog.test-fixtures';
+import { productAlternatives } from '../../data/catalog';
+import { CartService } from '../../services/cart.service';
+import { AlternativeSelectionService } from '../../services/alternative-selection.service';
 
 describe('Consistent catalogue cards', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [ProductCardComponent], providers: [provideRouter([])] }));
@@ -25,5 +28,21 @@ describe('Consistent catalogue cards', () => {
     expect(link.getAttribute('href')).toBe('/shop/product/' + product.id);
     expect(fixture.nativeElement.querySelector('.stock-badge')).toBeNull();
     fixture.destroy();
+  });
+  it('shows the selected alternative and lets its quantity be changed directly on the card', () => {
+    const source=CATALOG.find(p=>p.inStock===false)!;
+    const selected=productAlternatives(source.id)[0];
+    const cart=TestBed.inject(CartService);cart.clearCart();
+    cart.addItem({id:selected.id,name:selected.title,price:selected.price,image:selected.image},2);
+    TestBed.inject(AlternativeSelectionService).remember(source.id,selected);
+    const fixture=TestBed.createComponent(ProductCardComponent);fixture.componentRef.setInput('product',source);fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('h3 a').textContent).toBe(selected.title);
+    expect(fixture.nativeElement.querySelector('.stock-badge')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.product-badge').textContent).toBe('Alternative selected');
+    (fixture.nativeElement.querySelector('.selected-alternative .alternative-quantity button:last-child') as HTMLButtonElement).click();
+    expect(cart.getItemQuantity(selected.id)).toBe(3);
+    cart.removeItem(selected.id);fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('h3 a').textContent).toBe(source.title);
+    cart.dismissToast();fixture.destroy();
   });
 });

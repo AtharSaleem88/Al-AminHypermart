@@ -3,7 +3,24 @@ import { TestBed } from '@angular/core/testing';
 import { StockAlternativesComponent } from './stock-alternatives.component';
 import { CartService } from '../../services/cart.service';
 import { productAlternatives } from '../../data/catalog';
+import { ElementRef } from '@angular/core';
 describe('Choosing an alternative', () => {
+  it('closes the popup and replaces the previous selection instead of adding multiple alternatives', () => {
+    let lines=[{id:'beverage-kinnow-250ml',name:'Original',quantity:3}];
+    const cart={items:()=>lines,addItem:(item:any,quantity:number)=>{lines.push({id:item.id,name:item.name,quantity});},removeItem:(id:string)=>{lines=lines.filter(item=>item.id!==id);},formatRs:String};
+    TestBed.configureTestingModule({providers:[{provide:CartService,useValue:cart}]});
+    const fixture=TestBed.createComponent(StockAlternativesComponent), component=fixture.componentInstance;
+    component.itemId='beverage-kinnow-250ml';
+    const close=jasmine.createSpy('close');component.dialog=new ElementRef({close} as unknown as HTMLDialogElement);
+    const first=productAlternatives('beverage-kinnow-250ml')[0], second={...first,id:'another-alternative',title:'Another alternative'};
+    component.expanded=true;component.choose(first);
+    expect(component.expanded).toBeFalse();expect(close).toHaveBeenCalled();
+    component.choose(second);
+    expect(lines).toEqual([{id:second.id,name:second.title,quantity:3}]);
+    expect(component.selected?.id).toBe(second.id);
+    component.choose(second);expect(lines[0].quantity).toBe(3);expect(lines.length).toBe(1);
+    fixture.destroy();
+  });
   it('replaces an unavailable basket line with the original quantity', () => {
     const cart = { items: () => [{ id: 'beverage-kinnow-250ml', name: 'Sargodha Fresh Kinnow Orange Juice 250ml', quantity: 3 }], addItem: jasmine.createSpy('addItem'), removeItem: jasmine.createSpy('removeItem'), formatRs: (value: number) => String(value) };
     TestBed.configureTestingModule({ providers: [{ provide: CartService, useValue: cart }] });
