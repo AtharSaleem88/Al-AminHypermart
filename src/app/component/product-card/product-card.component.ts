@@ -3,6 +3,7 @@ import { WishlistButtonComponent } from '../../component/wishlist-button/wishlis
 import { Component, Input, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogProduct, DEPARTMENTS } from '../../data/catalog';
+import { productPath } from '../../data/shop-links';
 import { CartService } from '../../services/cart.service';
 import { AlternativeSelectionService } from '../../services/alternative-selection.service';
 import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
@@ -13,11 +14,11 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
   imports: [ProductImageDirective, WishlistButtonComponent, RouterLink, SmileAddBtnComponent],
   template: `
     <article class="catalog-card" [class.is-unavailable]="displayProduct.inStock === false">
-      <a class="catalog-card__link" [routerLink]="['/shop/product', displayProduct.id]" tabindex="-1" aria-hidden="true"></a>
+      <a class="catalog-card__link" [routerLink]="productPath(displayProduct.id, displayProduct.title)" tabindex="-1" aria-hidden="true"></a>
       @if (selectedAlternative) { <span class="product-badge" [title]="'Alternative for ' + product.title">Alternative selected</span> }
       @else if (badge && displayProduct.inStock !== false) { <span class="product-badge">{{ badge }}</span> }
       <app-wishlist-button [itemId]="displayProduct.id" [itemName]="displayProduct.title" />
-      <a class="catalog-card__image" [routerLink]="['/shop/product', displayProduct.id]" [attr.aria-label]="displayProduct.title">
+      <a class="catalog-card__image" [routerLink]="productPath(displayProduct.id, displayProduct.title)" [attr.aria-label]="displayProduct.title">
         @if (displayProduct.inStock === false) { <span class="stock-badge">Out of stock</span> }
         <img [appProductImage]="displayProduct.image" [alt]="displayProduct.title" loading="lazy" />
       </a>
@@ -25,7 +26,7 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
         <div class="catalog-card__prices"><strong>{{ cart.formatRs(displayProduct.price) }}</strong>
           @if (displayProduct.oldPrice > displayProduct.price) { <del>{{ cart.formatRs(displayProduct.oldPrice) }}</del> }
         </div>
-        <h3><a [routerLink]="['/shop/product', displayProduct.id]" [title]="displayProduct.title">{{ displayProduct.title }}</a></h3>
+        <h3><a [routerLink]="productPath(displayProduct.id, displayProduct.title)" [title]="displayProduct.title">{{ displayProduct.title }}</a></h3>
         <app-smile-add-btn [showStockLabel]="false" label="Add" [fullWidth]="true" [itemId]="product.id" [itemName]="product.title" (add)="add()" />
       </div>
     </article>
@@ -33,6 +34,7 @@ import { SmileAddBtnComponent } from '../smile-add-btn/smile-add-btn.component';
   styleUrl: './product-card.component.scss',
 })
 export class ProductCardComponent {
+  readonly productPath = productPath;
   @Input() badge = '';
   @Input({ required: true }) product!: CatalogProduct;
   readonly cart = inject(CartService);

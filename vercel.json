@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://api.al-aminhypermart.com/api/:path*" },
+    { "source": "/shop/product/:path*", "destination": "/index.html" },
+    { "source": "/shop/:path+", "destination": "/shop/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

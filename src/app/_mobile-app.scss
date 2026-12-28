@@ -10,14 +10,14 @@
   .mobile-brand span { font-size: 13px; color: #53174D; font-weight: 600; }
   .container.container-lg { padding-left: 18px; padding-right: 18px; }
   .main-content-area { min-width: 0; }
-  .bottom-nav { border-radius: 999px; padding: 5px 6px; box-shadow: 0 8px 32px rgba(41, 14, 40, 0.4); }
+  .bottom-nav { border-radius: 999px; padding: 5px; box-shadow: 0 8px 32px rgba(41, 14, 40, 0.4); }
   .bottom-nav__container { height: 52px; gap: 4px; padding: 0; }
   .bottom-nav__item { min-width: 0; height: 100%; }
   .bottom-nav__label { font-size: 10px; margin-top: 0; }
   .bottom-nav__item.is-active { background: #F89C24; border-radius: 999px; }
   .bottom-nav__smile-bar { display: none; }
   .simple-add-btn, .simple-qty-control { min-height: 42px; min-width: 0; }
-  .simple-qty-control { gap: 8px !important; padding: 4px 6px !important; }
+  .simple-qty-control { gap: 8px !important; padding: 5px !important; }
   .simple-qty-control__btn { min-width: 30px; min-height: 30px; flex-shrink: 0; }
   .simple-qty-control__count { min-width: 24px; gap: 4px !important; }
   .simple-qty-control__smile { width: 16px !important; height: 16px !important; }
@@ -57,7 +57,6 @@
   .banner .banner-palette-chip, .banner .banner-secondary-chip { display: none !important; }
   .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .simple-add-btn { padding: 8px 10px !important; font-size: 12px !important; }
-  .simple-qty-control__btn { min-width: 27px; min-height: 30px; }
   .simple-qty-control__count { font-size: 12px; }
   .beverages-pill-tag { margin-top: 10px; }
   .row.g-12 { --bs-gutter-x: 14px; --bs-gutter-y: 18px; }
@@ -93,7 +92,7 @@
   }
   .account-page--signed-in .account-heading {
     background:var(--brand-surface,#53174D) !important; border:1px solid var(--brand-surface,#53174D) !important;
-    border-radius:16px !important; padding:14px 16px !important;
+    border-radius:999px !important; padding:14px 14px 14px 22px !important;
     min-height:62px; box-sizing:border-box;
   }
   .account-page--signed-in .account-heading h1 {

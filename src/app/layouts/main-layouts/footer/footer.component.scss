@@ -6,7 +6,7 @@
 .footer-contact-item { min-height:32px; text-decoration:none; }
 .footer-contact-item > span:last-child { min-width:0; overflow-wrap:anywhere; }
 .footer-contact-item:focus-visible, .footer-menu__link:focus-visible { outline:2px solid #F89C24; outline-offset:4px; border-radius:4px; }
-.footer-go-card { max-width:288px; margin-top:0; padding:12px; box-shadow:none; }
+.footer-go-card { max-width:288px; margin-top:0; padding:11px; box-shadow:none; }
 .footer-go-card .footer-item__title { margin-bottom:10px; }
 .footer-app-row { margin-bottom:8px; }
 .footer-life-brand__icon { border:0; filter:none; }
@@ -26,4 +26,4 @@
 .footer-go-smile__svg { width:auto; max-width:100%; height:52px; }
 @media(max-width:1199px) { .footer-main .footer-item-wrapper { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; } }
 @media(max-width:767px) { .footer-main .footer-item-wrapper { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 20px; }.footer-item--brand { grid-column:1/-1; }.footer-brand-desc { max-width:480px; } }
-@media(max-width:575px) { .footer-main .footer-item-wrapper { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.footer-item--app { grid-column:1/-1; }.footer-main { padding:28px 0 24px; }.footer-go-smile { display:none; }.footer-go-card { max-width:none; }.footer-app-row { margin-bottom:0; } }
+@media(max-width:575px) { .footer-main .footer-item-wrapper { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.footer-item--app { grid-column:1/-1; }.footer-main { padding:28px 0 24px; }.footer-go-smile { display:none; }.footer-go-card { max-width:none; }.footer-app-row { align-items:flex-end; margin-bottom:0; } }

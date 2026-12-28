@@ -10,13 +10,13 @@
     @for (category of departments; track category.id; let odd = $odd) {
       <section class="category-group" [class.category-group--amber]="odd" [attr.aria-labelledby]="'category-' + category.id">
         <div class="category-group__heading categories-heading-divider">
-          <h2 class="categories-heading-divider__title" [id]="'category-' + category.id"><a routerLink="/shop" [queryParams]="{ category: category.id }">{{ category.name }}</a></h2>
+          <h2 class="categories-heading-divider__title" [id]="'category-' + category.id"><a [routerLink]="shopPath(category.id)">{{ category.name }}</a></h2>
         </div>
         <ul class="category-group__items" [id]="'subcategories-' + category.id">
           @for (item of category.subcategories; track item.id) {
-            <li><a class="category-round" routerLink="/shop" [queryParams]="{ category: category.id, subcategory: item.id }"><span class="category-round__image"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ item.name }}</span></a></li>
+            <li><a class="category-round" [routerLink]="shopPath(category.id, item.id)"><span class="category-round__image"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ item.name }}</span></a></li>
           } @empty {
-            <li><a class="category-round" routerLink="/shop" [queryParams]="{ category: category.id }"><span class="category-round__image"><img [appProductImage]="category.image" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ category.name }}</span></a></li>
+            <li><a class="category-round" [routerLink]="shopPath(category.id)"><span class="category-round__image"><img [appProductImage]="category.image" alt="" loading="lazy" decoding="async" /></span><span class="category-round__name">{{ category.name }}</span></a></li>
           }
         </ul>
       </section>
@@ -44,13 +44,13 @@
       <div class="categories-panel" #panel>
         <div class="categories-panel__heading">
           <h2>{{ current.name }}</h2>
-          <a routerLink="/shop" [queryParams]="{ category: current.id }" [attr.aria-label]="'View all ' + current.name">View All <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></a>
+          <a [routerLink]="shopPath(current.id)" [attr.aria-label]="'View all ' + current.name">View All <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></a>
         </div>
         <ul class="categories-panel__items">
           @for (item of current.subcategories; track item.id; let i = $index) {
-            <li><a class="categories-tile" routerLink="/shop" [queryParams]="{ category: current.id, subcategory: item.id }"><span class="categories-tile__image" [style.background-color]="tint(i + departments.indexOf(current) + 1)"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ item.name }}</span></a></li>
+            <li><a class="categories-tile" [routerLink]="shopPath(current.id, item.id)"><span class="categories-tile__image" [style.background-color]="tint(i + departments.indexOf(current) + 1)"><img [appProductImage]="departmentImage(item)" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ item.name }}</span></a></li>
           } @empty {
-            <li><a class="categories-tile" routerLink="/shop" [queryParams]="{ category: current.id }"><span class="categories-tile__image" [style.background-color]="tint(departments.indexOf(current) + 1)"><img [appProductImage]="current.image" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ current.name }}</span></a></li>
+            <li><a class="categories-tile" [routerLink]="shopPath(current.id)"><span class="categories-tile__image" [style.background-color]="tint(departments.indexOf(current) + 1)"><img [appProductImage]="current.image" alt="" loading="lazy" decoding="async" /></span><span class="categories-tile__name">{{ current.name }}</span></a></li>
           }
         </ul>
       </div>

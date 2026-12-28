@@ -1,0 +1,25 @@
+/*
+  One corner system for the whole site, following Apple's concentric rule:
+  inner radius = outer radius - the gap between the two edges,
+  so nested curves share the same centre.
+
+  card  28px  every outer surface: cards, panels, banners, dialogs
+  inner 20px  sits  8px inside a card (28 - 8)
+  tight 16px  sits 12px inside a card (28 - 12), or deeper in a panel
+  thumb 12px  small product thumbnails
+  frame 44px  wraps a card with a 16px gap (28 + 16)
+  Buttons, fields and single-row strips use 999px (full pill).
+
+  A 1px border counts towards the gap: 7px padding + 1px border = 8px.
+*/
+:root {
+  --corner-frame:44px;
+  --corner-card:28px;
+  --corner-inner:20px;
+  --corner-tight:16px;
+  --corner-thumb:12px;
+}
+.corner-card { border-radius:var(--corner-card); }
+.corner-inner,textarea.corner-inner { border-radius:var(--corner-inner); }
+.corner-tight { border-radius:var(--corner-tight); }
+.corner-thumb { border-radius:var(--corner-thumb); }

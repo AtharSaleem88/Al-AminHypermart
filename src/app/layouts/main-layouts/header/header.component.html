@@ -111,11 +111,11 @@
                         </button>
 
                         <div *ngIf="categoryDropdownVisible"
-                            class="category-dropdown active border border-main-100 shadow-lg bg-white p-16 rounded-12 position-absolute inset-block-start-100 inset-inline-start-0 mt-12 z-99 transition-2"
+                            class="category-dropdown active border border-main-100 shadow-lg bg-white p-12 corner-card position-absolute inset-block-start-100 inset-inline-start-0 mt-12 z-99 transition-2"
                             style="min-width: 440px;">
                             <div class="d-grid grid-cols-2-repeat gap-8 max-h-350 overflow-y-auto scroll-sm">
-                                <a *ngFor="let cat of categorie" [routerLink]="cat.route" [queryParams]="{category: cat.id}" (click)="categoryDropdownVisible = false"
-                                    class="py-10 px-12 rounded-8 hover-bg-main-50 d-flex align-items-center gap-12 text-heading hover-text-main-600 border border-white hover-border-main-100 transition-1">
+                                <a *ngFor="let cat of categorie" [routerLink]="cat.route" (click)="categoryDropdownVisible = false"
+                                    class="py-10 px-12 corner-tight hover-bg-main-50 d-flex align-items-center gap-12 text-heading hover-text-main-600 border border-white hover-border-main-100 transition-1">
                                     <img [src]="cat.icon" [alt]="cat.name" style="width: 28px; height: 28px; object-fit: contain;">
                                     <span class="fw-semibold text-xs">{{ cat.name }}</span>
                                 </a>
@@ -210,7 +210,7 @@
             <form (ngSubmit)="onSearchSubmit()" class="max-w-720 mx-auto position-relative mb-24">
                 <div class="position-relative">
                     <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="searchChanged()" name="searchTerm"
-                        class="form-control bg-white border border-gray-300 py-14 ps-24 pe-56 rounded-8 text-md text-heading placeholder-text-sm shadow-sm"
+                        class="form-control bg-white border border-gray-300 py-14 ps-24 pe-56 rounded-pill text-md text-heading placeholder-text-sm shadow-sm"
                         placeholder="Search Product..." autofocus>
                     <button type="submit"
                         class="position-absolute top-50 translate-middle-y end-0 me-8 w-40 h-40 bg-transparent text-heading hover-text-main-600 border-0 flex-center transition-1"
@@ -224,10 +224,10 @@
             <div *ngIf="searchTerm.trim().length > 0" class="max-w-720 mx-auto mb-24 animate-fade-in">
                 <div class="text-xs fw-bold text-gray-500 text-uppercase mb-10 letter-spacing-1">Matching Products</div>
                 <div *ngIf="filteredProducts.length > 0; else noResults" class="d-flex flex-column gap-8 max-h-260 overflow-y-auto scroll-sm">
-                    <a *ngFor="let prod of filteredProducts" [routerLink]="['/shop/product', prod.id]" (click)="closeSearchModal()"
-                        class="p-10 rounded-8 hover-bg-main-50 d-flex align-items-center justify-content-between border border-gray-100 hover-border-main-100 transition-1">
+                    <a *ngFor="let prod of filteredProducts" [routerLink]="productPath(prod.id, prod.name)" (click)="closeSearchModal()"
+                        class="p-10 corner-card hover-bg-main-50 d-flex align-items-center justify-content-between border border-gray-100 hover-border-main-100 transition-1">
                         <div class="d-flex align-items-center gap-12">
-                            <img [appProductImage]="prod.image" [alt]="prod.name" class="w-40 h-40 rounded-6 object-fit-contain bg-gray-50 p-2">
+                            <img [appProductImage]="prod.image" [alt]="prod.name" class="w-40 h-40 corner-thumb object-fit-contain bg-gray-50 p-2">
                             <div>
                                 <div class="text-sm fw-semibold text-heading">{{ prod.name }}</div>
                                 <div class="text-xs text-gray-500">{{ prod.category }}</div>
@@ -237,7 +237,7 @@
                     </a>
                 </div>
                 <ng-template #noResults>
-                    <div class="text-sm text-gray-500 py-12 text-center bg-gray-50 rounded-8">
+                    <div class="text-sm text-gray-500 py-12 text-center bg-gray-50 corner-tight">
                         No direct matches found. Press enter to search full hypermart catalog for "<span class="fw-bold text-heading">{{ searchTerm }}</span>".
                     </div>
                 </ng-template>
@@ -246,7 +246,7 @@
             <div *ngIf="categorie.length && !searchTerm.trim()" class="max-w-720 mx-auto">
                 <div class="d-flex align-items-center gap-10 flex-wrap">
                     <span class="text-xs fw-bold text-gray-500 text-uppercase letter-spacing-1 flex-shrink-0">Suggested Categories:</span>
-                    <a *ngFor="let cat of categorie" [routerLink]="cat.route" [queryParams]="{category: cat.id}" (click)="closeSearchModal()"
+                    <a *ngFor="let cat of categorie" [routerLink]="cat.route" (click)="closeSearchModal()"
                         class="badge bg-main-50 text-main-600 hover-bg-main-600 hover-text-white border border-main-100 rounded-pill px-12 py-6 text-xs fw-semibold transition-1">
                         {{ cat.name }}
                     </a>
@@ -298,8 +298,8 @@
                 </button>
             </div>
 
-            <div *ngFor="let item of cartItems" class="cart-item-card p-12 rounded-12 border border-gray-100 hover-border-main-100 transition-1">
-                <img [appProductImage]="item.image" [alt]="item.name" class="w-60 h-60 rounded-8 object-fit-contain bg-gray-50 p-4 flex-shrink-0">
+            <div *ngFor="let item of cartItems" class="cart-item-card p-12 corner-card border border-gray-100 hover-border-main-100 transition-1">
+                <img [appProductImage]="item.image" [alt]="item.name" class="w-60 h-60 corner-tight object-fit-contain bg-gray-50 p-4 flex-shrink-0">
                 <div class="cart-item-card__details">
                     <h6 class="cart-item-card__name text-sm fw-semibold text-heading mb-2">{{ item.name }}</h6>
                     <div class="cart-item-card__meta text-xs text-gray-500 mb-8">{{ item.category }} · {{ cartService.formatRs(item.unitPrice) }} each</div>
@@ -327,7 +327,7 @@
             </div>
             <div class="cart-drawer-actions d-grid">
                 <button type="button" (click)="proceedToCheckout($event)" [disabled]="cartService.checkoutInProgress()"
-                    class="cart-checkout-button btn btn-main text-xs fw-semibold py-12 rounded-8 text-center flex-center shadow-sm">
+                    class="cart-checkout-button btn btn-main text-xs fw-semibold py-12 rounded-pill text-center flex-center shadow-sm">
                     Checkout <i class="ph ph-arrow-right ms-6" aria-hidden="true"></i>
                 </button>
             </div>

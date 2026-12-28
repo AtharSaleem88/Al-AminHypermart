@@ -43,7 +43,7 @@ describe('Branded cart page', () => {
   it('uses real product routes and omits items already in the basket from suggestions', () => {
     add(rice);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.basket-item__image').getAttribute('href')).toBe('/shop/product/' + rice.id);
+    expect(fixture.nativeElement.querySelector('.basket-item__image').getAttribute('href')).toBe('/shop/product/test-rice-' + rice.id);
     expect(fixture.componentInstance.suggestions.some(p => p.id === rice.id)).toBeFalse();
     expect(fixture.componentInstance.suggestions).toEqual([]);
   });

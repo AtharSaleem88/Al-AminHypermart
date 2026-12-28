@@ -2,7 +2,7 @@
 .wishlist-page { padding-top:24px; padding-bottom:40px; color:#290E28; }
 nav { font-size:12px; margin-bottom:16px; color:#827380; }
 a { color:#53174D; }
-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; border-radius:12px; background:#FAF8FB; border:1px solid #EEE7F0; }
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 16px 16px 28px; border-radius:999px; background:#FAF8FB; border:1px solid #EEE7F0; }
 h1 { color:#53174D; font-size:24px; font-weight:500; line-height:1.25; letter-spacing:-.02em; margin:0; }
 header img { width:40px; height:40px; flex-shrink:0; }
 .wishlist-toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:18px 0 16px; font-size:12px; color:#796C79; }
@@ -12,12 +12,12 @@ header img { width:40px; height:40px; flex-shrink:0; }
 .wishlist-empty { padding:44px 16px; text-align:center; }
 .wishlist-empty>i { font-size:36px; color:#9F85BD; }
 .wishlist-empty h2 { font-size:20px; font-weight:500; margin:16px 0 12px; color:#53174D; }
-.shop-button { display:inline-flex; margin-top:12px; padding:11px 20px; background:#53174D; color:white; border-radius:24px; font-size:13px; }
+.shop-button { display:inline-flex; margin-top:12px; padding:11px 20px; background:#53174D; color:white; border-radius:999px; font-size:13px; }
 a:focus-visible { outline:2px solid #53174D; outline-offset:4px; border-radius:4px; }
 @media(max-width:575px) {
   .wishlist-page { padding-top:16px; padding-bottom:28px; }
   nav { margin-bottom:12px; }
-  header { padding:14px 16px; background:#53174D; border-color:#53174D; border-radius:16px; h1 { color:#fff; } }
+  header { padding:14px 14px 14px 22px; background:#53174D; border-color:#53174D; border-radius:999px; h1 { color:#fff; } }
   h1 { font-size:21px; }
   header img { width:32px; height:32px; }
   .wishlist-toolbar { font-size:11px; gap:10px; margin:16px 0 12px; }

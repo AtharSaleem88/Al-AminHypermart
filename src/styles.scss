@@ -1,3 +1,4 @@
+@use './app/corners';
 @use './app/mobile-app';
 @use './app/action-theme';
 @use './app/pages/about/about-motion';
@@ -268,8 +269,8 @@ div {
     padding-bottom: 12px !important;
 
     .brand-vision-card {
-        border-radius: 14px;
-        padding: 16px 18px;
+        border-radius: 999px;
+        padding: 16px;
         height: 100%;
         display: flex;
         align-items: center;
@@ -544,7 +545,7 @@ div {
         color: #53174D;
         background-color: #ffffff;
         border: 1px solid #d2d2d2;
-        border-radius: 8px;
+        border-radius: 999px;
         padding-left: 20px;
         padding-right: 52px;
         transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -720,7 +721,7 @@ div {
     .banner-item {
         mask-image: none !important;
         -webkit-mask-image: none !important;
-        border-radius: 20px !important;
+        border-radius: var(--corner-card) !important;
         background: #FAF8FA !important;
         border: 1px solid rgba(83, 23, 77, 0.1) !important;
         padding: 0 !important;
@@ -955,7 +956,7 @@ div {
             width: auto !important;
             max-width: 100% !important;
             aspect-ratio: 1376 / 768;
-            border-radius: 18px !important;
+            border-radius: var(--corner-card) !important;
             object-fit: cover !important;
             box-shadow: 0 12px 32px rgba(41, 14, 40, 0.14) !important;
             border: 1px solid rgba(83, 23, 77, 0.08) !important;
@@ -975,7 +976,7 @@ div {
                 height: auto !important;
                 max-height: 230px !important;
                 width: 100% !important;
-                border-radius: 14px !important;
+                border-radius: var(--corner-card) !important;
             }
         }
 
@@ -1371,8 +1372,8 @@ a[href="#featureSection"],
 /* Promotional Social Showcase (Instagram Poster Cards on Brand Palette) */
 .promotional-social-showcase {
     background-color: #D2D2D2;
-    border-radius: 24px;
-    padding: 28px;
+    border-radius: var(--corner-frame);
+    padding: 16px;
     box-shadow: 0 14px 34px rgba(41, 14, 40, 0.08);
 }
 
@@ -1399,8 +1400,7 @@ a[href="#featureSection"],
 
 @media (max-width: 767px) {
     .promotional-social-showcase {
-        padding: 18px;
-        border-radius: 20px;
+        border-radius: var(--corner-frame);
     }
 }
 
@@ -1412,8 +1412,8 @@ a[href="#featureSection"],
 
 .promo-social-card {
     background-color: #FFFFFF;
-    border-radius: 22px;
-    padding: 14px;
+    border-radius: var(--corner-card);
+    padding: 8px;
     display: flex;
     flex-direction: column;
     box-shadow: 0 10px 26px rgba(41, 14, 40, 0.14);
@@ -1435,7 +1435,7 @@ a[href="#featureSection"],
         letter-spacing: -0.03em;
         line-height: 1.15;
         text-align: center;
-        margin: 2px 0 10px;
+        margin: 6px 0 8px;
         min-height: 30px;
         display: flex;
         align-items: center;
@@ -1448,7 +1448,7 @@ a[href="#featureSection"],
 
     &__poster {
         container-type: inline-size;
-        border-radius: 16px;
+        border-radius: var(--corner-inner);
         overflow: hidden;
         background-color: #53174D;
         display: flex;
@@ -1475,7 +1475,7 @@ a[href="#featureSection"],
 
     &__banner {
         background-color: #53174D;
-        padding: 8px 10px 8px 12px;
+        padding: 6px 6px 6px 14px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1504,7 +1504,8 @@ a[href="#featureSection"],
         color: #290E28 !important;
         font-size: 11.5px;
         font-weight: 800;
-        padding: 7px 10px;
+        height: 28px;
+        padding: 0 10px;
         border-radius: 999px;
         white-space: nowrap;
         flex-shrink: 0;
@@ -1656,7 +1657,7 @@ a[href="#featureSection"],
 .footer-go-card {
     background: linear-gradient(155deg, rgba(83, 23, 77, 0.56) 0%, rgba(56, 14, 52, 0.65) 100%);
     border: 1px solid rgba(159, 133, 189, 0.25);
-    border-radius: 18px;
+    border-radius: var(--corner-card);
     padding: 16px;
     margin-top: -16px;
     box-shadow: 0 10px 26px rgba(10, 3, 10, 0.28);
@@ -1683,7 +1684,7 @@ a[href="#featureSection"],
 .footer-qr-card {
     background-color: #FFFFFF;
     padding: 6px;
-    border-radius: 10px;
+    border-radius: var(--corner-tight);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     flex-shrink: 0;
 }
@@ -1701,7 +1702,7 @@ a[href="#featureSection"],
     justify-content: center;
     gap: 7px;
     padding: 7px 12px;
-    border-radius: 9px;
+    border-radius: var(--corner-tight);
     background-color: rgba(41, 14, 40, 0.65);
     border: 1px solid rgba(159, 133, 189, 0.28);
     color: #FFFFFF !important;
@@ -1732,7 +1733,7 @@ a[href="#featureSection"],
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, #FFA52E 0%, #F89C24 100%);
-    border-radius: 12px;
+    border-radius: var(--corner-tight);
     padding: 8px 12px;
     box-shadow: 0 6px 16px rgba(41, 14, 40, 0.26);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -1810,7 +1811,7 @@ a[href="#featureSection"],
 .min-order-progress {
     background: #FAF8FA;
     border: 1px solid #E9E0E8;
-    border-radius: 10px;
+    border-radius: var(--corner-card);
     padding: 20px 24px;
     box-shadow: none;
 }
@@ -1824,8 +1825,8 @@ a[href="#featureSection"],
 .min-order-progress--compact {
     background: #FAF8FA;
     border: 1px solid rgba(83, 23, 77, 0.18);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: var(--corner-card);
+    padding: 11px;
     box-shadow: none;
 }
 
@@ -1842,7 +1843,7 @@ a[href="#featureSection"],
 .min-order-progress__smile-gauge {
     width: 68px;
     height: 54px;
-    border-radius: 14px;
+    border-radius: var(--corner-tight);
     background: #53174D;
     border: 0;
     display: flex;
@@ -2039,14 +2040,14 @@ a[href="#featureSection"],
 .cart-quick-boost-panel {
     background: #FBF8FC;
     border: 1px dashed rgba(83, 23, 77, 0.28);
-    border-radius: 14px;
+    border-radius: var(--corner-card);
     padding: 20px;
 }
 
 .cart-quick-boost-card {
     background: #FFFFFF;
     border: 1px solid #EDE1EC;
-    border-radius: 12px;
+    border-radius: var(--corner-inner);
     padding: 12px;
     display: flex;
     align-items: center;
@@ -2063,7 +2064,7 @@ a[href="#featureSection"],
 .cart-quick-boost-card__img {
     width: 54px;
     height: 54px;
-    border-radius: 8px;
+    border-radius: var(--corner-thumb);
     object-fit: contain;
     background: #F9FAFB;
     padding: 4px;
@@ -2083,7 +2084,7 @@ a[href="#featureSection"],
 .cart-live-toast__card {
     background: #290E28;
     color: #FFFFFF;
-    border-radius: 14px;
+    border-radius: var(--corner-card);
     padding: 14px;
     border: 1.5px solid rgba(248, 156, 36, 0.65);
     box-shadow: 0 18px 40px rgba(41, 14, 40, 0.36);
@@ -2098,7 +2099,7 @@ a[href="#featureSection"],
 .cart-live-toast__thumb {
     width: 48px;
     height: 48px;
-    border-radius: 8px;
+    border-radius: var(--corner-thumb);
     object-fit: contain;
     background: #FFFFFF;
     padding: 4px;
@@ -2227,7 +2228,7 @@ a[href="#featureSection"],
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 6px;
+    border-radius: 12px;
 }
 
 .cart-table .remove-tr-btn {
@@ -2300,7 +2301,7 @@ a[href="#featureSection"],
 .banner .hero-image-frame {
     position: relative;
     background: #F0EDF0;
-    border-radius: 16px;
+    border-radius: var(--corner-card);
     overflow: hidden;
     aspect-ratio: 1.4;
 }
@@ -2453,8 +2454,8 @@ a[href="#featureSection"],
 .flash-deal-card {
     background: #FFFFFF;
     border: 1px solid #EBE6EE !important;
-    border-radius: 16px !important;
-    padding: 14px !important;
+    border-radius: var(--corner-card) !important;
+    padding: 7px !important;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -2475,7 +2476,7 @@ a[href="#featureSection"],
     height: 186px !important;
     width: 100%;
     background: #FAF8FB;
-    border-radius: 12px;
+    border-radius: var(--corner-inner);
     padding: 8px;
     overflow: hidden;
 }
@@ -2569,7 +2570,7 @@ a[href="#featureSection"],
     height: 176px !important;
     width: 100%;
     background: #FAF8FB;
-    border-radius: 12px;
+    border-radius: var(--corner-inner);
     padding: 8px;
     overflow: hidden;
 }
@@ -2616,7 +2617,7 @@ a[href="#featureSection"],
     height: 176px !important;
     width: 100%;
     background: #F4F9FD;
-    border-radius: 12px;
+    border-radius: var(--corner-inner);
     padding: 8px;
     overflow: hidden;
 }
@@ -2670,7 +2671,7 @@ a[href="#featureSection"],
     max-width: 200px;
     aspect-ratio: 1.75;
     border: 1px solid #efebf4;
-    border-radius: 14px;
+    border-radius: var(--corner-card);
     overflow: hidden;
     transition: transform 0.22s ease;
 }
@@ -2814,10 +2815,10 @@ a[href="#featureSection"],
 .banner.banner--campaign {
     .banner-item { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
     .slick-track { align-items: flex-start !important; }
-    .campaign-banner { display: block; width: 100%; aspect-ratio: 2065 / 512; overflow: hidden; border-radius: 24px; margin: 0; padding: 0; border: 0; line-height: 0; }
+    .campaign-banner { display: block; width: 100%; aspect-ratio: 2065 / 512; overflow: hidden; border-radius: var(--corner-card); margin: 0; padding: 0; border: 0; line-height: 0; }
     .campaign-banner img { display: block; width: 100%; height: 100%; object-fit: cover; max-width: none; margin: 0; border: 0; border-radius: inherit; }
     .campaign-banner:focus-visible { outline: 3px solid #F89C24; outline-offset: -3px; }
-    @media(max-width: 767px) { .campaign-banner { aspect-ratio: 16 / 9; border-radius: 20px; } }
+    @media(max-width: 767px) { .campaign-banner { aspect-ratio: 16 / 9; border-radius: var(--corner-card); } }
 }
 
 /* Quiet, consistent hero pagination with generous tap targets. */
@@ -2854,16 +2855,14 @@ a[href="#featureSection"],
 @media(max-width:991px) { :root { --product-grid-columns:3; --product-card-height:275px; } }
 @media(max-width:575px) { :root { --product-grid-columns:2; --product-card-height:250px; } }
 @media(max-width:359px) { :root { --product-card-height:235px; } }
-.catalog-card .simple-add-btn { height:32px; padding:0 12px; font-size:12px; }
+.catalog-card .simple-add-btn { height:40px; min-height:40px; padding:0 12px; font-size:12px; }
 .catalog-card .simple-add-btn__smile { width:16px; height:16px; }
-.catalog-card .simple-qty-control { height:32px; padding:2px; min-width:0; }
-.catalog-card .simple-qty-control__btn { width:24px; height:24px; font-size:12px; }
+.catalog-card .simple-qty-control { height:40px; min-height:40px; padding:3px !important; min-width:0; }
+.catalog-card .simple-qty-control__btn { width:32px; height:32px; font-size:12px; }
 .catalog-card .simple-qty-control__smile { width:14px; height:14px; }
 .catalog-card .simple-qty-control__count { font-size:12px; }
 @media(max-width:575px) {
-  .catalog-card .simple-add-btn { height:30px; font-size:11px; }
-  .catalog-card .simple-qty-control { height:30px; }
-  .catalog-card .simple-qty-control__btn { width:22px; height:22px; }
+  .catalog-card .simple-add-btn { font-size:11px; }
 }
 .product-card .title,.product-card .title a { font-weight:500!important; }
 input[type="search"]:focus,input[type="search"]:focus-visible,
@@ -2907,15 +2906,15 @@ a[href],button:not(:disabled),[role="button"]:not([aria-disabled="true"]),summar
 /* Shared compact customer page title, consistent across screen sizes. */
 .brand-page-title {
   display:flex !important; align-items:center !important; justify-content:space-between !important;
-  gap:16px !important; padding:16px 24px !important; margin-bottom:18px !important;
-  border:0 !important; border-radius:16px !important; background:var(--brand-surface,#53174D) !important;
+  gap:16px !important; padding:16px 16px 16px 28px !important; margin-bottom:18px !important;
+  border:0 !important; border-radius:999px !important; background:var(--brand-surface,#53174D) !important;
   min-height:0 !important;
   h1 { margin:0 !important; color:#fff !important; font-size:24px !important; font-weight:600 !important; line-height:1.25 !important; text-transform:none !important; }
   > img { display:block !important; width:40px !important; height:40px !important; flex:0 0 40px !important; border-radius:50%; }
 }
 @media(max-width:991px) {
   .brand-page-title {
-    padding:12px 16px !important; margin-bottom:14px !important;
+    padding:12px 12px 12px 22px !important; margin-bottom:14px !important;
     h1 { font-size:18px !important; }
     > img { width:32px !important; height:32px !important; flex-basis:32px !important; }
   }

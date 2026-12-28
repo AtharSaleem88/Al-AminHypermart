@@ -21,12 +21,14 @@ describe('Product detail metadata',()=>{
     const fixture=TestBed.createComponent(CatalogProductComponent);
     const product={id:'metadata-product',title:'Cola',department:'category',categoryName:'BEVERAGES',subcategoryId:'department',subcategoryName:'SOFT DRINKS',brand:'COCA COLA',price:129,oldPrice:129,image:'',rating:0,inStock:true};
     registerLiveProducts([product]);fixture.componentInstance.product=product;fixture.detectChanges();
+    const trail=()=>[...fixture.nativeElement.querySelectorAll('nav > :not([aria-hidden])')].map((item:any)=>item.textContent.trim());
+    expect(trail()).toEqual(['Home','BEVERAGES','SOFT DRINKS','Cola']);expect(fixture.nativeElement.querySelector('nav a[href="/shop/category/department"]').textContent).toBe('SOFT DRINKS');
     const labels=fixture.nativeElement.querySelector('.product-labels');
     expect(labels.textContent).toContain('CategoryBEVERAGES');expect(labels.textContent).toContain('DepartmentSOFT DRINKS');expect(labels.textContent).toContain('BrandCOCA COLA');
-    expect(labels.querySelector('a[href*="subcategory=department"]')).not.toBeNull();
+    expect(labels.querySelector('a[href="/shop/category/department"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.ph-star')).toBeNull();expect(fixture.nativeElement.textContent).not.toContain('Minimum order');
     expect(fixture.nativeElement.querySelector('app-smile-add-btn').getAttribute('label')).toBe('Add');
     fixture.componentInstance.product={...product,brand:'',subcategoryName:'',subcategoryId:undefined};fixture.detectChanges();
-    expect(labels.textContent).not.toContain('Brand');expect(labels.textContent).not.toContain('Department');
+    expect(trail()).toEqual(['Home','BEVERAGES','Cola']);expect(labels.textContent).not.toContain('Brand');expect(labels.textContent).not.toContain('Department');
   });
 });

@@ -1,6 +1,6 @@
 <section #shopPage class="shop-page" [class.shop-page--search]="isSearchPage" [class.shop-page--offers]="offers">
   <div class="container container-lg">
-    @if (!isSearchPage) { <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span><a routerLink="/shop">Shop</a>@if (category || offers) { <span aria-hidden="true">/</span><span aria-current="page">{{ offers ? 'Special Offers' : title }}</span> }</nav> }
+    @if (!isSearchPage) { <nav class="shop-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span aria-hidden="true">/</span>@if (!offers && selectedCategory; as parent) { @if (selectedDepartment; as department) { <a [routerLink]="path(departments[0].id)">{{ parent.name }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ department.name }}</span> } @else { <span aria-current="page">{{ parent.name }}</span> } } @else { <a routerLink="/shop">Shop</a>@if (offers) { <span aria-hidden="true">/</span><span aria-current="page">Special Offers</span> } }</nav> }
     @if (!isSearchPage) { <header class="brand-page-title" [class.offers-hero]="offers"><h1>{{ offers ? title : isBrandPage ? 'SHOP BY BRAND' : category || departments.length ? 'SHOP BY DEPARTMENT' : title }}</h1><img src="assets/images/logo/brand-smile-dark.svg" alt="" /></header> }
     @if (!offers && !isBrandPage && departments.length) { <div class="department-start"></div><div class="department-browser" [class.has-scroll-controls]="departments.length > 8">
       <button type="button" class="rail-arrow rail-arrow--previous" aria-label="Previous departments" (click)="departmentRail.scrollBy({left: -420, behavior: 'smooth'})"><i class="ph ph-caret-left"></i></button>
@@ -31,7 +31,7 @@
           <section class="search-suggestions" aria-label="Suggested categories">
             <h3><i class="ph ph-trend-up" aria-hidden="true"></i> Explore categories</h3>
             @for (category of storefront.categories().slice(0,6); track category.id) {
-              <a routerLink="/shop" [queryParams]="{category:category.id}"><span class="search-suggestions__image"><img [appProductImage]="category.image" alt="" loading="lazy" /></span><span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
+              <a [routerLink]="categoryPath(category.id)"><span class="search-suggestions__image"><img [appProductImage]="category.image" alt="" loading="lazy" /></span><span>{{ category.name }}</span><i class="ph ph-caret-right" aria-hidden="true"></i></a>
             }
           </section>
         } @else {

@@ -6,6 +6,7 @@ import { WishlistComponent } from './pages/wishlist/wishlist.component';
 import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { AccountComponent } from './pages/account/account.component';
 import { ShopComponent } from './pages/shop/shop.component';
+import { SHOP_CHILD_ROUTES } from './data/shop-links';
 
 export const routes: Routes = [
     {
@@ -25,6 +26,7 @@ export const routes: Routes = [
             {
                 path: 'shop',
                 component: ShopComponent,
+                children: SHOP_CHILD_ROUTES,
                 title: 'Shop - Al-Amin Hypermart'
             },
             {

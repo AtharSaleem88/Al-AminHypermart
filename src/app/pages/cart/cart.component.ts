@@ -7,6 +7,7 @@ import { MinOrderProgressComponent } from '../../component/min-order-progress/mi
 import { SmileAddBtnComponent } from '../../component/smile-add-btn/smile-add-btn.component';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
 import { CATALOG,findCatalogProduct } from '../../data/catalog';
+import { productPath } from '../../data/shop-links';
 
 @Component({
   selector: 'app-cart', standalone: true,
@@ -17,7 +18,7 @@ export class CartComponent {
   constructor(){void this.cartService.refreshImages();}
   readonly cartService = inject(CartService);
   private readonly catalogIds = {has:(id:string)=>!!findCatalogProduct(id) || /^[a-f0-9-]{36}$/i.test(id)};
-  productRoute(id: string): string[] { return this.catalogIds.has(id) ? ['/shop/product', id] : ['/shop']; }
+  productRoute(id: string, name: string): string { return this.catalogIds.has(id) ? productPath(id, name) : '/shop'; }
   productQuery(id: string, name: string): Record<string, string> { return this.catalogIds.has(id) ? {} : {q: name}; }
   get suggestions() {
     const inCart = new Set(this.cartService.items().map(p => p.id));

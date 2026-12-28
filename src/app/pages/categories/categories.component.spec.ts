@@ -24,8 +24,8 @@ describe('Categories page', () => {
     const page: HTMLElement = render([item('bakery', items(2)), item('pets')]).nativeElement;
     const groups = page.querySelectorAll('.category-group');
     expect(groups.length).toBe(2);
-    expect(groups[0].querySelector('.category-round')!.getAttribute('href')).toBe('/shop?category=bakery&subcategory=sub-0');
-    expect(groups[1].querySelector('.category-round')!.getAttribute('href')).toBe('/shop?category=pets');
+    expect(groups[0].querySelector('.category-round')!.getAttribute('href')).toBe('/shop/bakery/sub-0');
+    expect(groups[1].querySelector('.category-round')!.getAttribute('href')).toBe('/shop/pets');
     expect(page.querySelector('.category-group button')).toBeNull();
   });
 
@@ -41,12 +41,12 @@ describe('Categories page', () => {
     expect(rail[0].getAttribute('aria-current')).toBeNull();
     expect(rail[1].getAttribute('aria-current')).toBe('true');
     expect(mobile.querySelector('h2')!.textContent).toBe('pets');
-    expect(mobile.querySelector('.categories-panel__heading a')!.getAttribute('href')).toBe('/shop?category=pets');
+    expect(mobile.querySelector('.categories-panel__heading a')!.getAttribute('href')).toBe('/shop/pets');
     expect(tiles().length).toBe(4);
-    expect(tiles()[3].getAttribute('href')).toBe('/shop?category=pets&subcategory=sub-3');
+    expect(tiles()[3].getAttribute('href')).toBe('/shop/pets/sub-3');
     rail[2].click(); fixture.detectChanges();
     expect(tiles().length).toBe(1);
-    expect(tiles()[0].getAttribute('href')).toBe('/shop?category=dairy');
+    expect(tiles()[0].getAttribute('href')).toBe('/shop/dairy');
   });
 
   it('gives neighbouring images different background colours', () => {

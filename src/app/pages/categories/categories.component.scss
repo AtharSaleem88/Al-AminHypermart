@@ -3,7 +3,7 @@
 .categories-breadcrumb { display:flex; gap:8px; font-size:12px; margin-bottom:16px; color:#796C79; a { color:#53174D; text-decoration:none; } }
 .categories-header {
   display:flex; align-items:center; justify-content:space-between; gap:16px;
-  padding:28px 32px; border-radius:20px; background:#53174D; color:#fff;
+  padding:16px 16px 16px 36px; border-radius:999px; background:#53174D; color:#fff;
   h1 { color:#fff; font-size:30px; font-weight:600; letter-spacing:-.03em; margin:0; line-height:1.2; }
   > img { width:72px; height:72px; flex-shrink:0; }
 }
@@ -29,7 +29,7 @@
 @media(max-width:575px) {
   .categories-page { padding-top:16px; padding-bottom:28px; }
   .categories-breadcrumb { font-size:11px; margin-bottom:12px; }
-  .categories-header { padding:14px 16px; border-radius:16px; background:#53174D; border:1px solid #53174D; h1 { color:#fff; font-size:19px; font-weight:500; letter-spacing:-.02em; } > img { width:32px; height:32px; } }
+  .categories-header { padding:11px 11px 11px 22px; border-radius:999px; background:#53174D; border:1px solid #53174D; h1 { color:#fff; font-size:19px; font-weight:500; letter-spacing:-.02em; } > img { width:32px; height:32px; } }
   .categories-groups { gap:26px; }
   .category-group { h2 { font-size:17px; } &__heading { margin-bottom:12px; } &__items { gap:14px 8px; } }
   .category-round { gap:7px; &__name { width:calc(100% + 6px); max-width:none; margin:0 -3px; font-size:10px; letter-spacing:-.02em; } }

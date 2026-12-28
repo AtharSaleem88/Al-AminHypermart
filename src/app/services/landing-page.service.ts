@@ -4,7 +4,7 @@ import { StorefrontService } from './storefront.service';
 import { CatalogProduct, registerLiveProducts } from '../data/catalog';
 interface LandingProductDto {id:string;name:string;imageUrl?:string;price:number|null;categoryId:string;quantity:number;isActive:boolean;brandName?:string;productPromotion?:{discountPrice?:number|null}|null;}
 interface LandingSectionDto {title:string;categoryId:string;subcategoryId:string|null;products:LandingProductDto[];}
-export interface LandingSection {key:string;title:string;categoryId?:string;subcategoryId?:string;products:CatalogProduct[];query:Record<string,string>;}
+export interface LandingSection {key:string;title:string;categoryId?:string;subcategoryId?:string;products:CatalogProduct[];}
 @Injectable({providedIn:'root'})
 export class LandingPageService {
  private readonly api=inject(CustomerApiService);
@@ -30,7 +30,7 @@ export class LandingPageService {
   if(this.sectionsLoading())return;this.sectionsLoading.set(true);this.sectionsError.set('');
   try {
    const rows=await this.api.request<LandingSectionDto[]>('landing-page/sections?productsPerSection=10',undefined,undefined,'GET');
-   this.sections.set(rows.map((section,index)=>({key:section.categoryId+':'+(section.subcategoryId ?? '')+':'+index,title:section.title,categoryId:section.categoryId,subcategoryId:section.subcategoryId ?? undefined,query:{category:section.categoryId,...(section.subcategoryId?{subcategory:section.subcategoryId}:{all:'1'})},products:section.products.filter(p=>p.isActive && Number(p.price)>0).slice(0,10).map(p=>this.mapProduct(p))})));
+   this.sections.set(rows.map((section,index)=>({key:section.categoryId+':'+(section.subcategoryId ?? '')+':'+index,title:section.title,categoryId:section.categoryId,subcategoryId:section.subcategoryId ?? undefined,products:section.products.filter(p=>p.isActive && Number(p.price)>0).slice(0,10).map(p=>this.mapProduct(p))})));
    registerLiveProducts(this.sections().flatMap(s=>s.products));
   }catch(e){this.sectionsError.set(this.message(e));}finally{this.sectionsLoading.set(false);}
  }

@@ -1,3 +1,4 @@
+import { productPath } from '../../data/shop-links';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart.service';
@@ -14,7 +15,7 @@ import { MinOrderProgressComponent } from '../../component/min-order-progress/mi
           @for (item of cart.items(); track item.id) {
             <article class="basket-line">
               <img [appProductImage]="item.image" [alt]="item.name" />
-              <div class="basket-line__copy"><a [routerLink]="['/shop/product',item.id]">{{ item.name }}</a><p>{{ cart.formatRs(item.unitPrice) }} each</p>
+              <div class="basket-line__copy"><a [routerLink]="productPath(item.id, item.name)">{{ item.name }}</a><p>{{ cart.formatRs(item.unitPrice) }} each</p>
                 <div class="basket-line__controls"><strong>{{ cart.formatRs(item.unitPrice*item.quantity) }}</strong><div class="simple-qty-control"><button type="button" class="simple-qty-control__btn" (click)="cart.decreaseQuantity(item.id)" [attr.aria-label]="'Decrease '+item.name">−</button><span class="simple-qty-control__count" aria-live="polite">{{ item.quantity }}</span><button type="button" class="simple-qty-control__btn" (click)="cart.increaseQuantity(item.id)" [attr.aria-label]="'Increase '+item.name">+</button></div></div>
               </div>
               <button type="button" class="basket-remove" (click)="cart.removeItem(item.id)" [attr.aria-label]="'Remove '+item.name"><i class="ph ph-trash" aria-hidden="true"></i></button>
@@ -28,6 +29,7 @@ import { MinOrderProgressComponent } from '../../component/min-order-progress/mi
     </footer>
   </section>`})
 export class MobileBasketComponent {
+  readonly productPath=productPath;
   readonly cart=inject(CartService);
   private readonly router=inject(Router);
   constructor(){this.cart.closeDrawer();void this.cart.refreshImages();}

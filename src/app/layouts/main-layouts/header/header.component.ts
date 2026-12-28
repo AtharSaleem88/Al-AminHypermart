@@ -1,3 +1,4 @@
+import { productPath, shopPath } from '../../../data/shop-links';
 import { ProductImageDirective } from '../../../component/product-image.directive';
 import { StorefrontService } from '../../../services/storefront.service';
 import { AccountService } from '../../../services/account.service';
@@ -46,9 +47,10 @@ export class HeaderComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedCurrency: string = 'USD';
 
   searchProducts: SuggestionProduct[] = [];
+  readonly productPath = productPath;
 
   readonly storefront = inject(StorefrontService);
-  private readonly categoryMenu = computed(() => this.storefront.categories().map(d => ({id:d.id,name:d.name,icon:d.image,route:'/shop'})));
+  private readonly categoryMenu = computed(() => this.storefront.categories().map((d,_index,all) => ({id:d.id,name:d.name,icon:d.image,route:shopPath(all,d.id)})));
   get categorie() { return this.categoryMenu(); }
 
   constructor(

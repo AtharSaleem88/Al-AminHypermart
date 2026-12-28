@@ -5,10 +5,12 @@ import { ProductImageDirective } from '../../component/product-image.directive';
 import { Component, ChangeDetectorRef, DestroyRef, inject, ElementRef, ViewChild, HostListener, afterNextRender } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink, Scroll } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, Scroll } from '@angular/router';
+import { distinctUntilChanged, filter, map, startWith } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CatalogFilters, CatalogProduct } from '../../data/catalog';
 import { ProductCardComponent } from '../../component/product-card/product-card.component';
+import { findByAddress, isCatalogId, shopPath } from '../../data/shop-links';
 import { ShopStickyBars } from './shop-sticky-bars';
 
 @Component({
@@ -25,6 +27,7 @@ export class ShopComponent {
   private linkedCategory?:StoreCategory;
   get selectedCategory() { return this.storefront.categories().find(c=>c.id.toLowerCase()===this.category.toLowerCase()) ?? (this.linkedCategory?.id.toLowerCase()===this.category ? this.linkedCategory : undefined); }
   get departments() { return this.selectedCategory?.subcategories ?? []; }
+  get selectedDepartment() { return this.departments.find(d=>d.id.toLowerCase()===this.subcategory); }
   subcategory = '';
   private categoriesReady = false;
   private destroyed = false;
@@ -36,6 +39,10 @@ export class ShopComponent {
   refreshing = false;
   /** Page whose products are shown. Filters, prices, sorting and search change its results, not the page itself. */
   private view = ''; private sameView = false; private loaded = false;
+  /** Moving between a category and its departments. Only the product list loads, without covering the page. */
+  private sameCategory = false;
+  /** Path as opened, or empty when the link still names its category in the query. */
+  private address = '';
   brandsExpanded = false;
   get visibleBrands():string[] {
     if(this.brandsExpanded)return this.brands;
@@ -62,7 +69,6 @@ export class ShopComponent {
   max: number | null = null;
   get isBrandPage():boolean { return !this.offers && !this.category && this.selectedBrands.length>0; }
   get isSearchPage():boolean { return !this.category&&!this.offers&&!this.selectedBrands.length&&(!!this.search||this.query.get('search')==='1'); }
-  get categoryOverview():boolean { return !!this.category && !this.subcategory && this.query.get('all')==='1'; }
   search = ''; private shownSearch = ''; sort = 'popular'; offers = false; page = 1;
   draftMin: number | null = null; draftMax: number | null = null; searchDraft = '';
 
@@ -103,12 +109,18 @@ export class ShopComponent {
         else if(!this.sameView)window.scrollTo({top:routed,behavior:'instant'});
       });
     });
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+    // Path and query are read together, so a link that changes both loads its products once.
+    this.router.events.pipe(filter(event=>event instanceof NavigationEnd),startWith(null),map(()=>this.route.snapshot),distinctUntilChanged(),takeUntilDestroyed(this.destroyRef)).subscribe(snapshot => {
       clearTimeout(this.searchTimer);
-      const category = (params.get('category') ?? '').toLowerCase();
-      if(category!==this.category || (params.get('subcategory') ?? '')!==this.subcategory)this.brandsExpanded=false;
-      this.category = category;
-      this.subcategory=(params.get('subcategory') ?? '').toLowerCase();
+      const params = snapshot.queryParamMap;
+      const path = snapshot.firstChild?.paramMap;
+      const segments = [path?.get('category'),path?.get('department')].filter((part):part is string=>!!part);
+      this.address = ['category','subcategory','all'].some(key=>params.has(key)) ? '' : ['/shop',...segments].join('/');
+      const [previousCategory,previousDepartment,previousOffers]=[this.category,this.subcategory,this.offers];
+      this.category = (segments[0] ?? params.get('category') ?? '').toLowerCase();
+      this.subcategory = (segments[1] ?? params.get('subcategory') ?? '').toLowerCase();
+      this.readAddressNames();
+      if(this.category!==previousCategory || this.subcategory!==previousDepartment)this.brandsExpanded=false;
       ++this.requestId; this.productRequest?.abort();this.observer?.disconnect();this.loadingMore=false;this.loadMoreError='';
       this.selectedBrands = (params.get('brand') ?? '').split(',').filter(Boolean);
       const min = this.price(params.get('min')) ?? 0;
@@ -120,11 +132,13 @@ export class ShopComponent {
       this.sort = ['price-asc', 'price-desc', 'name'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'popular';
       this.offers = params.get('offers') === '1' || params.get('filter') === 'offers';
       this.query = new URLSearchParams();
-      for (const key of params.keys) { const value = params.get(key); if(value) this.query.set(key,value); }
+      for (const key of params.keys) { if(['category','subcategory','all'].includes(key))continue;const value = params.get(key); if(value) this.query.set(key,value); }
       this.query.set('pageSize', String(this.pageSize));
       this.query.set('page','1');
       if(this.offers) this.query.set('offers','true');
-      const view = this.offers ? 'offers' : this.isSearchPage ? 'search' : this.category ? [this.category,this.subcategory,this.categoryOverview].join() : 'brand:'+this.selectedBrands.join();
+      this.queryCategory();
+      this.sameCategory = !!this.category && this.category===previousCategory && !this.offers && !previousOffers && (this.loaded || this.sameCategory);
+      const view = this.viewKey;
       this.sameView = view===this.view; this.view = view;
       if(this.sameView && this.loaded) this.refreshing=true;
       else { this.loaded=false;this.refreshing=false;this.products=[];this.total=0;this.brandCounts=[];this.loading=true;this.page=1;this.reachedEnd=false;this.shownSearch=this.search; }
@@ -132,12 +146,29 @@ export class ShopComponent {
       this.searchDraft = this.search;
     });
   }
+  private get viewKey():string { return this.offers ? 'offers' : this.isSearchPage ? 'search' : this.category ? [this.category,this.subcategory].join() : 'brand:'+this.selectedBrands.join(); }
+  /** Turns the names in the address into IDs, as far as the categories have loaded. */
+  private readAddressNames():void {
+    this.category = findByAddress(this.storefront.categories(),this.category)?.id.toLowerCase() ?? this.category;
+    this.subcategory = findByAddress(this.departments,this.subcategory)?.id.toLowerCase() ?? this.subcategory;
+  }
+  private queryCategory():void {
+    for(const [key,value] of [['category',this.category],['subcategory',this.subcategory]]) { if(value)this.query.set(key,value);else this.query.delete(key); }
+  }
+  /** A category opens on its first department, except for links that search it or pick a brand, which could miss their products there. */
+  private get showsWholeCategory():boolean { return !!this.search || this.selectedBrands.length>0; }
+  categoryPath(id:string):string { return shopPath(this.storefront.categories(),id); }
+  path(department=this.subcategory):string { return shopPath(this.storefront.categories(),this.category,department); }
   private async resolveDepartment(): Promise<void> {
+    this.readAddressNames();this.queryCategory();
     if(this.offers || this.isSearchPage || (!this.category && this.selectedBrands.length)) { void this.loadProducts();return; }
     if(this.category && !this.selectedCategory) {
       // Some links name a category in words ("dairy") instead of using its ID.
       const named=this.storefront.categoryId(this.category);
-      if(named) { void this.router.navigate(['/shop'],{queryParams:{category:named},queryParamsHandling:'merge',replaceUrl:true});return; }
+      if(named) this.category=named.toLowerCase();
+      else if(!isCatalogId(this.category)) {this.error='This collection is currently unavailable. Please explore our other categories.';this.loading=false;this.changeDetector.markForCheck();return;}
+    }
+    if(this.category && !this.selectedCategory) {
       const requestedCategory=this.category;
       const request=this.requestId;
       try {
@@ -152,13 +183,16 @@ export class ShopComponent {
     }
     const parent=this.selectedCategory ?? (!this.category ? this.storefront.categories()[0] : undefined);
     if(!parent) {this.error=this.storefront.error() || 'This collection is currently unavailable. Please explore our other categories.';this.loading=false;this.changeDetector.markForCheck();return;}
-    if(this.categoryOverview){void this.loadProducts();return;}
-    const child=parent.subcategories?.find(d=>d.id.toLowerCase()===this.subcategory) ?? parent.subcategories?.[0];
-    const childId=child?.id.toLowerCase() ?? '';
-    if(this.category!==parent.id.toLowerCase() || this.subcategory!==childId) {
-      void this.router.navigate(['/shop'],{queryParams:{category:parent.id,subcategory:childId || null,page:null,brand:null},queryParamsHandling:'merge',replaceUrl:true});
+    this.category=parent.id.toLowerCase();
+    this.subcategory=(findByAddress(parent.subcategories,this.subcategory) ?? (this.showsWholeCategory ? undefined : parent.subcategories[0]))?.id.toLowerCase() ?? '';
+    // Older links, IDs and addresses without a known department move to the standard address.
+    if(this.path()!==this.address) {
+      // The products have not loaded yet, so the new address still counts as opening the page.
+      this.view='';
+      void this.router.navigate([this.path()],{queryParams:{category:null,subcategory:null,all:null,page:null},queryParamsHandling:'merge',replaceUrl:true});
       return;
     }
+    this.queryCategory();this.view=this.viewKey;
     void this.loadProducts();
   }
   departmentImage(department: {name:string;image:string}): string {
@@ -172,7 +206,7 @@ export class ShopComponent {
     this.productRequest?.abort();this.productRequest=new AbortController();
     const query=new URLSearchParams(this.query);query.set('page','1');
     try {
-      const result=await this.storefront.products(query,this.productRequest.signal,this.sameView);if(request!==this.requestId)return;
+      const result=await this.storefront.products(query,this.productRequest.signal,this.sameView || this.sameCategory);if(request!==this.requestId)return;
       this.products=this.uniqueProducts(result.data);this.total=result.total;this.brandCounts=result.brands;this.page=1;
       this.reachedEnd=result.data.length<this.pageSize || this.pageSize>=this.total;this.loaded=true;
     } catch(e) { if(request!==this.requestId)return;this.products=[];this.total=0;this.loaded=false;this.error=loadErrorMessage(e); }
@@ -231,7 +265,7 @@ export class ShopComponent {
   get filteredProducts() { return this.products; }
   get visibleProducts() { return this.products; }
   private get brandTitle() { return this.selectedBrands.every(brand => IMPORTED_BRANDS.includes(brand)) ? 'Imported' : this.selectedBrands.join(', '); }
-  get title() { return this.isSearchPage ? (this.shownSearch.trim() ? `Search results for “${this.shownSearch.trim()}”` : 'Search results') : this.offers ? 'FLASH SMILE DISCOUNTS' : this.departments.find(d => d.id === this.subcategory)?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.brandTitle : 'Shop'); }
+  get title() { return this.isSearchPage ? (this.shownSearch.trim() ? `Search results for “${this.shownSearch.trim()}”` : 'Search results') : this.offers ? 'FLASH SMILE DISCOUNTS' : this.selectedDepartment?.name ?? this.selectedCategory?.name ?? (this.selectedBrands.length ? this.brandTitle : 'Shop'); }
   get resultStart() { return this.products.length ? 1 : 0; }
   get resultEnd() { return this.products.length; }
   get hasFilters() { return !!(this.category || this.selectedBrands.length || this.search || this.offers || this.hasPriceFilter); }
@@ -242,16 +276,16 @@ export class ShopComponent {
     return this.offers && amount > 0 ? `Save Rs. ${amount.toLocaleString('en-US')}` : '';
   }
   countBrand(name: string) { return this.brandCounts.find(b=>b.name===name)?.count ?? 0; }
-  update(params: Record<string, string | number | null>): void {
+  update(params: Record<string, string | number | null>, department = this.subcategory): void {
     this.heldScroll=window.scrollY;
-    void this.router.navigate(['/shop'], { queryParams: { ...params, page: null }, queryParamsHandling: 'merge' });
+    void this.router.navigate([this.offers ? '/shop' : this.path(department)], { queryParams: { ...params, page: null }, queryParamsHandling: 'merge' });
   }
   chooseOfferCategory(id: string): void {
     this.update({ category: id || null, subcategory: null, brand:null });
   }
   chooseOfferSubcategory(id:string):void { this.update({subcategory:id || null,brand:null}); }
 
-  chooseDepartment(id: string): void { this.draftMin = null; this.draftMax = null; this.update({ subcategory: id, all:null, brand: null, min:null, max:null, q:null }); }
+  chooseDepartment(id: string): void { this.draftMin = null; this.draftMax = null; this.update({ brand: null, min:null, max:null, q:null }, id); }
   toggleBrand(brand: string): void {
     const next = this.selectedBrands.includes(brand) ? this.selectedBrands.filter(b => b !== brand) : [...this.selectedBrands, brand];
     this.update({ brand: next.join(',') || null });
@@ -267,7 +301,7 @@ export class ShopComponent {
     const queryParams = this.offers
       ? { offers: '1' }
       : this.isBrandPage ? {brand:this.selectedBrands.join(',')}
-      : { category: this.category, subcategory: this.subcategory || null, all:this.categoryOverview?'1':null };
-    void this.router.navigate(['/shop'], { queryParams });
+      : {};
+    void this.router.navigate([this.offers ? '/shop' : this.path()], { queryParams });
   }
 }

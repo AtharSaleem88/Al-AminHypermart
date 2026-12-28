@@ -1,0 +1,22 @@
+
+> marketpro@0.0.0 test
+> ng test --watch=false --browsers=ChromeHeadless --include=src/app/component/stock-alternatives/stock-alternatives.component.spec.ts --include=src/app/component/product-card/product-card.component.spec.ts
+
+- Generating browser application bundles (phase: setup)...
+√ Browser application bundle generation complete.
+24 12 2026 14:04:41.751:INFO [karma-server]: Karma v6.4.4 server started at http://localhost:9876/
+24 12 2026 14:04:41.754:INFO [launcher]: Launching browsers ChromeHeadless with concurrency unlimited
+24 12 2026 14:04:41.772:INFO [launcher]: Starting browser ChromeHeadless
+24 12 2026 14:04:42.326:INFO [Chrome Headless 159.0.0.0 (Windows 10)]: Connected on socket zTHcYxI52DARTUuJAAAB with id 37771449
+Chrome Headless 159.0.0.0 (Windows 10): Executed 0 of 5[32m SUCCESS[39m (0 secs / 0 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 1 of 5[32m SUCCESS[39m (0 secs / 0.122 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 2 of 5[32m SUCCESS[39m (0 secs / 0.129 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 3 of 5[32m SUCCESS[39m (0 secs / 0.182 secs)
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 4 of 5[32m SUCCESS[39m (0 secs / 0.192 secs)
+24 12 2026 14:04:43.668:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile-clean.svg
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5[32m SUCCESS[39m (0 secs / 0.197 secs)
+24 12 2026 14:04:43.670:WARN [web-server]: 404: /_karma_webpack_/assets/images/logo/brand-smile.png
+[1A[2KChrome Headless 159.0.0.0 (Windows 10): Executed 5 of 5[32m SUCCESS[39m (0.209 secs / 0.197 secs)
+[32mTOTAL: 5 SUCCESS[39m
+√ Browser application bundle generation complete.
+√ Browser application bundle generation complete.

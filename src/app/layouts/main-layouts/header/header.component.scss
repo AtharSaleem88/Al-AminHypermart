@@ -161,11 +161,11 @@
 .header-account { position: relative; }
 .header-account summary { display: grid; place-items: center; list-style: none; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; color: #53174D; background: #DCD1EB; font-weight: 600; border: 1px solid #9F85BD40; }
 .header-account summary::-webkit-details-marker { display: none; }
-.header-account nav { position: absolute; right: 0; top: 54px; width: min(270px, calc(100vw - 32px)); padding: 12px; border: 1px solid #E8E1EA; background: #fff; border-radius: 14px; box-shadow: 0 12px 32px #290E2814; z-index: 1100; }
+.header-account nav { position: absolute; right: 0; top: 54px; width: min(270px, calc(100vw - 32px)); padding: 11px; border: 1px solid #E8E1EA; background: #fff; border-radius: var(--corner-card); box-shadow: 0 12px 32px #290E2814; z-index: 1100; }
 .header-account__identity { padding: 10px 12px 16px; margin-bottom: 8px; border-bottom: 1px solid #EEE8F0; }
 .header-account__identity strong { display: block; color: #53174D; font-size: 14px; }
 .header-account__identity small { display: block; font-size: 11px; color: #796C79; overflow-wrap: anywhere; margin-top: 5px; }
-.header-account nav a, .header-account nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 0; border-radius: 8px; background: transparent; color: #53174D; font-size: 13px; text-align: left; }
+.header-account nav a, .header-account nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 0; border-radius: var(--corner-tight); background: transparent; color: #53174D; font-size: 13px; text-align: left; }
 .header-account nav a:hover, .header-account nav button:hover { background: #F1EBF6; }
 .header-account summary:focus-visible, .header-account nav a:focus-visible, .header-account nav button:focus-visible { outline: 2px solid #F89C24; outline-offset: 2px; }
 
@@ -203,15 +203,15 @@
 .basket-update {
   position:fixed; bottom:24px; right:24px; z-index:1100;
   display:flex; align-items:center; gap:12px; width:calc(100% - 32px); max-width:380px;
-  box-sizing:border-box; padding:14px 16px; background:#53174D; color:#fff;
-  border:1px solid #784370; border-radius:16px; box-shadow:0 6px 20px #290E281A;
+  box-sizing:border-box; padding:12px; background:#53174D; color:#fff;
+  border:1px solid #784370; border-radius:999px; box-shadow:0 6px 20px #290E281A;
 }
-.basket-update img { width:36px; height:36px; padding:5px; box-sizing:border-box; flex-shrink:0; background:#F6F0FA; border-radius:10px; object-fit:contain; }
+.basket-update img { width:36px; height:36px; padding:5px; box-sizing:border-box; flex-shrink:0; background:#F6F0FA; border-radius:50%; object-fit:contain; }
 .basket-update .basket-update__copy { flex:1; min-width:0; }
 .basket-update strong,.basket-update span { display:block; }
 .basket-update strong { font-size:13px; font-weight:600; line-height:1.35; }
 .basket-update span { font-size:11px; color:#E3D5E1; line-height:1.4; margin-top:3px; }
-.basket-update button { background:#F89C24; color:#290E28; border:0; border-radius:20px; padding:8px 12px; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer; }
+.basket-update button { background:#F89C24; color:#290E28; border:0; border-radius:999px; padding:8px 12px; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer; }
 .basket-update .dismiss { display:grid; place-items:center; flex-shrink:0; min-width:28px; min-height:28px; background:transparent; color:#fff; font-size:20px; padding:0; }
 .basket-update button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 @media(max-width:991px) {
@@ -220,7 +220,7 @@
     top:calc(80px + env(safe-area-inset-top,0px)); bottom:auto;
     width:calc(100% - 32px); max-width:320px;
     display:flex; gap:8px; padding:10px;
-    border-radius:14px; border-color:#F89C244D;
+    border-radius:999px; border-color:#F89C244D;
     box-shadow:0 4px 16px #290E2826;
     animation:basket-toast-enter 280ms cubic-bezier(.2,.8,.2,1) both;
   }
@@ -248,5 +248,5 @@
   .cart-slider-header>div { flex:1; min-width:0; }
   .cart-back-button { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; border:1px solid #EEE5EE; border-radius:50%; background:#FAF8FB; color:#6B2563; font-size:20px; }
   .cart-slider-footer { padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)) !important; flex-shrink:0; }
-  .cart-drawer-actions>button { width:100%; min-height:46px; border-radius:14px; font-size:13px !important; }
+  .cart-drawer-actions>button { width:100%; min-height:46px; border-radius:999px; font-size:13px !important; }
 }

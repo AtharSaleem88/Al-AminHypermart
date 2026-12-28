@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, afterNextRender } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { StorefrontService, departmentImageUrl } from '../../services/storefront.service';
+import { shopPath } from '../../data/shop-links';
 import { LoadErrorComponent } from '../../component/load-error.component';
 import { ProductImageDirective } from '../../component/product-image.directive';
 
@@ -22,6 +23,7 @@ export class CategoriesComponent {
   readonly error = this.storefront.error;
   retry(): void { void this.storefront.loadCategories(); }
   get departments() { return this.storefront.categories(); }
+  shopPath(category: string, department?: string): string { return shopPath(this.departments, category, department); }
   get selected() {
     const id = this.storefront.selectedCategoryId();
     return this.departments.find(category => category.id === id) ?? this.departments[0];
